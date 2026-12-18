@@ -855,9 +855,11 @@ const idleW=()=>workers()-workUsed(), idleS=()=>(G.sold||0)-soldUsed();
 const idle=()=>idleW()+idleS();
 const jobIdle=k=>SJOBS.includes(k)?idleS():idleW();
 const trainCap=()=>3+(G?G.bld.house:0);                     // 한 번에 훈련시킬 수 있는 인원
+const trainDuration=4;
+function removeTrain(){if(G.train>0){G.train--;G.trainTurns.pop();}}
 function fixPop(){
   G.sold=Math.max(0,G.sold||0);G.train=Math.max(0,G.train||0);
-  while(G.pop-G.sold-G.train<0){if(G.train>0)G.train--;else if(G.sold>0)G.sold--;else break;}
+  while(G.pop-G.sold-G.train<0){if(G.train>0)removeTrain();else if(G.sold>0)G.sold--;else break;}
   for(let g=0;g<99&&workUsed()>workers();g++){const ks=WJOBS.filter(k=>G.jobs[k]>0&&!isAuto(k));if(ks.length)G.jobs[pick(ks)]--;else if(G.adamW>0)G.adamW--;else break;}
   for(let g=0;g<99&&soldUsed()>G.sold;g++){const ks=SJOBS.filter(k=>G.jobs[k]>0&&!isAuto(k));if(ks.length)G.jobs[pick(ks)]--;else break;}
 }
@@ -866,7 +868,7 @@ function addStress(a,why){if(!a)return;if(a>0)a=Math.max(1,Math.round(a*.8));G.s
 function newGame(){
   G={month:1,week:1,gold:150,cry:0,pop:5,stress:10,wall:300,bld:{house:0,mine:0,inn:0,smith:0,camp:0,wall:0,cannon:0},jobs:{mine:2,inn:0,smith:0,camp:0,wall:2,cannon:0},
     K:{emerald:{rel:10,st:'peace',gifts:0,cd:0,weary:0,pact:false,wronged:false},ruby:{rel:-5,st:'peace',gifts:0,cd:0,weary:0,pact:false,wronged:false}},KK:-30,rivalWar:false,bonus:{em:false,ru:false},news:[],walkers:[],fire:[],t:G?G.t:0,speed:1,paused:false,won:false,over:false,mode:'hamlet'};
-  G.st={sharp:0,hard:0,refr:0,glow:0,tough:0};G.heartLv=0;G.sold=2;G.train=0;G.core=0;G.adamW=0;G.ingot=0;G.adWall=0;G.adShell=0;G.mats={ore:0,ess:0,relic:0};G.inv=[];G.sk={};G.tower=0;G.adam=0;G.cmode='iron';G.mcan=0;G.ruin={inn:1,smith:1};G.repair={};G.flags={};G.chain=[];G.evCd=1;G.recent=[];G.heroes={};G.squad=[];G.cands=[];G.view='town';G.cs=null;D=null;sel=null;G.qz=0;news('자수정 영지에 주민 5명이 모였습니다.','good');
+  G.st={sharp:0,hard:0,refr:0,glow:0,tough:0};G.heartLv=0;G.sold=2;G.train=0;G.trainTurns=[];G.core=0;G.adamW=0;G.ingot=0;G.adWall=0;G.adShell=0;G.mats={ore:0,ess:0,relic:0};G.inv=[];G.sk={};G.tower=0;G.adam=0;G.cmode='iron';G.mcan=0;G.ruin={inn:1,smith:1};G.repair={};G.flags={};G.chain=[];G.evCd=1;G.recent=[];G.heroes={};G.squad=[];G.cands=[];G.view='town';G.cs=null;D=null;sel=null;G.qz=0;news('자수정 영지에 주민 5명이 모였습니다.','good');
   {const pool=HEROES.filter(h=>h.r==='N'&&!h.sp).sort(()=>Math.random()-.5).slice(0,2);for(const h of pool){G.heroes[h.id]={...hInit(),sal:Math.round(ASK.N*.7/5)*5,like:55};G.squad.push(h.id);}if(pool.length)news(`떠돌이 용병 ${pool.map(h=>h.n).join(' · ')}이(가) 영지에 머물기로 했습니다 (<span class="sy">★★</span>)`,'good');}
   render();
 }
@@ -874,7 +876,7 @@ function loseResidents(n,kind){   // kind: 'W' 노동자 · 'S' 병사 · 없으
   for(let i=0;i<n&&G.pop>0;i++){
     let k=kind;if(k==='S'&&(G.sold||0)<=0)k='W';
     if(!k){if(idleW()>0)k='W';else if(idleS()>0)k='S';else if(G.train>0)k='T';else k=workUsed()>=soldUsed()?'W':'S';}
-    G.pop--;if(k==='S')G.sold--;else if(k==='T')G.train--;
+    G.pop--;if(k==='S')G.sold--;else if(k==='T')removeTrain();
     fixPop();
   }
   if(G.pop<=0)gameOver();
@@ -883,17 +885,15 @@ function loseResidents(n,kind){   // kind: 'W' 노동자 · 'S' 병사 · 없으
 /* ============ 영지 동작 ============ */
 function setAll(k,d){if(G.ruin[k]||isAuto(k)||bLock(k))return;G.jobs[k]=d<0?0:Math.min(capOf(k),G.jobs[k]+Math.max(0,jobIdle(k)));render();}
 function setJob(k,d){if(G.ruin[k]||isAuto(k)||bLock(k))return;const n=G.jobs[k]+d;if(n<0||n>capOf(k)||(d>0&&jobIdle(k)<=0))return;G.jobs[k]=n;render();}
-function setTrain(d){if(d>0){if(G.train>=trainCap()||idleW()<=0)return;G.train++;}else{if(G.train<=0)return;G.train--;}render();}
-function discharge(){if(idleS()<=0)return;G.sold--;news('병사 1명이 제대해 노동자로 돌아왔습니다');render();}
-function trainRow(){const t=G.train,cp=trainCap();return`<div class="qr" style="--gc:#c9a3ff"><b>훈련소</b><button class="step" data-qj="train" data-qd="-1" ${t>0?'':'disabled'}>−</button><span class="qn">${t}/${cp}</span><button class="step" data-qj="train" data-qd="1" ${t<cp&&idleW()>0?'':'disabled'}>+</button><span class="qx">${t?`다음 주 병사 +${t}`:'노동자 → 병사'}</span></div>`;}
+function setTrain(d){if(d>0){if(G.train>=trainCap()||idleW()<=0)return;G.train++;G.trainTurns.push(trainDuration);}else{if(G.train<=0)return;removeTrain();}render();}
+function trainRow(){const t=G.train,cp=trainCap(),left=t?Math.min(...G.trainTurns):trainDuration;return`<div class="qr" style="--gc:#c9a3ff"><b>훈련소</b><button class="step" data-qj="train" data-qd="-1" ${t>0?'':'disabled'}>−</button><span class="qn">${t}/${cp}</span><button class="step" data-qj="train" data-qd="1" ${t<cp&&idleW()>0?'':'disabled'}>+</button><span class="qx">${t?`첫 병사까지 ${left}주`:`${trainDuration}주 훈련`}</span></div>`;}
 function trainCard(c){const cp=trainCap(),W=Math.max(0,workers()),iw=Math.max(0,idleW()),is=Math.max(0,idleS());
   c.innerHTML=`<h2 style="color:#ffb0a0">훈련소<span>병사 ${G.sold}명 · 훈련 중 ${G.train}명</span></h2>
-    <p class="eff">주민은 평소엔 <b style="color:#ffd98a">노동자</b>입니다. 훈련소에 맡기면 <b>한 주 뒤 병사</b>가 됩니다.<br>병사는 광산·여관·대장간·장인 일은 못 하지만 <b style="color:#ffb0a0">원정 막사</b>와 <b style="color:#ffb0a0">전투 기지소(성벽·포대)</b>에 갈 수 있습니다. 한 번에 ${cp}명까지 훈련합니다.</p>
+    <p class="eff">주민은 평소엔 <b style="color:#ffd98a">노동자</b>입니다. 훈련소에 맡기면 <b>${trainDuration}주 뒤 병사</b>가 됩니다.<br>병사는 광산·여관·대장간·장인 일은 못 하지만 <b style="color:#ffb0a0">원정 막사</b>와 <b style="color:#ffb0a0">전투 기지소(성벽·포대)</b>에 갈 수 있습니다. 한 번에 ${cp}명까지 훈련합니다.</p>
     <div class="work"><span>훈련 맡기기</span><button class="step" data-tr="-1" ${G.train>0?'':'disabled'} aria-label="빼기">−</button>
       <div class="dots">${Array.from({length:cp},(_,i)=>`<i class="${i<G.train?'on':''}"></i>`).join('')}</div>
       <button class="step" data-tr="1" ${G.train<cp&&idleW()>0?'':'disabled'} aria-label="더하기">+</button></div>
-    <p class="eff" style="margin-top:8px">노동자 ${W}명 (쉬는 ${iw}) · 병사 ${G.sold}명 (쉬는 ${is})</p>
-    <div class="row"><button class="btn" data-discharge="1" ${is>0?'':'disabled'}>쉬는 병사 1명 제대 (노동자로)</button></div>`;}
+    <p class="eff" style="margin-top:8px">노동자 ${W}명 (쉬는 ${iw}) · 병사 ${G.sold}명 (쉬는 ${is})</p>`;}
 /* 방사형 스킬 트리: 4갈래, 각 갈래 n1→n2→(a3→a4→a5 / b3→b4→b5) */
 const SKT=[
   {k:'w',b:'무력',c:'#ff9a8a',dir:[0,-1],n:{1:['날 세우기','모든 피해 +8%'],2:['명궁','화살 피해 +15%'],a3:['포술','포 피해 +15%'],a4:['속사 장전','포 장전 −15%'],a5:['대폭발','포 폭발 범위 +3 · 피해 +15%'],b3:['영웅의 검','영웅 공격 +15%'],b4:['급소 찌르기','영웅 치명타 +8%'],b5:['광물의 분노','모든 피해 +15%'],x:['흑요석 파쇄포','적 10마리를 처치할 때마다 포가 즉시 장전되고, 다음 포탄은 폭발 범위·피해 2배'],c1:['파편 탄두','포탄이 터지면 파편 3개가 흩어져 주변에 30% 피해'],c2:['연쇄 폭발','포탄에 쓰러진 적이 작게 터져 주변에 40% 피해'],d1:['속사 궁수','수비병 사격 간격 −25%'],d2:['결정 화살','화살 피해 +30%']}},
@@ -952,7 +952,7 @@ async function endWeek(){
   if(!(await staffCheck()))return;
   G.news=[];
   for(const k in G.repair){G.repair[k]--;if(G.repair[k]<=0){delete G.repair[k];delete G.ruin[k];news(`${BD[k].name} 재건 완료!`,'good');}else news(`${BD[k].name} 공사 중… ${G.repair[k]}주 남음`);}
-  if(G.train>0){const t=G.train;G.sold+=t;G.train=0;news(`훈련소에서 병사 ${t}명이 훈련을 마쳤습니다`,'good');}
+  if(G.train>0){let t=0;G.trainTurns=G.trainTurns.map(left=>{left--;if(left<=0)t++;else return left;});G.train=G.trainTurns.length;G.sold+=t;if(t)news(`훈련소에서 병사 ${t}명이 훈련을 마쳤습니다`,'good');}
   if(G.adam&&G.adamW){let ig=G.adamW;if(exInit().fuel>0){exInit().fuel--;ig*=2;news('연료 투입: 주괴 생산 2배','good');}G.ingot=(G.ingot||0)+ig;news(`장인들이 아다만티움 주괴 ${ig}개를 벼려냈습니다`,'good');}
   if(G.adam&&idle()<=0&&G.pop>3){const b=Math.round((20+15*G.jobs.mine)*.2*G.adam);G.gold+=b;news(`성실 보너스: 모두가 일했습니다 +${b}`,'good');}
   if(G.flags.fame>0){G.flags.fame--;const a=Math.min(2,popCap(G.bld.house)-G.pop);if(a>0){G.pop+=a;news(`노래를 듣고 주민 ${a}명이 찾아왔습니다`,'good');}}
@@ -2055,7 +2055,7 @@ function bldBody(k){const sel=k;
   return h;}
 
 $('bcard').addEventListener('change',e=>{const sl=e.target.closest('[data-eq]');if(!sl)return;const o=G.heroes[sl.dataset.eq];if(!o)return;if(o.eq)G.inv.push(o.eq);o.eq=sl.value||null;if(o.eq){const i=G.inv.indexOf(o.eq);if(i>=0)G.inv.splice(i,1);}render();});
-$('bcard').addEventListener('click',e=>{if(e.target.closest('select'))return;const BK=(e.target.closest('[data-bk]')||{}).dataset?.bk||sel;const s=e.target.closest('.step');if(s&&!s.disabled&&s.dataset.d)setJob(BK,+s.dataset.d);const tr=e.target.closest('[data-tr]');if(tr&&!tr.disabled){setTrain(+tr.dataset.tr);return;}if(e.target.closest('[data-discharge]')){discharge();return;}if(e.target.closest('#btnUp'))upgrade(BK);if(e.target.closest('#btnRepair'))repair(BK);
+$('bcard').addEventListener('click',e=>{if(e.target.closest('select'))return;const BK=(e.target.closest('[data-bk]')||{}).dataset?.bk||sel;const s=e.target.closest('.step');if(s&&!s.disabled&&s.dataset.d)setJob(BK,+s.dataset.d);const tr=e.target.closest('[data-tr]');if(tr&&!tr.disabled){setTrain(+tr.dataset.tr);return;}if(e.target.closest('#btnUp'))upgrade(BK);if(e.target.closest('#btnRepair'))repair(BK);
   const k=e.target.closest('[data-ka]');if(k&&!k.disabled)kAct(sel,k.dataset.ka);
   const wf=e.target.closest('[data-wfix]');if(wf&&!wf.disabled){const miss=wallMax(G.bld.wall)-Math.floor(G.wall),amt=Math.min(150,miss),cost=Math.ceil(amt*.3);if(amt>0&&G.gold>=cost){G.gold-=cost;G.wall+=amt;news(`성벽을 ${amt} 고쳤습니다`,'good');render();}return;}
   const mc=e.target.closest('[data-mcan]');if(mc&&!mc.disabled){if(G.gold>=250&&G.cry>=8){G.gold-=250;G.cry-=8;G.mcan=1;G.cmode='magic';news('포대를 마력포로 개조했습니다!','good');render();}return;}
