@@ -735,10 +735,10 @@ function openTrapPlace(){const X=exInit();if(!X.traps)return;let el=document.get
   tpBind(document.getElementById('tplace'),TPF);trapPick();document.getElementById('tpDone').onclick=()=>{el.remove();render();};}
 
 /* --- 사운드 (합성): 랜덤 피치 · 레이어링 · 연속 명중 음높이 · 배경음 · 위기 필터 --- */
-const SFX=(()=>{let ac=null,master,sfxG,musG,lp,NB=null,mode=null,next=0,step=0,crisisOn=false,hbNext=0;
+const SFX=(()=>{let ac=null,master,sfxG,musG,lp,NB=null,cannonBuf=null,mode=null,next=0,step=0,crisisOn=false,hbNext=0;
   const on=()=>SET.bgm!==0;   // 배경음만 (효과음 없음)
-  function init(){if(!on())return null;if(ac)return ac;try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.45;master.connect(ac.destination);
-    sfxG=ac.createGain();sfxG.gain.value=0;sfxG.connect(master);lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=9000;musG=ac.createGain();musG.gain.value=.11;musG.connect(lp);lp.connect(master);setInterval(tick,90);}catch(e){ac=null;}return ac;}
+  function init(){if(!on())return null;if(ac){if(ac.state==='suspended')ac.resume();return ac;}try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.45;master.connect(ac.destination);
+    sfxG=ac.createGain();sfxG.gain.value=((SET.vol??50)/100)*.8;sfxG.connect(master);lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=9000;musG=ac.createGain();musG.gain.value=.11;musG.connect(lp);lp.connect(master);fetch('./assets/sounds/cannon5.wav').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(d=>ac.decodeAudioData(d)).then(b=>cannonBuf=b).catch(()=>{});setInterval(tick,90);}catch(e){ac=null;}return ac;}
   function nb(){if(NB)return NB;NB=ac.createBuffer(1,ac.sampleRate*.8,ac.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return NB;}
   function noise(t,dur,f0,f1,vol,type='bandpass',out=sfxG){const s=ac.createBufferSource();s.buffer=nb();const f=ac.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(40,f1),t+dur);
     const g=ac.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+dur+.05);}
@@ -747,7 +747,7 @@ const SFX=(()=>{let ac=null,master,sfxG,musG,lp,NB=null,mode=null,next=0,step=0,
   const rp=()=>.9+Math.random()*.2,semi=n=>Math.pow(2,Math.min(12,n)/12);
   /* 배경음: 단조 진행 패드 + 아르페지오 (전투는 빠르게) */
   const CH=[[220,261.6,329.6],[174.6,220,261.6],[196,246.9,293.7],[164.8,207.7,246.9]];
-  function tick(){if(!ac||!on()){if(ac&&musG)musG.gain.value=0;return;}const want=G&&G.mode==='defense'?'def':'town';if(want!==mode){mode=want;next=ac.currentTime+.05;}musG.gain.value=(mode==='def'?.12:.08)*((SET.vol??50)/50)*1.4;
+  function tick(){if(!ac||!on()){if(ac&&musG)musG.gain.value=0;return;}const want=G&&G.mode==='defense'?'def':'town';if(want!==mode){mode=want;next=ac.currentTime+.05;}if(sfxG)sfxG.gain.setTargetAtTime(((SET.vol??50)/100)*.8,ac.currentTime,.05);musG.gain.value=(mode==='def'?.12:.08)*((SET.vol??50)/50)*1.4;
     const bt=mode==='def'?.22:.42;while(next<ac.currentTime+.35){const ch=CH[Math.floor(step/16)%4],i=step%16;
       if(i===0)for(const f of ch)tone(next,bt*16,f/2,f/2,.07,'triangle',musG,.6);
       if(mode==='def'||i%2===0)tone(next,bt*1.6,ch[(i*2+(i>>2))%3]*(i%8<4?2:4),ch[(i*2+(i>>2))%3]*(i%8<4?2:4),.05,'sine',musG,.01);
@@ -756,7 +756,7 @@ const SFX=(()=>{let ac=null,master,sfxG,musG,lp,NB=null,mode=null,next=0,step=0,
     lp.frequency.setTargetAtTime(crisisOn?650:9000,ac.currentTime,.25);
     if(crisisOn&&ac.currentTime>=hbNext){const t=ac.currentTime+.02;tone(t,.16,62,42,.55);tone(t+.22,.16,58,40,.4);if(Math.random()<.25)tone(t,1.4,520,760,.025,'sine',sfxG,.5);hbNext=t+.85;}}
   return{init,
-    fire(){if(!init())return;const t=ac.currentTime,p=rp();tone(t,.2,150*p,55*p,.45);noise(t,.14,2600*p,500,.22);},
+    fire(){if(!init())return;if(cannonBuf){const t=ac.currentTime,s=ac.createBufferSource(),g=ac.createGain();s.buffer=cannonBuf;g.gain.setValueAtTime((SET.vol??50)/100*.8,t);g.gain.exponentialRampToValueAtTime(.001,t+2);s.connect(g);g.connect(master);s.start(t);}const t=ac.currentTime,p=rp();tone(t,.2,150*p,55*p,.12);noise(t,.14,2600*p,500,.06);},
     boom(c=0){if(!init())return;const t=ac.currentTime,p=rp()*semi(c);tone(t,.5,110*p,36,.65);noise(t,.4,1700*p,260,.32);noise(t+.015,.22,5200*p,1600,.12,'highpass');},
     kill(c=0){if(!init())return;const t=ac.currentTime,p=semi(c);tone(t,.1,660*p,990*p,.09,'triangle');},
     big(){if(!init())return;const t=ac.currentTime;tone(t,1.3,80,24,.9);tone(t+.06,.9,55,22,.45,'sawtooth');noise(t,1,1300,110,.55);noise(t+.04,.7,6500,900,.2,'highpass');},
