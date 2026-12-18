@@ -1715,8 +1715,8 @@ function fire(tx,ty){if(D&&D.cut)return;[tx,ty]=aimPt(tx,ty);
   for(const m of D.mons){if(m.dead||!ELITE.has(m.k)||m.dodge)continue;const[mx,my]=mPos(m);if(Math.hypot(mx-tx,my-ty)<cRad()+m.r&&Math.random()<.3)m.dodge={t:Math.max(.2,T-.3),mode:Math.random()<.5?'roll':'shield'};}D.recoil=1;burst(sx,sy,['#ddd','#aaa','#d4b4ff'],8,25,10);
 }
 function explode(x,y){
-  const big=D.bigShot?2:1;D.bigShot=0;const rad=cRad()*big,dmg=cannonDmg(G.bld.cannon)*big*(D.powder?1.25:1);let hits=0;const chain=[];if(big>1){D.shake=Math.min(8,D.shake+4);for(let i=0;i<3;i++)D.rings.push({x,y,r:2+i*6,max:rad+i*10,life:.6+i*.15,c:'40,20,60'});burst(x,y,['#1a1028','#5a3a8a','#ffffff','#d4b4ff'],40,120,20);}
-  D.rings.push({x,y,r:2,max:rad,life:.45,c:'255,211,106'});D.shake=Math.min(4,D.shake+1.2);burst(x,y,['#ffd27a','#ff8a3d','#d4b4ff','#888'],22,75,25);
+  const big=D.bigShot?2:1;D.bigShot=0;const visibleRad=cRad()*big,rad=visibleRad*1.15,dmg=cannonDmg(G.bld.cannon)*big*(D.powder?1.25:1);let hits=0;const chain=[];if(big>1){D.shake=Math.min(8,D.shake+4);for(let i=0;i<3;i++)D.rings.push({x,y,r:2+i*6,max:visibleRad+i*10,life:.6+i*.15,c:'40,20,60'});burst(x,y,['#1a1028','#5a3a8a','#ffffff','#d4b4ff'],40,120,20);}
+  D.rings.push({x,y,r:2,max:visibleRad,life:.45,c:'255,211,106'});D.shake=Math.min(4,D.shake+1.2);burst(x,y,['#ffd27a','#ff8a3d','#d4b4ff','#888'],22,75,25);
   const mag=G.cmode==='magic',shrap=(G.bld.smith>=1&&!G.ruin.smith)||mag;if(shrap&&y<110)burst(x,y,['#d4b4ff','#fff','#a894ea'],18,90,0);
   for(const m of D.mons){if(m.dead||(m.T.ashy&&!shrap))continue;const[mx,my]=mPos(m),d=Math.hypot(mx-x,(my-mH(m)/2)-y);
     if(d<rad+m.r+(m.fly&&shrap?8:0)){hits++;hitShot(m,dmg*(1-.45*Math.min(1,d/rad))*(m.T.ashy?(mag?.9:.6):1)*(m.k==='magnetlord'?.6:1)*(m.shieldT>0?.4:1)+(G.adShell?m.ar+(m.armB||0):0),mag?'#e2b4ff':m.T.ashy?'#d4b4ff':'#ffd27a',mag?'magic':m.T.ashy?'phys':'fire',1);
@@ -1725,7 +1725,7 @@ function explode(x,y){
       if(!m.dead&&!m.T.heavy&&!m.fly&&(m.st==='move'||m.st==='wall')&&(atWall||Math.random()<.5)){m.st='flee';m.fleeT=atWall?.18:.12;}}}
   if(SKV('wc1'))for(let i=0;i<3;i++){const a=RF(0,Math.PI*2),px=x+Math.cos(a)*rad*1.3,py=y+Math.sin(a)*rad*.6;burst(px,py,['#d4b4ff','#fff'],5,40,10);for(const m of D.mons){if(m.dead)continue;const[mx,my]=mPos(m);if(Math.hypot(mx-px,my-py)<12+m.r)hitMon(m,dmg*.3,'#d4b4ff',false,'phys',1);}}
   for(const[cx,cy]of chain){D.rings.push({x:cx,y:cy,r:2,max:16,life:.35,c:'255,180,90'});burst(cx,cy,['#ffd27a','#ff8a3d'],10,50,15);for(const m of D.mons){if(m.dead)continue;const[mx,my]=mPos(m);if(Math.hypot(mx-cx,my-cy)<16+m.r)hitMon(m,dmg*.4,'#ffb070',false,'phys',1);}}
-  D.combo=hits?(D.combo||0)+1:0;if(hits){D.shake=Math.max(D.shake,Math.min(5,2.4+Math.min(hits,4)*.45+Math.min(D.combo,12)*.08));D.rings.push({x,y,r:2,max:rad*1.25,life:.34,c:'255,245,190'});burst(x,y,['#fff8d8','#fff','#ffd36a'],10+Math.min(hits,6)*2,95,16);}SFX.boom(D.combo);
+  D.combo=hits?(D.combo||0)+1:0;if(hits){D.shake=Math.max(D.shake,Math.min(5,2.4+Math.min(hits,4)*.45+Math.min(D.combo,12)*.08));D.rings.push({x,y,r:2,max:visibleRad*1.25,life:.34,c:'255,245,190'});burst(x,y,['#fff8d8','#fff','#ffd36a'],10+Math.min(hits,6)*2,95,16);}SFX.boom(D.combo);
 }
 function target(a){const range=Math.max(0,cRange()-40),inRange=m=>Math.hypot(m.x-a.x,m.y-m.cy-a.y)<=range;const tn=D.mons.filter(m=>!m.dead&&(has(m,'taunt')||has(m,'magnet'))&&!(m.stealth>0)&&m.x<320&&inRange(m));if(tn.length)return tn.reduce((a,b)=>a.x<b.x?a:b);let best=null,bs=1e9;for(const m of D.mons){if(m.dead||m.stealth>0||!inRange(m))continue;let s=m.x;if(m.st==='top')s=-500;else if(m.st==='climb')s=-200-m.cy;else if(m.k==='bomber')s-=40;if(s<bs){bs=s;best=m;}}return best;}
 function throwAt(m,kind){
@@ -2778,7 +2778,7 @@ function drawMonE(m){const[x,y]=mPos(m),k=1.5,fl=m.flash>0,fr=((m.t*6)|0)%2,ox=m
 
 /* ============ 신규 적군 (계통) ============ */
 Object.assign(MON,{
-  peat:{n:'토탄',hp:12,spd:22,ar:0,wall:3,loot:2,r:4,mud:1,d:'떼로 몰려온다. 진흙을 남겨 뒤따르는 적을 빠르게 한다',pc:['#5e4e38','#7a6648','#382c20']},
+  peat:{n:'토탄',hp:18,spd:22,ar:0,wall:3,loot:2,r:4,mud:1,d:'떼로 몰려온다. 진흙을 남겨 뒤따르는 적을 빠르게 한다',pc:['#5e4e38','#7a6648','#382c20']},
   lignite:{n:'갈탄',hp:40,spd:15,ar:1,wall:7,loot:6,r:6,steam:1,d:'포탄(화염)에 맞으면 증기를 뿜어 주변 적을 숨긴다',pc:['#6a5038','#8a6a4a','#c8d8f0']},
   anthr:{n:'무연탄',hp:70,spd:11,ar:6,wall:10,loot:10,r:6,frenzy:1,d:'단단하다. 화염에 맞으면 폭주해 두 배로 빨라진다',pc:['#4a4a5c','#8a8aa0','#ff6a2a']},
   coke:{n:'코크스',hp:45,spd:15,ar:1,wall:8,loot:9,r:6,blast:1,d:'죽을 때 폭발해 주변 적을 광폭화시킨다',pc:['#6a645c','#ff8a3d','#ffd27a']},
