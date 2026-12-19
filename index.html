@@ -1067,7 +1067,9 @@ const lucky=p=>Math.random()<p;
 async function worldEvent(force){
   const kid=pick(['emerald','ruby']),kn=KD[kid].name,m=G.month;
   const pool=[['refugees',2],['migrants',G.pop<popCap(G.bld.house)?4:1],['geode',m>=2?2.5:0],['deserter',m>=3?2:0],['bard',2],['bounty',2],['meteor',2],['gambler',2],['smuggler',m>=2?2:0],['festival',G.stress>=30?3:1],
-    ['deep',m>=3?2:0],['feud',G.jobs.mine>=2?2:.5],['artisan',G.ruin&&(G.ruin.inn||(G.ruin.smith&&!bLock('smith')))&&!G.flags.artisan?3:0],['envoy',m>=5&&!G.flags.envoy?1.5:0],['eclipse',m>=6&&!G.flags.colossus?1.2:0]].filter(e=>e[1]>0&&!G.recent.includes(e[0]));
+    ['deep',m>=3?2:0],['feud',G.jobs.mine>=2?2:.5],['caravan',m>=2?2:0],['herbalist',G.stress>=15?2:0],['spring',m>=2?1.5:0],
+    ['marketDay',2],['stray',m>=2?1.5:0],['ruinMap',m>=3&&!G.flags.ruinTrail?1.5:0],
+    ['artisan',G.ruin&&(G.ruin.inn||(G.ruin.smith&&!bLock('smith')))&&!G.flags.artisan?3:0],['envoy',m>=5&&!G.flags.envoy?1.5:0],['eclipse',m>=6&&!G.flags.colossus?1.2:0]].filter(e=>e[1]>0&&!G.recent.includes(e[0]));
   const e=force||wpick(pool);G.recent.push(e);if(G.recent.length>5)G.recent.shift();let r;
   if(e==='refugees'){const n=R(4,7);
     r=await EV('refugees',kid,'불타는 왕도의 피난민',`<p>${kn} 왕가에 반란이 일어났다. 지평선 너머 왕도가 붉게 타오르고, 성문 앞에 피난민 ${n}명이 무릎을 꿇었다.</p><p class="dim">"제발… 아이들만이라도."</p>`,
@@ -1161,6 +1163,47 @@ async function worldEvent(force){
     if(r===0){G.flags.skip=1;await OUT('envoy',kid,'bad','거래','세 명이 사신을 따라 안개 속으로 걸어 들어갔다. 아무도 영주를 똑바로 보지 않는다.',{pop:-3,stress:22,note:'이번 달 습격 대폭 약화',bad:1});}
     else if(r===1){G.flags.strong=1;await OUT('envoy',kid,'good','베어진 사신','사신의 머리가 굴렀다. 주민들이 함성을 질렀다. 지평선의 첨탑이 붉게 맥동한다.',{stress:-12,cry:3,note:'이번 달 습격 강화',bad:1});}
     else await OUT('envoy',kid,'','침묵','사신은 한참을 서 있다가 비웃음을 남기고 사라졌다.',{stress:4});}
+  if(e==='caravan'){const cost=25;
+    r=await EV('caravan',kid,'비에 갇힌 상단',`<p>${kn} 상단의 수레가 진창에 빠져 길을 막았다. 상인들은 밤이 오기 전에 움직여야 한다며 도움을 청한다.</p>`,
+      [[`수레를 함께 밀어준다 (금화 ${cost})`,'상단의 보답을 받을지도 모른다'],['짐을 대신 들어준다','몸은 고되지만 금화는 들지 않는다'],['통행료를 요구한다','상인들이 기억할 것이다']]);
+    if(r===0&&G.gold>=cost){await OUT('caravan',kid,'good','다시 움직이는 수레','주민들이 힘을 모아 수레를 진창에서 끌어냈다. 상단은 꼭 보답하겠다고 약속했다.',{gold:-cost,stress:-3});chain('caravanThanks',R(2,3),{kid});}
+    else if(r===0)await OUT('caravan',kid,'','빈 주머니','도울 마음은 있었지만 금화가 모자랐다. 상단은 날이 밝자 다른 길을 찾아 떠났다.',{});
+    else if(r===1){await OUT('caravan',kid,'good','함께 민 수레','주민과 상인들이 진흙투성이가 된 채 수레를 길 위로 올렸다.',{stress:-5,[kid]:3});chain('caravanThanks',R(2,4),{kid});}
+    else{if(lucky(.5))await OUT('caravan',kid,'','통행료','상인들은 못마땅한 얼굴로 금화를 내려놓고 떠났다.',{gold:45,[kid]:-5});
+      else{await OUT('caravan',kid,'bad','빈 수레','상인들은 짐을 챙겨 밤중에 사라졌다. 이튿날 국경에서 영지의 소문이 좋지 않게 퍼졌다.',{[kid]:-8,stress:3});chain('caravanRumor',R(2,3),{kid});}}}
+  if(e==='herbalist'){r=await EV('herbalist',kid,'약초꾼의 처방','<p>산길을 다니던 약초꾼이 광장에 천막을 폈다. 지친 주민들을 보더니 약초 꾸러미를 내놓는다.</p>',
+      [['약초를 산다 (금화 35)','주민들의 긴장을 풀어준다'],['무료 진료를 부탁한다','약초꾼의 솜씨를 믿어본다'],['정중히 돌려보낸다','']]);
+    if(r===0&&G.gold>=35){await OUT('herbalist',kid,'good','씁쓸한 차','따뜻한 약초차가 주민들 사이에 돌았다. 굳었던 표정이 조금씩 풀렸다.',{gold:-35,stress:-18});if(lucky(.5))chain('herbalistReturn',R(2,4),{kid});}
+    else if(r===0)await OUT('herbalist',kid,'','모자란 금화','약초꾼은 외상은 어렵다며 꾸러미를 거두었다.',{});
+    else if(r===1){if(lucky(.55)){await OUT('herbalist',kid,'good','손길이 닿은 곳','약초꾼은 다친 이들을 돌보고, 잠 못 들던 주민들에게 차를 나눠주었다.',{stress:-12,[kid]:3});chain('herbalistReturn',R(2,4),{kid});}
+      else await OUT('herbalist',kid,'bad','맞지 않는 약초','약초 냄새가 영지에 진동했다. 효과는 없었고 몇몇 주민은 속이 불편해졌다.',{stress:4});}
+    else await OUT('herbalist',kid,'','산길로 돌아가다','약초꾼은 다음에 다시 들르겠다며 천막을 접었다.',{});}
+  if(e==='spring'){r=await EV('spring',kid,'샘물의 발견','<p>돌무더기 아래에서 맑은 물이 솟는 샘을 발견했다. 주민들이 목을 축이며 환호하지만, 주변은 아직 불안정하다.</p>',
+      [['샘을 정비한다 (금화 40)','안전한 물과 작은 보답'],['물을 길어 나눈다','지금 당장 스트레스 감소'],['샘을 덮어둔다','안전이 확인될 때까지 기다린다']]);
+    if(r===0&&G.gold>=40){await OUT('spring',kid,'good','맑은 물','석공들이 샘을 다듬고 돌벽을 둘렀다. 주민들이 깨끗한 물을 나눠 마셨다.',{gold:-40,stress:-10});chain('springBlessing',R(2,4),{kid});}
+    else if(r===0)await OUT('spring',kid,'','공사가 미뤄지다','정비에 쓸 금화가 모자랐다. 샘은 다시 돌무더기 아래 덮였다.',{});
+    else if(r===1){if(lucky(.75))await OUT('spring',kid,'good','갈증이 가시다','샘물을 길어 광장에 나누자 주민들의 얼굴에 생기가 돌았다.',{stress:-8});
+      else await OUT('spring',kid,'bad','흐려진 물','물을 나눈 뒤 흙탕물이 섞인 것을 발견했다. 주민들이 한동안 물을 끓여 마셨다.',{stress:3});}
+    else await OUT('spring',kid,'','돌로 덮인 샘','안전이 확인될 때까지 샘을 덮어두었다. 주민들은 아쉬워했지만 불평하지 않았다.',{});}
+  if(e==='marketDay'){const price=G.month>=6?45:30;r=await EV('marketDay',kid,'광장의 작은 장터',`<p>여행 상인들이 하루 동안 장터를 열었다. 결정 가루와 오래된 도구를 내놓고 영지의 물건에도 관심을 보인다.</p>`,
+      [[`결정 가루를 산다 (금화 ${price})`,'결정 2개를 얻는다'],['남는 물건을 판다','금화를 얻지만 좋은 물건을 놓칠 수도'],['장터를 구경한다','주민들의 기분이 좋아진다']]);
+    if(r===0&&G.gold>=price)await OUT('marketDay',kid,'good','작은 거래','상인은 결정 가루를 단단히 봉해 건넸다.',{gold:-price,cry:2});
+    else if(r===0)await OUT('marketDay',kid,'','거래를 놓치다','금화가 모자랐다. 상인은 다음 장날에 보자며 짐을 꾸렸다.',{});
+    else if(r===1){if(lucky(.65))await OUT('marketDay',kid,'good','뜻밖의 값','여행 상인이 오래된 장비를 제값보다 비싸게 사 갔다.',{gold:R(45,75)});
+      else await OUT('marketDay',kid,'bad','헐값에 넘긴 물건','상인이 물건의 가치를 낮게 부르는 바람에 손해를 봤다.',{gold:20,stress:2});}
+    else await OUT('marketDay',kid,'good','활기찬 광장','장터의 음악과 냄새가 광장에 퍼졌다. 주민들이 오랜만에 웃었다.',{stress:-5});}
+  if(e==='stray'){r=await EV('stray',kid,'길 잃은 짐승','<p>성문 근처에서 작은 짐승 한 마리가 발견됐다. 목에 낡은 에메랄드빛 방울이 달려 있다.</p>',
+      [['먹이를 주고 보호한다','주민들이 돌보기로 한다'],['방울을 조사한다','주인을 찾아 돌려보낼 수도 있다'],['숲으로 돌려보낸다','짐승은 가볍게 달아난다']]);
+    if(r===0){await OUT('stray',kid,'good','새로운 식구','짐승은 겁을 내다 주민 한 명의 품에 안겼다. 광장에 작은 보금자리가 생겼다.',{stress:-4});chain('strayFriend',R(2,4),{kid});}
+    else if(r===1){if(lucky(.6)){await OUT('stray',kid,'good','방울의 주인','방울은 오래전 이 영지를 떠난 상인의 것이었다. 사례금과 함께 감사 인사가 도착했다.',{gold:55,[kid]:3});}
+      else await OUT('stray',kid,'','수수께끼의 방울','방울에는 이름도 문장도 없었다. 짐승은 숲 쪽으로 달아났다.',{stress:-2});}
+    else await OUT('stray',kid,'','숲으로','짐승은 나뭇잎 사이로 사라졌다. 주민들은 한동안 그쪽을 바라보았다.',{stress:-1});}
+  if(e==='ruinMap'){r=await EV('ruinMap',kid,'먼지 쌓인 지도','<p>무너진 창고를 정리하던 주민이 오래된 지도 한 장을 찾아냈다. 지도에는 영지 북쪽의 폐허가 표시되어 있다.</p>',
+      [['조사대를 보낸다 (금화 30)','폐허에서 무언가 찾을지도 모른다'],['에메랄드 학자에게 판다','확실한 금화와 관계 상승'],['지도는 위험하다. 태운다','아무 일도 일어나지 않는다']]);
+    if(r===0&&G.gold>=30){G.flags.ruinTrail=1;await OUT('ruinMap',kid,'good','북쪽으로 향하는 조사대','지도와 식량을 챙긴 조사대가 폐허로 떠났다. 며칠 뒤 소식이 올 것이다.',{gold:-30,stress:1});chain('ruinTrail',R(2,3),{kid});}
+    else if(r===0)await OUT('ruinMap',kid,'','떠나지 못한 조사대','준비에 필요한 금화가 모자랐다. 지도는 서랍에 조심스레 보관했다.',{});
+    else if(r===1)await OUT('ruinMap','emerald','good','학자의 사례','에메랄드 학자는 지도 위의 문양을 알아보고 값을 치렀다.',{gold:75,emerald:6});
+    else await OUT('ruinMap',kid,'','타버린 지도','지도는 화톳불 속에서 재가 되었다. 폐허는 다시 침묵에 잠겼다.',{});}
   render();}
 /* ---------- 이어지는 이야기 ---------- */
 async function chainEvent(c){const kid=c.d.kid||pick(['emerald','ruby']),kn=KD[kid].name;let r;
@@ -1182,6 +1225,26 @@ async function chainEvent(c){const kid=c.d.kid||pick(['emerald','ruby']),kn=KD[k
   if(c.k==='deep2'){if(lucky(.5)){await OUT('forge',kid,'good','고대의 자수정 화로','갱도 끝에서 잊힌 자수정 화로가 나왔다. 그 불로 벼린 화살촉은 유리처럼 예리하다.',{cry:3,note:'날카로움 +1 (무료 강화)'});G.st.sharp=Math.min(stCap(),G.st.sharp+1);}
     else{G.flags.strong=1;await OUT('deep',kid,'bad','깨어난 것','곡괭이가 무언가의 등껍질을 찍었다. 땅이 울리고, 그것은 지평선 쪽으로 기어갔다… 첨탑을 향해.',{stress:9,note:'이번 달 습격 강화',bad:1});}}
   if(c.k==='deepGift')await OUT('deep',kid,'good','응답','틈에서 금화가 가득 든 낡은 상자가 밀려 올라왔다. 목소리는 만족한 듯 잠잠해졌다.',{gold:R(110,170)});
+  if(c.k==='caravanThanks'){const g=R(35,60);await OUT('caravan',kid,'good','상단의 약속','며칠 뒤 상단이 다시 찾아와 금화와 여행길에서 모은 결정 조각을 건넸다. 주민들에게도 감사 인사를 전했다.',{gold:g,cry:1,[kid]:4,stress:-2});}
+  if(c.k==='caravanRumor'){r=await EV('caravan',kid,'퍼져버린 소문','<p>상단의 이야기가 국경 장터까지 퍼졌다. 사절이 찾아와 통행료를 받은 일을 따져 묻는다.</p>',
+      [['사과하고 배상한다 (금화 30)','관계를 회복한다'],['정당한 통행료였다','강경한 태도를 보인다']]);
+    if(r===0&&G.gold>=30)await OUT('caravan',kid,'good','사과를 받아들이다','사절은 금화를 받고 상단에 전하겠다며 돌아갔다.',{gold:-30,[kid]:3});
+    else await OUT('caravan',kid,'bad','국경의 냉기','사절은 대답 없이 돌아갔다. 다음 상단은 다른 길을 택할 것이다.',{[kid]:-8,stress:2});}
+  if(c.k==='herbalistReturn'){await OUT('herbalist',kid,'good','돌아온 약초꾼','약초꾼이 다시 영지를 찾아왔다. 이번에는 더 좋은 약초와 마을 주변에서 찾은 결정 조각을 선물했다.',{cry:2,stress:-7,[kid]:2});}
+  if(c.k==='springBlessing'){await OUT('spring',kid,'good','샘의 선물','샘 바닥에서 오래된 결정 조각이 발견됐다. 주민들은 깨끗한 물을 마시며 그날 밤 늦게까지 노래했다.',{cry:2,stress:-6});}
+  if(c.k==='strayFriend'){const g=R(20,40);await OUT('stray',kid,'good','숲에서 온 선물','짐승은 숲속으로 사라졌다가 작은 결정 조각과 반짝이는 동전을 물고 돌아왔다.',{gold:g,cry:1,stress:-3});}
+  if(c.k==='ruinTrail'){r=await EV('ruinTrail',kid,'폐허의 세 갈래 길','<p>조사대는 북쪽 폐허에 도착했다. 무너진 회랑 끝에서 봉인된 방과 오래된 전망대가 모습을 드러냈다.</p>',
+      [['봉인을 풀고 더 들어간다','큰 보물을 얻거나 위험을 깨울 수 있다'],['전망대의 유물만 챙긴다','안전하지만 보상은 작다'],['흔적만 기록하고 돌아온다','조사대의 안전을 우선한다']]);
+    if(r===0){await OUT('ruinTrail',kid,'','봉인 너머','조사대가 봉인을 열었다. 안쪽에서 빛이 새어 나오고, 무거운 돌문이 닫혔다.',{stress:3});chain('ruinVault',R(1,2),{kid});}
+    else if(r===1)await OUT('ruinTrail',kid,'good','전망대의 유물','조사대는 오래된 결정 조각과 은화가 든 항아리를 챙겨 무사히 돌아왔다.',{cry:3,gold:45});
+    else await OUT('ruinTrail',kid,'good','무사 귀환','조사대는 폐허를 지도에 자세히 기록하고 모두 무사히 돌아왔다.',{gold:20,stress:-2});}
+  if(c.k==='ruinVault'){r=await EV('ruinVault',kid,'잠든 수호자의 방','<p>봉인 안쪽에는 낡은 수호상과 빛나는 보물 상자가 있었다. 수호상의 눈에 희미한 빛이 켜진다.</p>',
+      [['결정 하나를 바치고 상자를 연다','수호상을 달랠 수 있을지도'],['수호상을 부수고 보물을 챙긴다','빠르지만 위험하다'],['문을 닫고 봉인한다','보물은 포기한다']]);
+    if(r===0&&G.cry>=1)await OUT('ruinVault',kid,'good','조용해진 수호상','결정이 수호상의 가슴에 박히자 빛이 잦아들었다. 상자 안에는 보물과 오래된 기록이 있었다.',{cry:-1,gold:R(80,130),stress:-3});
+    else if(r===0)await OUT('ruinVault',kid,'bad','불이 꺼지다','바칠 결정이 없었다. 수호상이 깨어나며 조사대는 간신히 폐허를 빠져나왔다.',{stress:6,pop:-1});
+    else if(r===1){if(lucky(.55))await OUT('ruinVault',kid,'good','무너진 수호상','수호상은 쓰러졌고 상자 속 보물은 영지로 옮겨졌다.',{gold:R(100,160),cry:2});
+      else await OUT('ruinVault',kid,'bad','돌주먹','수호상이 깨어나 돌주먹을 휘둘렀다. 조사대는 보물을 놓고 달아났다.',{wall:-25,stress:7});}
+    else await OUT('ruinVault',kid,'','다시 봉인된 방','조사대는 문을 닫고 입구에 표식을 남겼다. 언젠가 다시 올 수 있을 것이다.',{stress:-2});}
   render();}
 async function pactEvent(id){
   const k=G.K[id],kd=KD[id];k.pact=true;
@@ -1312,7 +1375,8 @@ function land(th,o={}){if(th==='cave')return;const M=(MTN[th]||MTN.dusk),h=hz(th
 function paintScene(kind,id,tone){const kid=id||'ruby',kn=KNE[kid]||KNE.ruby,kc=kid==='emerald'?'#2aa06a':'#c8323f',KG=kid==='emerald'?GEMP.em:GEMP.ru;
   const them=(x,b=98,f=0)=>pds(kn[f],x,b,true),us=(x,b=98,f=0)=>pds(AMS[f],x,b),lord=(x,b=98,flip)=>pds(LORD[0],x,b,flip),vil=(i,x,b=98,flip,f=0)=>pds(FOLK.vil(i)[f],x,b,flip);
   const T={gift:'dusk',trade:'day',border:'storm',tribute:'fire',refuse:'storm',allyOffer:'gold',ally:'gold',pact:'gold',war:'fire',aid:'day',fest:'night',joinWar:'fire',raid:'fire',truce:'dusk',rivalWar:'fire',
-    refugees:'night',migrants:'day',geode:'cave',hatch:'cave',deep:'cave',forge:'cave',deserter:'storm',bard:'night',bounty:'dusk',meteor:'night',gambler:'night',smuggler:'night',festival:'day',feud:'day',artisan:'dusk',envoy:'fire',spy:'night',wanderer:'dusk',fame:'day'}[kind]||'dusk';
+    refugees:'night',migrants:'day',geode:'cave',hatch:'cave',deep:'cave',forge:'cave',deserter:'storm',bard:'night',bounty:'dusk',meteor:'night',gambler:'night',smuggler:'night',festival:'day',feud:'day',artisan:'dusk',envoy:'fire',spy:'night',wanderer:'dusk',fame:'day',
+    caravan:'day',herbalist:'day',spring:'day',marketDay:'day',stray:'dusk',ruinMap:'dusk',ruinTrail:'dusk',ruinVault:'cave'}[kind]||'dusk';
   const SUN={day:[184,18],dusk:[150,52],night:[200,16],fire:[60,30],gold:[120,30],storm:null}[T];
   sky(T,SUN);land(T,{seed:kind.length*5+3});
   switch(kind){
@@ -1360,6 +1424,16 @@ function paintScene(kind,id,tone){const kid=id||'ruby',kn=KNE[kid]||KNE.ruby,kc=
   case'spy':ourGate(16,T);pds(FOLK.spy()[0],130,98,true);qglow(136,86,12,'#ffd98a',.2);us(70);us(88,99,1);for(let i=0;i<3;i++)Q(150+i*14,30+i*4,4,2,'#ffd98a');break;
   case'wanderer':for(let i=0;i<4;i++){const h=HEROES[i*3%HEROES.length];pds(HE[h.id][i%2],60+i*36,98+(i%2),true);}ourGate(16,T);break;
   case'fame':pds(FOLK.bard()[0],120,98);for(let i=0;i<6;i++)vil(i,40+i*30,99,i>2,i%2);lanterns(24);break;
+  case'caravan':cart(120,100,GEMP.am);beetle(156,100);pds(FOLK.merchant(kid)[0],88,99,true);pds(FOLK.merchant(kid)[1],176,99);vil(2,56,99);break;
+  case'herbalist':qglow(120,74,26,'#84b879',.12);for(let i=0;i<7;i++){const x=76+i*12,y=78+(i%3)*5;Q(x,y,2,8,'#496b42');Q(x-2,y-2,5,3,'#83ad64');Q(x+2,y-5,4,3,'#a4c879');}pds(FOLK.vil(3)[0],150,99,true);vil(1,82,99);break;
+  case'spring':Q(82,88,76,12,'#706d83');Q(88,86,64,3,'#aaa4bd');Q(95,83,50,5,'#81c9e8');Q(101,83,38,2,'#d7f4ff');qglow(120,81,18,'#8bdfff',.13);vil(0,66,99);vil(2,174,99,true);break;
+  case'marketDay':cart(120,100,GEMP.am);pds(FOLK.merchant(kid)[0],88,99,true);pds(FOLK.merchant(kid)[1],154,99);vil(1,62,99);vil(3,180,99,true);banner(120,72,22,'#8a52d8','#e6d2ff');break;
+  case'stray':Q(142,88,18,8,'#8c7050');Q(156,84,8,7,'#a4845c');Q(160,84,2,2,'#241c2a');Q(138,94,3,7,'#594538');Q(150,94,3,7,'#594538');Q(160,91,3,8,'#594538');Q(136,87,7,2,'#a4845c');Q(159,92,3,3,'#6af0a6');qglow(162,94,9,'#6af0a6',.18);vil(1,92,99);break;
+  case'ruinMap':case'ruinTrail':case'ruinVault':Q(70,80,42,18,'#514860');Q(73,68,35,12,'#746a83');Q(78,57,25,11,'#514860');Q(79,57,4,28,'#242032');Q(99,58,4,27,'#242032');Q(83,61,16,2,'#b3a5cc');qglow(90,74,20,'#a88aff',.12);
+    if(kind==='ruinMap'){Q(126,79,20,15,'#c4b38a');Q(130,82,12,1,'#67533d');Q(132,86,9,1,'#67533d');pds(FOLK.miner(0)[0],158,99);}
+    else if(kind==='ruinTrail'){crystals(144,83,3,GEMP.am,3);pds(FOLK.miner(0)[0],152,99);pds(FOLK.miner(1)[1],170,99,true);}
+    else{for(let r=25;r>8;r-=5)qglow(152,72,r,'#c9a3ff',.1);chest(152,94,true);Q(144,67,16,20,'#746a83');Q(148,68,8,15,'#393348');Q(150,74,4,4,'#a88aff');}
+    break;
   default:lord(60);vil(0,90,99);
   }
   toneFx(tone);vignette();}
