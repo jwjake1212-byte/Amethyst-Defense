@@ -2446,15 +2446,17 @@ function sunState(){let p=0;if(G.sunA){p=(G.t-G.sunA.t0)/G.sunA.dur;if(p>=1){G.s
   const e=p<=0?0:.5-Math.cos(Math.PI*p)/2,th=Math.PI/2-Math.PI*2*e;
   const night=p<=0?0:p<.5?sstep(.12,.4,p):1-sstep(.48,.62,p),morn=p<=0?0:sstep(.52,.7,p)*(1-sstep(.84,1,p));
   return{p,x:240+Math.cos(th)*212,y:128-Math.sin(th)*108,h:Math.sin(th),night,morn};}
-function sunE(S){if(S.h<-.25)return;const x=Math.round(S.x),y=Math.round(S.y),k=clamp(S.h*1.6+.1,0,1),core=mix('#ff8a3a','#fff2dc',k),rim=mix('#ffb060','#fffaf0',k),gl=mix('#ff9a4a','#fff4e0',k);
+function sunE(S){if(S.h<-.25)return;const x=Math.round(S.x),y=Math.round(S.y),k=clamp(S.h*1.6+.1,0,1),rd=G.sunRed?clamp((G.sunRed-G.t)/.6,0,1)*.55:0,core=mix(mix('#ff8a3a','#fff2dc',k),'#ff4a2a',rd),rim=mix(mix('#ffb060','#fffaf0',k),'#ff8a5a',rd),gl=mix(mix('#ff9a4a','#fff4e0',k),'#ff5a3a',rd);
   for(let r=30;r>12;r-=5)qglow(x,y,r,gl,.07+(1-k)*.04);
   const t=G.t;for(let i=0;i<8;i++){const a=i/8*Math.PI*2+t*.25,r1=14,r2=17+((i%2)?0:2);for(let q=r1;q<r2;q++)Q(x+Math.cos(a)*q,y+Math.sin(a)*q,1,1,rim);}
   disc(qc,x,y,10,core);disc(qc,x+2,y-2,7,rim);}
 function sunBusy(){return!!G.sunA&&(G.t-G.sunA.t0)<G.sunA.dur;}
 async function sunTurn(){const wait=ms=>new Promise(r=>setTimeout(r,ms));let w0=performance.now();while(sunBusy()&&performance.now()-w0<4000)await wait(40);
   if(G.view!=='town'||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const dur=SKIPPING?1.1:2.6;G.sunA={t0:G.t,dur};const bw=$('btnWeek');bw.disabled=true;w0=performance.now();
-  try{while(G.sunA&&(G.t-G.sunA.t0)<dur*.62&&performance.now()-w0<dur*1000+600)await wait(30);}finally{bw.disabled=false;}}
+  const pre=G.week>=WK;   // 습격 맞이하기: 해가 붉고, 한 바퀴 다 돈 뒤 0.5초 기다렸다가 습격
+  const dur=SKIPPING?.45:2.6,pause=pre?.5:0,until=pre?1:.62;
+  G.sunA={t0:G.t,dur};G.sunRed=pre?G.t+dur+pause+.6:0;const bw=$('btnWeek');bw.disabled=true;w0=performance.now();
+  try{while(G.sunA&&(G.t-G.sunA.t0)<dur*until&&performance.now()-w0<dur*1000+600)await wait(30);if(pause)await wait(pause*1000);}finally{bw.disabled=false;}}
 /* 3/4 건물 */
 function shadowE(x,y,w){ec.globalAlpha=.28;for(let j=0;j<5;j++){const ww=Math.round(w*Math.sqrt(1-((j-2)/2.6)**2));Q(x-ww/2,y-1+j,ww,1,'#0a0818');}ec.globalAlpha=1;}
 function bld3(x,b,w,h,rh,o){shadowE(x+4,b+2,w+10);
