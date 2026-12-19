@@ -3,93 +3,95 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>캐릭터 대화 테스트</title>
+  <title>캐릭터 표정 테스트</title>
   <style>
     :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #100d18; color: #eee8ff; }
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-    main { width: min(680px, 100%); padding: 24px; border: 1px solid #493c63; border-radius: 16px; background: #1a1526; box-shadow: 0 18px 60px #0008; }
+    main { width: min(760px, 100%); padding: 24px; border: 1px solid #493c63; border-radius: 16px; background: #1a1526; box-shadow: 0 18px 60px #0008; }
     h1 { margin: 0 0 6px; font-size: 1.5rem; }
     .hint { margin: 0 0 20px; color: #aaa0c0; font-size: .9rem; }
-    .tabs, .choices { display: flex; flex-wrap: wrap; gap: 8px; }
-    button { border: 1px solid #594a75; border-radius: 9px; padding: 10px 14px; background: #282039; color: inherit; font: inherit; cursor: pointer; }
+    .tabs, .faces { display: flex; flex-wrap: wrap; gap: 8px; }
+    button { border: 1px solid #594a75; border-radius: 9px; padding: 9px 13px; background: #282039; color: inherit; font: inherit; cursor: pointer; }
     button:hover, button.active { border-color: #b99aff; background: #382b50; }
-    .scene { margin: 18px 0; padding: 18px; min-height: 190px; border: 1px solid #382f49; border-radius: 12px; background: #14101e; }
-    .name { color: #a9edc3; font-weight: 700; }
-    .name.saphiel { color: #b8dce2; }
-    .line { line-height: 1.7; }
-    .player { color: #ffd98a; }
-    .choices button { text-align: left; }
+    .portrait { display: grid; place-items: center; min-height: 360px; margin: 18px 0; border: 1px solid #382f49; border-radius: 12px; background: radial-gradient(ellipse, #352747, #14101e 68%); }
+    .portrait img { display: block; width: min(300px, 75vw); max-height: 440px; object-fit: contain; image-rendering: pixelated; }
+    .caption { margin: 0 0 14px; text-align: center; color: #cfc3e9; }
+    #status { color: #ffcf87; white-space: pre-wrap; }
   </style>
 </head>
 <body>
   <main>
-    <h1>캐릭터 대화 테스트</h1>
-    <p class="hint">독립 테스트 페이지 · 게임 저장 데이터나 진행 상태를 변경하지 않습니다.</p>
+    <h1>캐릭터 표정 테스트</h1>
+    <p class="hint">게임에 사용 중인 초상화를 불러옵니다. 캐릭터와 표정을 눌러 확인하세요.</p>
     <div class="tabs" id="characters"></div>
-    <section class="scene" id="scene" aria-live="polite"></section>
-    <div class="choices" id="choices"></div>
+    <section class="portrait"><img id="face" alt="캐릭터 표정"></section>
+    <p class="caption" id="caption"></p>
+    <div class="faces" id="faces"></div>
+    <p id="status" role="status"></p>
   </main>
   <script>
     const characters = {
-      emq: {
-        name: '에메랄드 왕녀',
-        greeting: '오늘은 사절이라는 역할을 잠시 내려놓고 싶군요. 어떤 이야기를 나눠볼까요?',
-        topics: [
-          ['전선이 걱정되나요?', '걱정되지 않는다면 거짓말이겠지요. 그래도 영주님과 함께라면 버텨낼 수 있을 것 같습니다.'],
-          ['왕궁이 그립지는 않나요?', '가끔은 그립습니다. 하지만 이곳에서 보내는 시간도 제게 소중해졌어요.'],
-          ['영주님을 믿어도 될까요?', '그 답을 찾으려고 매주 이곳에 오는지도 모르겠군요. 지금은 믿어보고 싶습니다.']
-        ]
-      },
-      saphiel: {
-        name: '사피엘 기사',
-        greeting: '사피엘은 투구를 벗어 옆에 두고 조용히 고개를 숙였다. "오늘은 검 이야기가 아니어도 괜찮습니다. 무엇이 궁금하신가요?"',
-        topics: [
-          ['갑옷이 무거워 보이네요.', '익숙해지면 무게도 방패가 됩니다. 다만 가끔은 갑옷을 벗고 바람을 맞고 싶군요.'],
-          ['전투가 두렵지 않나요?', '두렵습니다. 두려움을 모르는 기사는 동료를 위험에 빠뜨리기 쉽습니다.'],
-          ['쉬는 날에는 뭘 하나요?', '검을 손질하고 성벽 위에서 영지를 바라봅니다. 요즘은 시장의 빵 냄새도 좋아하게 됐습니다.']
-        ]
-      }
+      emq: {name: '에메랄드 왕녀', faces: ['기본', '화남', '웃음', '어색함', '활짝 웃음', '추가 표정']},
+      saphiel: {name: '사피엘 기사', faces: ['기본', '화남', '웃음', '어색함']}
     };
+    let assets;
     let current = 'emq';
+    let faceIndex = 0;
     const tabs = document.querySelector('#characters');
-    const scene = document.querySelector('#scene');
-    const choices = document.querySelector('#choices');
+    const faces = document.querySelector('#faces');
+    const portrait = document.querySelector('#face');
+    const caption = document.querySelector('#caption');
+    const status = document.querySelector('#status');
 
-    function renderTabs() {
-      tabs.innerHTML = Object.entries(characters).map(([id, character]) =>
-        `<button type="button" data-character="${id}" class="${id === current ? 'active' : ''}">${character.name}</button>`
+    function render() {
+      const character = characters[current];
+      tabs.innerHTML = Object.entries(characters).map(([id, item]) =>
+        `<button type="button" data-character="${id}" class="${id === current ? 'active' : ''}">${item.name}</button>`
       ).join('');
+      faces.innerHTML = character.faces.map((name, index) =>
+        `<button type="button" data-face="${index}" class="${index === faceIndex ? 'active' : ''}">${name}</button>`
+      ).join('');
+      portrait.src = assets[current][faceIndex];
+      portrait.alt = `${character.name} - ${character.faces[faceIndex]}`;
+      caption.textContent = `${character.name} · ${character.faces[faceIndex]} (${faceIndex + 1}/${character.faces.length})`;
     }
 
-    function renderConversation(prompt, reply) {
-      const character = characters[current];
-      scene.innerHTML = `<p class="name ${current}">${character.name}</p>
-        ${prompt ? `<p class="line player"><b>영주:</b> ${prompt}</p>` : ''}
-        <p class="line"><b>${character.name}:</b> ${reply}</p>`;
-      choices.innerHTML = character.topics.map(([question]) =>
-        `<button type="button" data-question="${question}">${question}</button>`
-      ).join('');
+    async function loadPortraits() {
+      try {
+        const response = await fetch('./index.html');
+        if (!response.ok) throw new Error(`index.html 응답 오류 (${response.status})`);
+        const source = await response.text();
+        const match = source.match(/const HART=(\{[\s\S]*?\});\s*HART\.saphiel=(\[[\s\S]*?\]);/);
+        if (!match) throw new Error('게임 초상화 데이터를 찾을 수 없습니다.');
+        const portraits = JSON.parse(match[1]);
+        portraits.saphiel = JSON.parse(match[2]);
+        assets = {emq: portraits.emq, saphiel: portraits.saphiel};
+        if (assets.emq.length !== characters.emq.faces.length || assets.saphiel.length !== characters.saphiel.faces.length) {
+          throw new Error('초상화와 표정 이름의 개수가 맞지 않습니다.');
+        }
+        status.textContent = '';
+        render();
+      } catch (error) {
+        status.textContent = '초상화 로드 실패. dialogue-test.html과 index.html을 같은 폴더에 두고, 그 폴더에서 로컬 웹 서버로 열어주세요.\n예: python3 -m http.server 8000';
+        console.error(error);
+      }
     }
 
     tabs.addEventListener('click', event => {
       const button = event.target.closest('[data-character]');
       if (!button) return;
       current = button.dataset.character;
-      renderTabs();
-      renderConversation('', characters[current].greeting);
+      faceIndex = 0;
+      render();
     });
-
-    choices.addEventListener('click', event => {
-      const button = event.target.closest('[data-question]');
+    faces.addEventListener('click', event => {
+      const button = event.target.closest('[data-face]');
       if (!button) return;
-      const character = characters[current];
-      const [question, answer] = character.topics.find(([text]) => text === button.dataset.question);
-      renderConversation(question, answer);
+      faceIndex = Number(button.dataset.face);
+      render();
     });
-
-    renderTabs();
-    renderConversation('', characters[current].greeting);
+    loadPortraits();
   </script>
 </body>
 </html>
