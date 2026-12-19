@@ -2094,7 +2094,7 @@ async function endDefense(){const HD=[...(D.heroDead||[])];if(D.artySlow){G.spee
     for(const k in G.heroes){G.heroes[k].stress=Math.min(200,G.heroes[k].stress+12);}
     if(K){K.rel=-100;if(K.st==='ally')K.st='peace';K.pact=false;news(`${h.n} 전사 — ${KD[kid].name} 호감도 −100`,'bad');}else news(`${h.n} 전사`,'bad');
     await dialog(`${h.n} 전사`,`<p>스트레스에 짓눌린 <b>${h.n}</b>이(가) 쓰러진 뒤 다시 일어나지 못했습니다.</p>${K?`<p>${KD[kid].name}은(는) 왕족을 지키지 못한 영지를 용서하지 않습니다. 동맹이 깨지고 호감도가 <b style="color:#ff8a7a">−100</b>이 되었습니다.</p>`:''}<p class="dim">남은 동료들의 스트레스 +12</p>`,['…']);}
-  for(const id in G.heroes)G.heroes[id].vir=null;G.month++;G.week=1;D=null;G.mode='hamlet';news(`${mo()}월이 밝았습니다`,'good');{const NM={smith:'대장간 터',tower:'지혜의 탑 터',guild:'장인 길드 터'};for(const k in NM)if(G.month===OPEN_M[k])news(`${NM[k]}를 구입할 수 있습니다! (지도에 표시)`,'good');if(G.month===OPEN_M.camp)news('원정 막사가 문을 열었습니다','good');if(G.month===13)news('아다만티움 작업장 터를 구입할 수 있습니다! (지도에 표시)','good');}payroll();refreshCands();render();setTimeout(upAlert,700);
+  for(const id in G.heroes)G.heroes[id].vir=null;G.month++;G.week=1;D=null;G.mode='hamlet';news(`${mo()}월이 밝았습니다`,'good');{const NM={smith:'대장간 터',tower:'지혜의 탑 터',guild:'장인 길드 터'};for(const k in NM)if(G.month===OPEN_M[k])news(`${NM[k]}에 건설할 수 있습니다! (지도에 표시)`,'good');if(G.month===OPEN_M.camp)news('원정 막사가 문을 열었습니다','good');if(G.month===13)news('아다만티움 작업장 터에 건설할 수 있습니다! (지도에 표시)','good');}payroll();refreshCands();render();setTimeout(upAlert,700);
   if(m===12&&!G.y1){G.y1=true;await dialog('1년을 지켜냈다!',`<p>열두 번의 습격을 모두 막았습니다.</p><p>1년차에는 황철석·석고 같은 새로운 광물이 몰려오고, <b>아다만티움 작업장</b>을 지을 수 있습니다.</p><p class="dim">아다만티움은 성실의 상징. 3년을 버티면 영지는 전설이 됩니다.</p>`,['계속하기']);}
   if(m===24&&!G.y2){G.y2=true;await dialog('2년을 지켜냈다!',`<p>스물네 번의 습격을 막아냈습니다.</p><p>마지막 해, 심연이 깨어나고 있습니다. 운석과 수정 골렘이 하늘과 땅을 덮을 것입니다.</p>`,['버텨낸다']);}
   if(m===36&&!G.won){G.won=true;await dialog('3년을 지켜냈다!',`<p>서른여섯 번의 습격, 그리고 심연의 정동까지 물리쳤습니다.</p><p>자수정 영지는 이제 전설로 노래됩니다.</p><p class="dim">계속하면 끝없는 습격이 이어집니다.</p>`,['계속하기']);}
@@ -2169,11 +2169,11 @@ function renderCard(){
       <span style="min-width:150px"><b>${s.n}</b> <span style="color:var(--dim);font-size:12px">${s.t}</span><br><span style="font-size:12px;color:var(--dim)">${s.e(l)}</span></span>
       <span class="gp">${Array.from({length:stCap()},(_,i)=>`<i class="${i<l?'on':''}"></i>`).join('')}</span>
       ${l<stCap()?`<button class="btn" data-st="${s.k}" ${G.gold>=c.g&&(G.qz||0)>=c.q&&G.cry>=c.c?'':'disabled'}>강화 <span class="ic gold"></span>${c.g}${c.q?` <span class="ic qz"></span>${c.q}`:''}${c.c?` <span class="ic cry"></span>${c.c}`:''}</button>`:'<span style="color:var(--dim)">최대</span>'}</div>`;}).join('')}`;return;}
-  if(sel==='tower'){if(!G.tower){c.innerHTML=`<h2>지혜의 탑<span>${bLock('tower')?'빈 터':'구입 가능'}</span></h2><p class="eff">보스 영핵으로 기술을 배우는 탑</p><div class="row">${bLock('tower')?`<span style="color:var(--dim)">아직은 빈 터입니다. 때가 되면 구입 가능 표시가 뜹니다</span>`:`<button class="btn main" data-tower="1" ${G.gold>=TOWER_COST.g&&G.cry>=TOWER_COST.c?'':'disabled'}>탑 세우기 <span class="ic gold"></span>${TOWER_COST.g} <span class="ic cry"></span>${TOWER_COST.c}</button>`}</div>`;return;}
+  if(sel==='tower'){if(!G.tower){c.innerHTML=`<h2>지혜의 탑<span>${bLock('tower')?'빈 터':'건설 가능'}</span></h2><p class="eff">보스 영핵으로 기술을 배우는 탑</p><div class="row">${bLock('tower')?`<span style="color:var(--dim)">아직은 빈 터입니다. 때가 되면 건설 가능 표시가 뜹니다</span>`:`<button class="btn main" data-tower="1" ${G.gold>=TOWER_COST.g&&G.cry>=TOWER_COST.c?'':'disabled'}>탑 세우기 <span class="ic gold"></span>${TOWER_COST.g} <span class="ic cry"></span>${TOWER_COST.c}</button>`}</div>`;return;}
     c.innerHTML=`<h2 style="color:#e6c8ff">지혜의 탑<span>기술 ${Object.keys(G.sk).length}/${Object.keys(SKD).length}</span></h2><p class="eff">보유 영핵 ◆${G.core||0}</p><div class="row"><button class="btn main" data-otree="1">스킬트리 열기</button></div>`;return;}
   if(sel==='guild'){guildCard(c);const tc=document.getElementById('tpick');if(tc)tpBind(tc,TPC);trapPick();return;}
   if(sel==='adam'){const lv=G.adam||0,cc=ADCOST[lv],ig=G.ingot||0;
-    if(G.month<13&&!lv){c.innerHTML=`<h2 style="color:#b8d8f0">빈 터<span>아다만티움 작업장 자리</span></h2><p class="eff">아직은 빈 터입니다. 때가 되면 구입 가능 표시가 뜹니다.</p>`;return;}
+    if(G.month<13&&!lv){c.innerHTML=`<h2 style="color:#b8d8f0">빈 터<span>아다만티움 작업장 자리</span></h2><p class="eff">아직은 빈 터입니다. 때가 되면 건설 가능 표시가 뜹니다.</p>`;return;}
     c.innerHTML=`<h2 style="color:#b8d8f0">아다만티움 작업장<span>Lv${lv}/3 · 주괴 ${ig}</span></h2><p class="eff">장인이 매주 주괴 생산<br>레벨마다 금화 수입 +15% · 수비병 수리 +30% · 원정 수확 +15% · <b>모든 주민이 일하면 성실 보너스 금화</b></p>
     ${lv?`<div class="work"><span>장인 (주괴 +1/주)</span><button class="step" data-ad="-1" ${(G.adamW||0)>0?'':'disabled'}>−</button><div class="dots">${Array.from({length:ADW()},(_,i)=>`<i class="${i<(G.adamW||0)?'on':''}"></i>`).join('')}</div><button class="step" data-ad="1" ${(G.adamW||0)<ADW()&&idleW()>0?'':'disabled'}>+</button></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:8px">
@@ -2197,9 +2197,9 @@ function renderCard(){
 }
 function bldBody(k){const sel=k;
   const b=BD[sel],l=G.bld[sel],cost=upCost(l,sel);
-  if(bLock(sel))return `<h2>빈 터<span>${b.name} 자리</span></h2><p class="eff">아직은 빈 터입니다. 때가 되면 이곳에 <b style="color:#ffd36a">구입 가능</b> 표시가 뜹니다.</p>`;
-  if(G.ruin[sel]){const rp=G.repair[sel],pg=rp?Math.round((RPW[sel]-rp)/RPW[sel]*100):0;const sm=sel==='smith';return `<h2>${rp||sm?'':'무너진 '}${b.name}<span>${rp?'공사 중':sm?'구입 가능':'폐허'}</span></h2><p class="eff">${sel==='inn'?'무너진 여관. 고치면 영웅이 찾아온다.':rp?'대장간을 짓는 중. 다 지으면 화살·포가 강해진다.':'빈 터. 대장간을 지으면 화살·포가 강해진다.'}</p>
-    <div class="row">${rp?`<div style="flex:1"><div style="display:flex;justify-content:space-between;color:#ffd36a;margin-bottom:4px"><span>${['','기초 다지기','벽 쌓기','지붕 올리기'][siteStage(sel)]}</span><span>${rp}주 남음</span></div><div style="height:8px;background:#120e1a;box-shadow:0 0 0 2px #2a2238"><div style="height:100%;width:${Math.max(6,pg)}%;background:#ffd36a"></div></div></div>`:`<button class="btn main" id="btnRepair" ${G.gold>=RPC[sel]?'':'disabled'}>${sel==='smith'?'구입해서 짓기':'재건하기'} (${RPW[sel]}주) <span class="ic gold"></span>${RPC[sel]}</button>`}</div>`;}
+  if(bLock(sel))return `<h2>빈 터<span>${b.name} 자리</span></h2><p class="eff">아직은 빈 터입니다. 때가 되면 이곳에 <b style="color:#ffd36a">건설 가능</b> 표시가 뜹니다.</p>`;
+  if(G.ruin[sel]){const rp=G.repair[sel],pg=rp?Math.round((RPW[sel]-rp)/RPW[sel]*100):0;const sm=sel==='smith';return `<h2>${rp||sm?'':'무너진 '}${b.name}<span>${rp?'공사 중':sm?'건설 가능':'폐허'}</span></h2><p class="eff">${sel==='inn'?'무너진 여관. 고치면 영웅이 찾아온다.':rp?'대장간을 짓는 중. 다 지으면 화살·포가 강해진다.':'빈 터. 대장간을 지으면 화살·포가 강해진다.'}</p>
+    <div class="row">${rp?`<div style="flex:1"><div style="display:flex;justify-content:space-between;color:#ffd36a;margin-bottom:4px"><span>${['','기초 다지기','벽 쌓기','지붕 올리기'][siteStage(sel)]}</span><span>${rp}주 남음</span></div><div style="height:8px;background:#120e1a;box-shadow:0 0 0 2px #2a2238"><div style="height:100%;width:${Math.max(6,pg)}%;background:#ffd36a"></div></div></div>`:`<button class="btn main" id="btnRepair" ${G.gold>=RPC[sel]?'':'disabled'}>${sel==='smith'?'짓기':'재건하기'} (${RPW[sel]}주) <span class="ic gold"></span>${RPC[sel]}</button>`}</div>`;}
   let h=`<h2>${b.name}<span>Lv${l}</span></h2><p class="eff">${b.eff(l)}</p>`;
   if(b.job&&isAuto(sel))h+=`<div class="work" style="justify-content:flex-start"><b style="color:#9df0b8">자동 운영</b><span style="color:var(--dim);font-size:13px">${b.job} ${capOf(sel)}명분 · 주민 필요 없음</span></div>`;
   else if(b.job){const n=G.jobs[sel],cp=capOf(sel);
@@ -2273,12 +2273,12 @@ function innText(){
 }
 function hamletText(){
   const tags={house:[53,98],mine:[268,90],inn:[87,140],smith:[233,141],camp:[280,167],wall:[293,177],cannon:[200,169]};
-  for(const k of KEYS){if(k==='wall')continue;const[lx,ly]=tags[k],on=sel===k||hover===k||(k==='cannon'&&sel==='wall');label(lx*SC,ly*SC,k==='cannon'?`전투 기지소 ${G.jobs.wall+G.jobs.cannon}/${capOf('wall')+capOf('cannon')}`:bLock(k)?'빈 터':G.ruin[k]?`${BD[k].name} (${G.repair[k]?`공사 ${RPW[k]-G.repair[k]+1}/${RPW[k]}주`:k==='smith'?'구입 가능':'무너짐'})`:BD[k].job?`${BD[k].name} ${G.jobs[k]}/${capOf(k)}`:`${BD[k].name} ${G.pop}/${popCap(G.bld.house)}`,on?'#ffd36a':'#fff',14);}
+  for(const k of KEYS){if(k==='wall'||bLock(k))continue;const[lx,ly]=tags[k],on=sel===k||hover===k||(k==='cannon'&&sel==='wall');label(lx*SC,ly*SC,k==='cannon'?`전투 기지소 ${G.jobs.wall+G.jobs.cannon}/${capOf('wall')+capOf('cannon')}`:bLock(k)?'빈 터':G.ruin[k]?`${BD[k].name} (${G.repair[k]?`공사 ${RPW[k]-G.repair[k]+1}/${RPW[k]}주`:k==='smith'?'건설 가능':'무너짐'})`:BD[k].job?`${BD[k].name} ${G.jobs[k]}/${capOf(k)}`:`${BD[k].name} ${G.pop}/${popCap(G.bld.house)}`,on?'#ffd36a':'#fff',14);}
   {const on=sel==='train'||hover==='train';label(47*SC,162*SC,G.train?'훈련소 · 훈련 중':'훈련소',on?'#ffd36a':'#ffc8c0',14);}
-  if(G.tower||!bLock('tower')){const on=sel==='tower'||hover==='tower';label(299*SC,126*SC,G.tower?'지혜의 탑':'지혜의 탑 (구입 가능)',on?'#ffd36a':G.tower?'#e6c8ff':'#a89ccc',13);}else if(sel==='tower'||hover==='tower')label(299*SC,126*SC,'빈 터','#ffd36a',13);
-  {const on=sel==='adam'||hover==='adam';if(G.month>=13||on)label(131*SC,80*SC,G.adam?`아다만티움 작업장 Lv${G.adam}`:G.month<13?'빈 터':'아다만티움 작업장 (구입 가능)',on?'#ffd36a':G.adam?'#b8d8f0':'#a89ccc',13);}
+  if(G.tower||!bLock('tower')){const on=sel==='tower'||hover==='tower';label(299*SC,126*SC,G.tower?'지혜의 탑':'지혜의 탑 (건설 가능)',on?'#ffd36a':G.tower?'#e6c8ff':'#a89ccc',13);}
+  {const on=sel==='adam'||hover==='adam';if(G.month>=13||G.adam)label(131*SC,80*SC,G.adam?`아다만티움 작업장 Lv${G.adam}`:G.month<13?'빈 터':'아다만티움 작업장 (건설 가능)',on?'#ffd36a':G.adam?'#b8d8f0':'#a89ccc',13);}
   for(const id of['emerald','ruby']){const k=G.K[id],[cx,cy]=castlePos()[id],x=cx/1.5,on=sel===id||hover===id;if(on)label(x*SC,Math.max(14,(cy-50)/1.5)*SC,`${KD[id].name} · ${STN[k.st]}`,'#ffd36a',13);}
-  {const on=sel==='guild'||hover==='guild';label(195*SC,120*SC,exInit().guild?'장인 길드':bLock('guild')?'빈 터':'장인 길드 (구입 가능)',on?'#ffd36a':exInit().guild?'#ffd98a':'#a89ccc',13);}
+  {const on=sel==='guild'||hover==='guild';if(!bLock('guild'))label(195*SC,120*SC,exInit().guild?'장인 길드':bLock('guild')?'빈 터':'장인 길드 (건설 가능)',on?'#ffd36a':exInit().guild?'#ffd98a':'#a89ccc',13);}
   label(160*SC,106*SC,'영지의 심장',sel==='heart'||hover==='heart'?'#ffd36a':'#e2ccff',14);
   const free=Math.max(0,idle());if(free)label(160*SC,116*SC,`쉬는 주민 ${free}`,'#e2ccff',13);
   if(G.mode==='hamlet'&&G.view==='town'){const bob=Math.round(Math.sin(G.t*4)*3),pul=.55+.45*Math.sin(G.t*5);const UPK=new Set(SET.upmark?upSpots().map(x=>x.k==='wall'?'cannon':x.k):[]);for(const k of UPK){if(!HB[k])continue;const[x,y,w]=HB[k],cx=Math.round((x+w/2)*SC),cy=Math.round((y-4)*SC)+bob;
@@ -2286,10 +2286,10 @@ function hamletText(){
       ctx.fillStyle='#08200f';ctx.fillRect(cx-6,cy-12,12,12);ctx.fillStyle='#5ad08a';ctx.fillRect(cx-5,cy-11,10,10);ctx.fillStyle='#b8ffd0';ctx.fillRect(cx-5,cy-11,10,1);
       ctx.fillStyle='#08301a';for(let r=0;r<3;r++)ctx.fillRect(cx-1-r,cy-10+r*2,2+r*2,2);ctx.fillRect(cx-1,cy-4,2,2);}
     {const BUY=[!bLock('smith')&&G.ruin.smith&&!G.repair.smith&&'smith',!bLock('tower')&&!G.tower&&'tower',!bLock('guild')&&!exInit().guild&&'guild',G.month>=13&&!G.adam&&'adam'].filter(Boolean);
-      for(const k of BUY){const[x,y,w,h]=HB[k],cx=Math.round(x*SC),cy=Math.round(y*SC)-46+bob;ctx.font=`11px ${FONT}`;const tw=Math.round(ctx.measureText('구입 가능').width)+20;
+      for(const k of BUY){const[x,y,w,h]=HB[k],cx=Math.round(x*SC),cy=Math.round(y*SC)-46+bob;ctx.font=`11px ${FONT}`;const tw=Math.round(ctx.measureText('건설 가능').width)+20;
         ctx.globalAlpha=.25*pul;ctx.fillStyle='#ffd36a';ctx.fillRect(cx-tw/2-3,cy-15,tw+6,20);ctx.globalAlpha=1;ctx.fillStyle='#3a2600';ctx.fillRect(cx-tw/2,cy-13,tw,16);ctx.fillStyle='#ffd36a';ctx.fillRect(cx-tw/2+1,cy-12,tw-2,14);ctx.fillStyle='#fff2b0';ctx.fillRect(cx-tw/2+1,cy-12,tw-2,1);
         ctx.fillStyle='#3a2600';ctx.fillRect(cx-3,cy+3,6,2);ctx.fillRect(cx-1,cy+5,2,2);ctx.fillStyle='#c08a2a';ctx.fillRect(cx-tw/2+5,cy-8,6,6);ctx.fillStyle='#fff2b0';ctx.fillRect(cx-tw/2+5,cy-8,2,2);
-        ctx.textAlign='left';ctx.fillStyle='#3a2600';ctx.fillText('구입 가능',cx-tw/2+14,cy);}}
+        ctx.textAlign='left';ctx.fillStyle='#3a2600';ctx.fillText('건설 가능',cx-tw/2+14,cy);}}
     if(G.innAlert&&HB.inn&&!G.ruin.inn){const[x,y,w]=HB.inn,cx=(x+w/2)*SC+14,cy=(y-3)*SC+bob;ctx.fillStyle='#2a1a00';ctx.fillRect(cx-6,cy-12,12,12);ctx.fillStyle='#ffd36a';ctx.fillRect(cx-5,cy-11,10,10);label(cx,cy-2,'★','#7a4a00',10);}}
   label(W/2,26,`${mo()}월 ${G.week}주 · ${G.week>=WK?'이번 주 말 습격!':`습격까지 ${WK+1-G.week}주`}`,G.week>=WK-2?'#ffb0a0':'#fff',17);
 }
@@ -2492,7 +2492,7 @@ function ruinE(x,B,w,h,rh,o,k){const st=siteStage(k),l=Math.round(x-w/2),r=l+w,T
 const done0=w=>Math.round(w*.45);
 function plotE(x,B,w,txt){shadowE(x+2,B+1,w+4);for(let i=0;i<w;i+=2)Q(x-w/2+i,B-1,1,2,'#6a5a48');for(const s of[-1,1]){Q(x+s*w/2,B-8,2,9,'#8a6a42');Q(x+s*w/2,B-8,1,9,'#b08a5a');}Q(x-w/2,B-6,w,1,'#8a6a42');Q(x+w/2-4,B-16,1,10,'#7a5a3a');Q(x+w/2-9,B-18,11,6,'#c8a870');Q(x+w/2-9,B-18,11,1,'#e8d0a0');Q(x+w/2-7,B-16,7,1,'#7a5a3a');Q(x+w/2-7,B-14,5,1,'#7a5a3a');
   for(let i=0;i<6;i++)Q(x-w/2+3+hsh(i,x)*(w-6),B-3-hsh(i,x+1)*3,2,1,'#5a8a6a');}
-function towerE(x,B){if(!G.tower){plotE(x,B,26);return;}const t=G.t;shadowE(x+3,B+2,30);const w=22,h=58;
+function towerE(x,B){if(!G.tower&&bLock('tower'))return;if(!G.tower){plotE(x,B,26);return;}const t=G.t;shadowE(x+3,B+2,30);const w=22,h=58;
   for(let i=0;i<w;i++){const k=i/(w-1),c=k<.2?'#b4aad6':k<.55?'#948ac4':k<.85?'#7268a6':'#5a5288';Q(x-w/2+i,B-h,1,h,c);}
   for(let y=B-h+4;y<B;y+=6)for(let i=1;i<w-1;i+=7)Q(x-w/2+i+((y/6|0)%2)*3,y,1,4,'rgba(30,20,60,.25)');
   for(let i=0;i<w+6;i+=4){Q(x-w/2-3+i,B-h-4,3,4,'#a69cc8');Q(x-w/2-3+i,B-h-4,3,1,'#d4ccf0');}Q(x-w/2-3,B-h,w+6,2,'#5a5288');
@@ -2500,7 +2500,7 @@ function towerE(x,B){if(!G.tower){plotE(x,B,26);return;}const t=G.t;shadowE(x+3,
   gemE(x,B-h-22,4,12,['#ffffff','#e6d2ff','#b88aff','#fff']);qglow(x,B-h-28,16+Math.sin(t*2)*3,'#d8b4ff',.14);
   for(const[wy,wx]of[[B-46,-4],[B-30,3],[B-16,-3]]){Q(x+wx-2,wy,4,6,'#1a1430');Q(x+wx-1,wy+1,2,4,((t*2+wy)|0)%3?'#ffd98a':'#c9a3ff');}
   Q(x-4,B-10,8,10,'#2a2040');Q(x-3,B-9,6,9,'#3a3058');for(let i=0;i<5;i++){const a=t*1.2+i*1.26;Q(x+Math.cos(a)*16,B-h/2+Math.sin(a)*24,1,1,'#e6c8ff');}}
-function adamE(x,B){if(G.month<13&&!G.adam){plotE(x,B,34);return;}if(!G.adam){plotE(x,B,34);return;}const t=G.t,top=bld3(x,B,36,20,13,{wall:'#8a98b0',roof:'#4a5a78',stone:1});
+function adamE(x,B){if(G.month<13&&!G.adam)return;if(!G.adam){plotE(x,B,34);return;}const t=G.t,top=bld3(x,B,36,20,13,{wall:'#8a98b0',roof:'#4a5a78',stone:1});
   Q(x+10,top-10,6,14,'#5a6478');Q(x+10,top-10,6,2,'#8a94a8');for(let i=0;i<3;i++){const ph=(t*.8+i*.33)%1;ec.globalAlpha=.4*(1-ph);Q(x+11+Math.sin(ph*6)*2,top-14-ph*16,4,3,'#c8d0e0');}ec.globalAlpha=1;
   Q(x-6,B-11,12,11,'#1a2030');Q(x-5,B-10,10,9,((t*6)|0)%2?'#ffb050':'#ff8a3d');qglow(x,B-6,10,'#ffb050',.14);
   for(let l=0;l<G.adam;l++)gemE(x-14+l*5,B-20,2,6+l,['#ffffff','#d8ecff','#8ab8e0','#fff']);
@@ -2579,12 +2579,12 @@ function drawHamletE(){
     Q(x-22,B-16,2,16,'#5a4a5a');Q(x-24,B-20,6,4,((t*3)|0)%2?'#ffd98a':'#ffe8b0');qglow(x-21,B-18,10,'#ffd98a',.16);
     if(G.cands.some(c=>c.talks>0)&&((t*2)|0)%2){Q(x-1,top-14,3,7,'#ffd36a');Q(x-1,top-5,3,3,'#ffd36a');}lvDeco(x-12,top,G.bld.inn,'inn');}));
   // 대장간
-  add(198,()=>withS(350,198,BS*.88,()=>{const x=350,B=198;if(bLock('smith')||(G.ruin.smith&&!G.repair.smith)){plotE(x,B,46);return;}if(G.ruin.smith){ruinE(x,B,46,24,14,{wall:'#9a90b8',roof:'#4a3e66',stone:1},'smith');return;}const L=G.bld.smith,top=bld3(x,B,46+(L>=3?6:0),24+(L>=2?4:0),14,{wall:L>=3?'#b8b0d4':'#9a90b8',roof:L>=3?'#2a2a4a':L>=2?'#5a5a8a':'#4a3e66',stone:1});if(L>=2){Q(x-20,top-10,6,18,'#7c72a0');Q(x-21,top-12,8,3,'#6a6090');}
+  add(198,()=>withS(350,198,BS*.88,()=>{const x=350,B=198;if(bLock('smith'))return;if(G.ruin.smith&&!G.repair.smith){plotE(x,B,46);return;}if(G.ruin.smith){ruinE(x,B,46,24,14,{wall:'#9a90b8',roof:'#4a3e66',stone:1},'smith');return;}const L=G.bld.smith,top=bld3(x,B,46+(L>=3?6:0),24+(L>=2?4:0),14,{wall:L>=3?'#b8b0d4':'#9a90b8',roof:L>=3?'#2a2a4a':L>=2?'#5a5a8a':'#4a3e66',stone:1});if(L>=2){Q(x-20,top-10,6,18,'#7c72a0');Q(x-21,top-12,8,3,'#6a6090');}
     Q(x+10,top-14,8,22,'#7c72a0');Q(x+9,top-16,10,3,'#6a6090');const fl=((t*8)|0)%2;Q(x-18,B-16,16,16,'#2a1a14');Q(x-17,B-14,14,14,fl?'#ffb050':'#ff8a3d');Q(x-14,B-11,8,11,fl?'#ffe0a0':'#ffc060');qglow(x-10,B-7,16,'#ff9a40',.2);
     Q(x+4,B-6,13,3,'#3a3450');Q(x+7,B-3,7,3,'#3a3450');Q(x+4,B-7,13,1,'#5a5470');Q(x+26,B-16,2,16,'#7a5a3a');for(let i=0;i<3;i++)Q(x+24+i*3,B-18,1,8,'#c8ccd8');
     if(G.jobs.smith)for(let i=0;i<5;i++){const k=(t*.35+i/5)%1;ec.globalAlpha=(1-k)*.5;Q(x+12+k*9,top-20-k*34,3+k*6,3+k*5,'#e8e4f4');ec.globalAlpha=1;}lvDeco(x-4,top,G.bld.smith,'smith');}));
   // 원정 막사
-  add(238,()=>withS(420,238,BS,()=>{const x=420,B=238;if(bLock('camp')){plotE(x,B,44);return;}for(let i=0;i<Math.min(4,1+b.camp);i++){const tx=x-26+i*17,ty=B-(i%2)*6;shadowE(tx+2,ty+1,22);for(let j=0;j<16;j++){Q(tx-j,ty-16+j,j+1,1,'#e4c48c');Q(tx+1,ty-16+j,j,1,'#c09a5a');}Q(tx-1,ty-16,2,16,'#a8844a');Q(tx-2,ty-7,5,7,'#3a2a20');}
+  add(238,()=>withS(420,238,BS,()=>{const x=420,B=238;if(bLock('camp'))return;for(let i=0;i<Math.min(4,1+b.camp);i++){const tx=x-26+i*17,ty=B-(i%2)*6;shadowE(tx+2,ty+1,22);for(let j=0;j<16;j++){Q(tx-j,ty-16+j,j+1,1,'#e4c48c');Q(tx+1,ty-16+j,j,1,'#c09a5a');}Q(tx-1,ty-16,2,16,'#a8844a');Q(tx-2,ty-7,5,7,'#3a2a20');}
     Q(x+32,B-38,2,38,'#8a6a3a');const wv=((t*4)|0)%2;Q(x+34,B-38,11,3,'#a06aff');Q(x+34,B-35,10-wv,3,'#7a44d8');
     Q(x-4,B+5,10,2,'#6a4a2a');const ff=((t*9)|0)%3;Q(x-1,B-1-ff%2,4,6,'#ff8a3d');Q(x,B,2,3,'#ffd27a');qglow(x+1,B+1,11,'#ff9a40',.2);
     for(let i=0;i<2;i++){Q(x+20+i*7,B-5,6,5,'#8a6a42');Q(x+20+i*7,B-5,6,1,'#a8845a');}lvDeco(x-8,B-30,b.camp,'camp');}));
@@ -2601,7 +2601,7 @@ function drawHamletE(){
     gemE(x,B,16,80,['#f8f0ff','#c8a0ff','#8a52d8','#ffffff']);gemE(x-13,B+1,10,50,['#ecdcff','#b88aff','#7a44c8','#fff']);gemE(x+13,B+1,10,54,['#ecdcff','#b88aff','#7a44c8','#fff']);gemE(x-22,B+2,6,26);gemE(x+22,B+2,6,29);const hl=G.heartLv||0;if(hl){qglow(x,B-40,30+hl*8,'#ffe6ff',.05*hl);for(let i=0;i<hl*2;i++){const sx=(i%2?1:-1)*(28+(i>>1)*7);gemE(x+sx,B+3,4,16+hl*3-(i>>1)*3,['#fff4ff','#d8b8ff','#9a62e8','#fff']);}if(hl>=3)gemE(x,B-82,4,10,['#ffffff','#ffe6ff','#c8a0ff','#fff']);}
     for(let i=0;i<8;i++){const k=(t*.5+i/8)%1,a=i*.8;Q(x+Math.cos(a+t*.3)*26,B-20-k*64,1,1,k<.8?'#f4eaff':'#c9a3ff');}}));
   // 노점
-  add(170,()=>withS(292,170,BS,()=>{const x=292,y=170;if(bLock('guild')){plotE(x,y,30);return;}if(exInit().guild){shadowE(x,y+1,40);const top=bld3(x,y,40,20,14,{wall:'#b89a7a',roof:'#7a3a5a'});Q(x-5,y-13,10,13,'#3a2418');Q(x-4,y-12,8,11,((G.t*3)|0)%2?'#ffc870':'#ffb050');qglow(x,y-6,12,'#ffb050',.14);Q(x-18,y-15,8,6,'#5a3a28');Q(x-17,y-14,6,4,'#ffe0a0');Q(x+11,y-15,8,6,'#5a3a28');Q(x+12,y-14,6,4,'#ffe0a0');Q(x-3,top-8,6,7,'#4a2a1a');gemE(x,top-2,3,5,['#ffd0f0','#ff9ad8','#c050a0','#fff']);return;}shadowE(x,y+1,30);Q(x-12,y-9,24,9,'#7a5a42');Q(x-13,y-10,26,2,'#9a7a5a');for(let i=0;i<13;i++)Q(x-13+i*2,y-21,2,5,i%2?'#c9a3ff':'#f4eaff');Q(x-13,y-16,26,1,'#7a48c0');Q(x-12,y-16,1,7,'#5a4048');Q(x+11,y-16,1,7,'#5a4048');
+  add(170,()=>withS(292,170,BS,()=>{const x=292,y=170;if(bLock('guild'))return;if(exInit().guild){shadowE(x,y+1,40);const top=bld3(x,y,40,20,14,{wall:'#b89a7a',roof:'#7a3a5a'});Q(x-5,y-13,10,13,'#3a2418');Q(x-4,y-12,8,11,((G.t*3)|0)%2?'#ffc870':'#ffb050');qglow(x,y-6,12,'#ffb050',.14);Q(x-18,y-15,8,6,'#5a3a28');Q(x-17,y-14,6,4,'#ffe0a0');Q(x+11,y-15,8,6,'#5a3a28');Q(x+12,y-14,6,4,'#ffe0a0');Q(x-3,top-8,6,7,'#4a2a1a');gemE(x,top-2,3,5,['#ffd0f0','#ff9ad8','#c050a0','#fff']);return;}shadowE(x,y+1,30);Q(x-12,y-9,24,9,'#7a5a42');Q(x-13,y-10,26,2,'#9a7a5a');for(let i=0;i<13;i++)Q(x-13+i*2,y-21,2,5,i%2?'#c9a3ff':'#f4eaff');Q(x-13,y-16,26,1,'#7a48c0');Q(x-12,y-16,1,7,'#5a4048');Q(x+11,y-16,1,7,'#5a4048');
     gemE(x-6,y-10,4,6);gemE(x,y-10,4,7,['#ffd0d8','#ff8aa0','#c04060','#fff']);gemE(x+6,y-10,4,6,['#d0ffe0','#6ae0a0','#2a9a5e','#fff']);}));
   // 나무 · 가로등 · 울타리
   add(182,()=>withS(448,182,BS,()=>towerE(448,182)));add(112,()=>withS(196,112,BS,()=>adamE(196,112)));
@@ -3312,7 +3312,8 @@ function drawMonFx(m,ex,ey,s){const t=G.t;
 
 /* ============ 입력 ============ */
 function toL(ev){const r=cvs.getBoundingClientRect();return[(ev.clientX-r.left)/r.width*LW,(ev.clientY-r.top)/r.height*LH];}
-const bAt=(x,y)=>['cannon',...KEYS.filter(k=>k!=='cannon'),'train','tower','adam','heart','guild','emerald','ruby'].find(k=>{if(!HB[k])return false;const[cx,by,w,h]=HB[k];return x>cx-w/2&&x<cx+w/2&&y>by-h&&y<by;})||null;
+const spotLocked=k=>(OPEN_M[k]&&bLock(k)&&!(k==='tower'&&G.tower))||(k==='adam'&&G.month<13&&!G.adam);
+const bAt=(x,y)=>['cannon',...KEYS.filter(k=>k!=='cannon'),'train','tower','adam','heart','guild','emerald','ruby'].find(k=>{if(!HB[k]||spotLocked(k))return false;const[cx,by,w,h]=HB[k];return x>cx-w/2&&x<cx+w/2&&y>by-h&&y<by;})||null;
 const candAt=(x,y)=>G.cands.findIndex((c,i)=>{const sx=SEATE[i][0]/1.5,sy=SEATE[i][1]/1.5;return x>sx-14&&x<sx+24&&y>sy-36&&y<sy+6;});
 let PX=.5;cvs.addEventListener('pointermove',ev=>{const[x,y]=toL(ev);PX=x/LW;if(G.mode==='defense'&&D){D.cur=[x,y];if(D.mdrag&&D.cmdPick==='move'){const n=performance.now();if(n-(D.mdT||0)>110){D.mdT=n;sqOrder('move',x+(D.cam||0),clamp(y,132,172),true);}}else D.aim=[x+(D.cam||0),y];}else if(G.view==='inn'){const i=candAt(x,y);hover=i>=0?'c'+i:null;cvs.style.cursor=G.cs!=null&&x>121&&x<199&&y>11&&y<141?'pointer':'';}else hover=bAt(x,y);});
 cvs.addEventListener('contextmenu',e=>{if(G.mode==='defense')e.preventDefault();});
