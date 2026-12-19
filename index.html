@@ -1160,7 +1160,7 @@ const lucky=p=>Math.random()<p;
 async function worldEvent(force){
   const kid=pick(['emerald','ruby']),kn=KD[kid].name,m=G.month;
   const pool=[['refugees',2],['migrants',G.pop<popCap(G.bld.house)?4:1],['geode',m>=2?2.5:0],['deserter',m>=3?2:0],['bard',2],['bounty',2],['meteor',2],['gambler',2],['smuggler',m>=2?2:0],['festival',G.stress>=30?3:1],
-    ['deep',m>=3?2:0],['feud',G.jobs.mine>=2?2:.5],['artisan',G.ruin&&(G.ruin.inn||(G.ruin.smith&&!bLock('smith')))&&!G.flags.artisan?3:0],['envoy',m>=5&&!G.flags.envoy?1.5:0],['eclipse',m>=6&&!G.flags.colossus?1.2:0]].filter(e=>e[1]>0&&!G.recent.includes(e[0]));
+    ['deep',m>=3?2:0],['feud',G.jobs.mine>=2?2:.5],['caravan',2],['herbalist',2],['spring',1.8],['market',2],['beast',1.8],['map',1.5],['envoy',m>=5&&!G.flags.envoy?1.5:0],['eclipse',m>=6&&!G.flags.colossus?1.2:0]].filter(e=>e[1]>0&&!G.recent.includes(e[0]));
   const e=force||wpick(pool);G.recent.push(e);if(G.recent.length>5)G.recent.shift();let r;
   if(e==='refugees'){const n=R(4,7);
     r=await EV('refugees',kid,'불타는 왕도의 피난민',`<p>${kn} 왕가에 반란이 일어났다. 지평선 너머 왕도가 붉게 타오르고, 성문 앞에 피난민 ${n}명이 무릎을 꿇었다.</p><p class="dim">"제발… 아이들만이라도."</p>`,
@@ -1237,13 +1237,38 @@ async function worldEvent(force){
     if(r===0){if(lucky(.35))await OUT('feud',kid,'bad','떠나는 빛결','빛결 가문은 짐을 싸서 영지를 떠났다.',{gold:70,pop:-2,stress:4});else await OUT('feud',kid,'good','보라결의 감사','보라결 가문이 첫 수확을 바쳤다. 빛결 가문은 투덜대며 다른 갱도로 갔다.',{gold:80,stress:4});}
     else if(r===1){if(lucky(.35))await OUT('feud',kid,'bad','떠나는 보라결','보라결 가문은 짐을 싸서 영지를 떠났다.',{cry:3,pop:-2,stress:4});else await OUT('feud',kid,'good','빛결의 감사','빛결 가문이 다듬은 결정을 바쳤다.',{cry:4,stress:4});}
     else await OUT('feud',kid,'','공동 광맥','두 가문은 서로를 노려보면서도 같은 광맥을 팠다. 의외로 수확이 괜찮다.',{gold:35,cry:1,stress:-2});}
-  if(e==='artisan'){G.flags.artisan=1;const k=G.ruin.smith&&!bLock('smith')?'smith':'inn',full=RPC[k],half=Math.round(full/2);
-    r=await EV('artisan',kid,'떠돌이 장인',`<p>망치를 허리에 찬 늙은 장인이 무너진 ${BD[k].name}을 한참 바라봤다.</p><p class="dim">"좋은 돌이군. 여기 눌러살게 해주면 반값에 고쳐 주지."</p>`,
-      [[`부탁한다 (금화 ${half})`,`${BD[k].name} 즉시 수리 · 장인이 주민이 된다`],['공짜로 해달라고 한다','장인의 자존심을 건드릴 수도'],['필요 없다','']]);
-    if(r===0&&G.gold>=half){delete G.ruin[k];delete G.repair[k];await OUT('artisan',kid,'good',`${BD[k].name} 재건`,`망치 소리가 사흘 밤낮 울렸다. ${BD[k].name}이 다시 섰다.`,{gold:-half,pop:1,note:`${BD[k].name} 수리 완료`});}
-    else if(r===1){if(lucky(.35)){delete G.ruin[k];delete G.repair[k];await OUT('artisan',kid,'good','껄껄 웃는 장인','"배짱 한번 좋군!" 장인이 껄껄 웃으며 공짜로 고쳐 줬다.',{pop:1,note:`${BD[k].name} 수리 완료`});}
-      else await OUT('artisan',kid,'bad','떠나는 장인','"장인의 손을 뭘로 보고." 장인은 침을 뱉고 떠났다.',{});}
-    else await OUT('artisan',kid,'','떠나는 장인','장인은 아쉬운 듯 무너진 벽을 한 번 쓰다듬고 떠났다.',{});}
+  if(e==='caravan'){r=await EV('caravan',kid,'비에 갇힌 상단',`<p>폭우에 길이 질척해져 ${kn} 상단의 수레가 진창에 빠졌다. 상인들이 진흙 속에서 바퀴를 밀고 있다.</p><p class="dim">"도와주시면 잊지 않겠습니다. 통행료를 내라고 하셔도 따를 수밖에 없겠지요."</p>`,
+      [['수레를 함께 밀어 준다','상단이 훗날 보답하러 올 수 있다'],['통행료를 요구한다','금화 +35 · 왕국의 항의가 올 수도 있다']]);
+    if(r===0){await OUT('caravan',kid,'good','진창을 벗어난 수레','주민들이 힘을 모아 수레를 밀어냈다. 상단은 감사 인사를 남기고 길을 떠났다.',{stress:-3});if(lucky(.7))chain('caravanPromise',R(2,4),{kid});}
+    else if(r===1){await OUT('caravan',kid,'','통행료','상단은 금화를 내고 빗속으로 사라졌다.',{gold:35});if(lucky(.45))chain('caravanRumor',R(2,4),{kid});}}
+  if(e==='herbalist'){r=await EV('herbalist',kid,'약초꾼의 처방','<p>낡은 약초 바구니를 든 약초꾼이 광장에 자리를 폈다.</p><p class="dim">"몸과 마음을 달래는 약초가 있습니다. 사시겠어요, 아니면 무료로 진료해 달라고 하실까요?"</p>',
+      [['약초를 산다 (금화 25)','스트레스 감소 · 약초꾼이 다시 찾아올 수도'],['무료 진료를 부탁한다','잘 풀리면 스트레스가 줄고 다시 찾아온다']]);
+    if(r===0&&G.gold>=25){await OUT('herbalist',kid,'good','따뜻한 약초차','약초차를 마신 주민들의 표정이 한결 편안해졌다.',{gold:-25,stress:-8});if(lucky(.65))chain('herbalistReturn',R(2,4),{kid});}
+    else if(r===0)await OUT('herbalist',kid,'','빈 주머니','약초를 살 금화가 부족했다.',{});
+    else if(r===1){if(lucky(.55)){await OUT('herbalist',kid,'good','무료 진료','약초꾼이 주민들을 살펴보고 약초를 나눠 주었다.',{stress:-10});if(lucky(.65))chain('herbalistReturn',R(2,4),{kid});}
+      else await OUT('herbalist',kid,'bad','맞지 않는 처방','약초가 체질에 맞지 않아 주민들이 잠시 어지러워했다.',{stress:2});}}
+  if(e==='spring'){r=await EV('spring',kid,'샘물의 발견','<p>숲 가장자리에서 맑은 샘이 솟는 곳을 발견했다. 오래된 돌 테두리가 무너져 있다.</p>',
+      [['샘을 정비한다 (금화 20)','나중에 샘의 선물을 발견할 수 있다'],['물을 나눠 마신다','주민들의 갈증과 피로가 가신다']]);
+    if(r===0&&G.gold>=20){await OUT('spring',kid,'good','정비된 샘','돌을 다시 쌓고 샘 주변을 깨끗이 정리했다.',{gold:-20,stress:-3});chain('springGift',R(2,4),{kid});}
+    else if(r===0)await OUT('spring',kid,'','정비할 금화가 없다','샘을 고칠 자재를 살 금화가 부족했다.',{});
+    else if(r===1)await OUT('spring',kid,'good','시원한 물','주민들이 맑은 샘물을 나눠 마시고 잠시 쉬었다.',{stress:-6});}
+  if(e==='market'){r=await EV('market',kid,'광장의 작은 장터','<p>광장에 작은 장터가 섰다. 천막 아래 결정 가루와 여행자의 잡화가 가지런히 놓여 있다.</p>',
+      [['결정 가루를 산다 (금화 40)','결정 +3'],['물건을 판다','금화 +45'],['장터를 구경한다','물건을 사지 않고 장터의 활기를 즐긴다']]);
+    if(r===0&&G.gold>=40)await OUT('market',kid,'good','결정 가루','결정 가루 한 봉지를 창고에 넣었다.',{gold:-40,cry:3});
+    else if(r===0)await OUT('market',kid,'','금화가 부족하다','결정 가루를 살 금화가 부족했다.',{});
+    else if(r===1)await OUT('market',kid,'good','물건을 팔았다','여행자들이 영지의 수공예품을 기꺼이 사 갔다.',{gold:45});
+    else if(r===2)await OUT('market',kid,'good','장터 구경','활기찬 장터를 둘러본 뒤 주민들은 기분 좋게 돌아왔다.',{stress:-2});}
+  if(e==='beast'){r=await EV('beast',kid,'길 잃은 짐승','<p>작은 짐승 한 마리가 광장에 들어왔다. 발에는 낡은 방울이 달려 있고, 겁에 질려 떨고 있다.</p>',
+      [['보호해 준다','먹이를 주고 쉬게 한다 · 나중에 선물을 물고 돌아올 수 있다'],['방울을 조사한다','방울에 새겨진 표식을 살핀다'],['숲으로 돌려보낸다','짐승이 온 길로 조심스레 돌려보낸다']]);
+    if(r===0){await OUT('beast',kid,'good','작은 손님','짐승에게 먹이를 주고 따뜻한 곳에서 쉬게 했다.',{stress:-2});chain('beastGift',R(2,4),{kid});}
+    else if(r===1)await OUT('beast',kid,'good','오래된 방울','방울의 문양은 오래전 숲을 지키던 이들의 표식이었다.',{cry:1,stress:-2});
+    else if(r===2)await OUT('beast',kid,'','숲으로 돌아간 짐승','짐승은 몇 번 뒤돌아보다가 나무 사이로 사라졌다.',{stress:-3});}
+  if(e==='map'){r=await EV('map',kid,'먼지 쌓인 지도','<p>창고 구석에서 낡은 지도가 나왔다. 반쯤 지워진 길 끝에 폐허가 그려져 있다.</p>',
+      [['조사대를 폐허로 보낸다 (금화 25)','폐허 탐사가 이어진다'],['지도를 판다','금화 +40'],['지도를 태운다','불길한 기분을 털어낸다']]);
+    if(r===0&&G.gold>=25){await OUT('map',kid,'','폐허로 향하는 조사대','조사대가 횃불과 식량을 챙겨 지도에 표시된 길로 떠났다.',{gold:-25});chain('ruinPaths',R(1,2),{kid});}
+    else if(r===0)await OUT('map',kid,'','조사 비용 부족','조사대를 꾸릴 금화가 부족했다.',{});
+    else if(r===1)await OUT('map',kid,'good','팔린 지도','수집가가 지도를 사 갔다. 낡은 종이치고는 괜찮은 값이었다.',{gold:40});
+    else if(r===2)await OUT('map',kid,'','불타는 지도','지도가 타들어 가자 창고에 밴 먼지 냄새도 사라졌다.',{stress:-2});}
   if(e==='eclipse'){r=await EV('envoy',kid,'검은 일식','<p>한낮에 해가 검게 물들었다. 지평선의 흑요석 첨탑에서 쇠사슬 끊어지는 소리가 이 영지까지 울린다.</p><p class="dim">점술가가 떨며 말한다. "제국이 공성거상을 깨웠습니다. 다음 습격에 그것이 옵니다."</p>',
       [['결정 8개를 바쳐 봉인 의식을 올린다','거상이 오지 않는다'],['맞서 싸운다','다음 습격에 흑요석 공성거상 등장 · 쓰러뜨리면 보스 영핵 +2 추가'],['성벽을 보강한다 (금화 120)','거상은 오지만 성벽 +25%']]);
     if(r===0&&G.cry>=8){await OUT('envoy',kid,'good','봉인','결정이 하나씩 빛을 잃고 부서졌다. 검은 해가 천천히 본래 빛을 되찾는다.',{cry:-8,stress:-4});}
@@ -1275,6 +1300,28 @@ async function chainEvent(c){const kid=c.d.kid||pick(['emerald','ruby']),kn=KD[k
   if(c.k==='deep2'){if(lucky(.5)){await OUT('forge',kid,'good','고대의 자수정 화로','갱도 끝에서 잊힌 자수정 화로가 나왔다. 그 불로 벼린 화살촉은 유리처럼 예리하다.',{cry:3,note:'날카로움 +1 (무료 강화)'});G.st.sharp=Math.min(stCap(),G.st.sharp+1);}
     else{G.flags.strong=1;await OUT('deep',kid,'bad','깨어난 것','곡괭이가 무언가의 등껍질을 찍었다. 땅이 울리고, 그것은 지평선 쪽으로 기어갔다… 첨탑을 향해.',{stress:9,note:'이번 달 습격 강화',bad:1});}}
   if(c.k==='deepGift')await OUT('deep',kid,'good','응답','틈에서 금화가 가득 든 낡은 상자가 밀려 올라왔다. 목소리는 만족한 듯 잠잠해졌다.',{gold:R(110,170)});
+  if(c.k==='caravanPromise')await OUT('caravan',kid,'good','상단의 약속',`${kn} 상단이 약속을 지키러 돌아왔다. 감사의 표시로 금화와 결정을 맡기고 갔다.`,{gold:65,cry:2,stress:-3});
+  if(c.k==='caravanRumor'){r=await EV('caravan',kid,'퍼져버린 소문',`<p>통행료를 요구한 일이 ${kn}에 퍼졌다. 사절이 항의 서한을 내밀었다.</p><p class="dim">"상단을 상대로 한 처사가 지나쳤다는 소문이 돌고 있습니다."</p>`,
+      [['사과하고 배상한다 (금화 30)','관계를 회복한다'],['강경하게 대응한다','물러서지 않지만 관계가 나빠질 수 있다']]);
+    if(r===0&&G.gold>=30)await OUT('caravan',kid,'good','받아들여진 사과','배상금을 받은 사절은 항의 서한을 거두고 돌아갔다.',{gold:-30,[kid]:5});
+    else if(r===0)await OUT('caravan',kid,'bad','사과할 금화가 없다','사절은 빈손으로 돌아갔다. 소문은 쉽게 가라앉지 않았다.',{[kid]:-5});
+    else if(r===1)await OUT('caravan',kid,'bad','강경한 답변','사절은 차가운 표정으로 서한을 접었다.',{[kid]:-12,stress:2});}
+  if(c.k==='herbalistReturn')await OUT('herbalist',kid,'good','돌아온 약초꾼','약초꾼이 다시 찾아와 주민들에게 약초를 나눠 주고 금화 일부를 돌려주었다.',{gold:30,stress:-7});
+  if(c.k==='springGift')await OUT('spring',kid,'good','샘의 선물','정비한 샘물 사이로 결정 조각이 빛났다. 샘가에는 감사의 마음을 담은 금화도 놓여 있었다.',{cry:2,gold:35,stress:-4});
+  if(c.k==='beastGift')await OUT('beast',kid,'good','숲에서 온 선물','보호해 준 짐승이 숲에서 반짝이는 결정을 물고 돌아왔다.',{cry:2,stress:-5});
+  if(c.k==='ruinPaths'){r=await EV('ruins',kid,'폐허의 세 갈래 길','<p>조사대는 폐허 안에서 세 갈래 길을 찾았다. 한쪽에는 작은 유물이, 다른 쪽에는 봉인된 거대한 문이 보인다.</p>',
+      [['유물을 챙겨 돌아간다','안전하게 유물을 가지고 귀환한다'],['봉인을 풀고 안으로 들어간다','잠든 수호자의 방으로 이어진다'],['아무것도 건드리지 않고 돌아간다','위험을 피한다']]);
+    if(r===0){G.mats.relic++;await OUT('ruins',kid,'good','유물을 가지고 귀환','조사대가 유물 하나를 챙겨 무사히 돌아왔다.',{gold:35,note:'고대 유물 +1'});}
+    else if(r===1){await OUT('ruins',kid,'','봉인을 푼 조사대','무거운 문이 열리고 조사대는 안쪽의 수호자 방으로 향했다.',{});chain('guardianRoom',1,{kid});}
+    else if(r===2)await OUT('ruins',kid,'','안전한 귀환','조사대는 폐허를 더 건드리지 않고 영지로 돌아왔다.',{stress:-2});}
+  if(c.k==='guardianRoom'){const chance=clamp(.45+G.jobs.camp*.08+G.jobs.wall*.03,.2,.85);
+    r=await EV('guardian',kid,'잠든 수호자의 방','<p>봉인 안쪽에는 보물이 쌓여 있고, 돌 수호자가 잠들어 있다. 조사대가 숨을 죽인다.</p>',
+      [['결정 3개로 수호자를 달랜다','보물을 조금 얻고 무사히 돌아온다'],['수호자와 맞선다',`보물을 크게 노린다 · 성공 확률 ${Math.round(chance*100)}%`],['문을 다시 봉인한다','보물은 포기하고 위험을 막는다']]);
+    if(r===0&&G.cry>=3){G.mats.relic++;await OUT('guardian',kid,'good','잠잠해진 수호자','결정의 빛을 본 수호자는 다시 눈을 감았다. 조사대는 유물 하나를 챙겨 돌아왔다.',{cry:-3,gold:60,stress:-4,note:'고대 유물 +1'});}
+    else if(r===0)await OUT('guardian',kid,'','결정이 부족하다','수호자를 달랠 결정이 부족해 조사대는 빈손으로 물러났다.',{stress:2});
+    else if(r===1){if(lucky(chance)){G.mats.relic+=2;await OUT('guardian',kid,'good','수호자를 물리치다','조사대가 수호자를 제압하고 보물과 유물을 챙겨 돌아왔다.',{gold:110,cry:2,stress:3,note:'고대 유물 +2'});}
+      else await OUT('guardian',kid,'bad','깨어난 수호자','수호자가 깨어나 조사대를 쫓아냈다. 다친 이들을 부축해 돌아왔다.',{wall:-35,stress:7});}
+    else if(r===2)await OUT('guardian',kid,'good','다시 봉인된 문','조사대는 봉인을 복구하고 폐허를 빠져나왔다.',{stress:-3});}
   render();}
 async function pactEvent(id){
   const k=G.K[id],kd=KD[id];k.pact=true;
@@ -1405,7 +1452,8 @@ function land(th,o={}){if(th==='cave')return;const M=(MTN[th]||MTN.dusk),h=hz(th
 function paintScene(kind,id,tone){const kid=id||'ruby',kn=KNE[kid]||KNE.ruby,kc=kid==='emerald'?'#2aa06a':'#c8323f',KG=kid==='emerald'?GEMP.em:GEMP.ru;
   const them=(x,b=98,f=0)=>pds(kn[f],x,b,true),us=(x,b=98,f=0)=>pds(AMS[f],x,b),lord=(x,b=98,flip)=>pds(LORD[0],x,b,flip),vil=(i,x,b=98,flip,f=0)=>pds(FOLK.vil(i)[f],x,b,flip);
   const T={gift:'dusk',trade:'day',border:'storm',tribute:'fire',refuse:'storm',allyOffer:'gold',ally:'gold',pact:'gold',war:'fire',aid:'day',fest:'night',joinWar:'fire',raid:'fire',truce:'dusk',rivalWar:'fire',
-    refugees:'night',migrants:'day',geode:'cave',hatch:'cave',deep:'cave',forge:'cave',deserter:'storm',bard:'night',bounty:'dusk',meteor:'night',gambler:'night',smuggler:'night',festival:'day',feud:'day',artisan:'dusk',envoy:'fire',spy:'night',wanderer:'dusk',fame:'day'}[kind]||'dusk';
+    refugees:'night',migrants:'day',geode:'cave',hatch:'cave',deep:'cave',forge:'cave',deserter:'storm',bard:'night',bounty:'dusk',meteor:'night',gambler:'night',smuggler:'night',festival:'day',feud:'day',
+    caravan:'storm',herbalist:'day',spring:'day',market:'day',beast:'dusk',map:'night',ruins:'cave',guardian:'cave',envoy:'fire',spy:'night',wanderer:'dusk',fame:'day'}[kind]||'dusk';
   const SUN={day:[184,18],dusk:[150,52],night:[200,16],fire:[60,30],gold:[120,30],storm:null}[T];
   sky(T,SUN);land(T,{seed:kind.length*5+3});
   switch(kind){
@@ -1428,6 +1476,14 @@ function paintScene(kind,id,tone){const kid=id||'ruby',kn=KNE[kid]||KNE.ruby,kc=
   case'rivalWar':castleE(34,68,'emerald',hz(T),.35);hill(34,74,40,12,MTN.fire,3);castleE(206,68,'ruby',hz(T),.35);hill(206,74,40,12,MTN.fire,9);
     for(let i=0;i<3;i++){pds(KNE.emerald[i%2],70+i*14,98+(i%2));pds(KNE.ruby[i%2],170-i*14,98+(i%2),true);}for(let i=0;i<10;i++)Q(110+hsh(i,4)*20,72+hsh(i,5)*20,1,1,i%2?'#fff':'#ffd27a');qglow(120,82,14,'#ffd27a',.15);break;
   case'migrants':ourGate(16,T);cart(150,100,null);beetle(184,100);for(let i=0;i<4;i++)pds(FOLK.refugee(i,kid)[i%2],70+i*18,98+(i%2),true);break;
+  case'caravan':farCastle(kid,T);cart(126,100,'tarp');pds(FOLK.merchant(kid)[0],94,99,true);pds(FOLK.merchant(kid)[1],162,99);for(let i=0;i<28;i++){const x=hsh(i,14)*PW,y=hsh(i,15)*74;Q(x,y,1,5,'#aab4ce');}break;
+  case'herbalist':pds(FOLK.elder()[0],120,99);Q(89,91,62,4,'#6a4a2a');Q(89,91,62,1,'#b08a50');for(let i=0;i<7;i++){const x=96+i*8;Q(x,84-(i%3)*3,2,8,'#5a9a58');Q(x-2,84-(i%3)*3,3,2,'#9df0b8');Q(x+1,80-(i%2)*3,3,2,'#6ac878');}break;
+  case'spring':for(let y=72;y<GY;y++)for(let x=62;x<180;x++)if(Math.abs(x-121)<(y-68)*2.1)Q(x,y,1,1,(x+y)%3?'#6ac8d8':'#b8f0f0');for(const[x,b,n]of[[67,82,3],[174,84,3],[92,73,2],[151,72,2]])crystals(x,b,n,GEMP.am,x);pds(FOLK.vil(0)[0],48,99);pds(FOLK.vil(1)[1],192,99,true);qglow(120,79,22,'#7ae8f0',.13);break;
+  case'market':cart(142,100,GEMP.am);pds(FOLK.merchant(kid)[0],98,99,true);pds(FOLK.vil(2)[0],184,99);for(let i=0;i<5;i++)gemE(122+i*9,88,3,8+(i%2)*3,i%2?GEMP.am:GEMP.em);banner(70,98,28,'#8a52d8','#e6d2ff');break;
+  case'beast':pds(FOLK.vil(0)[0],54,99);pds(FOLK.vil(1)[1],194,99,true);Q(102,88,30,7,'#8a5a3a');Q(106,84,21,6,'#b87842');Q(109,81,16,6,'#d89858');Q(107,80,4,3,'#d89858');Q(120,80,4,3,'#d89858');Q(110,84,2,2,'#1a1028');Q(122,84,2,2,'#1a1028');Q(116,91,2,5,'#c8a040');Q(117,92,3,3,'#ffd36a');break;
+  case'map':Q(82,51,78,48,'#8a6a42');Q(86,49,70,43,'#e0c890');Q(92,54,42,1,'#a88a5a');Q(92,58,50,1,'#a88a5a');Q(92,62,35,1,'#a88a5a');for(let i=0;i<8;i++){const x=100+i*6,y=72+Math.sin(i*.8)*8;Q(x,y,2,2,'#6a5038');if(i)Q(x-4,y-4,5,1,'#8a6a42');}Q(151,69,4,4,'#a01a34');qglow(153,71,8,'#ff6a5a',.12);pds(FOLK.miner(0)[0],58,99);break;
+  case'ruins':for(const x of[72,166]){Q(x-8,43,16,44,'#4a4060');Q(x-12,40,24,5,'#7a7090');Q(x-10,46,3,36,'#9a90b0');Q(x-12,83,24,4,'#625878');}Q(96,78,48,8,'#3a3048');for(let i=0;i<3;i++)gemE(108+i*12,74,3,8,GEMP.am);pds(FOLK.miner(0)[0],48,99);pds(FOLK.miner(1)[1],192,99,true);break;
+  case'guardian':for(let y=54;y<98;y++)for(let x=88;x<152;x++){const d=((x-120)/34)**2+((y-77)/24)**2;if(d<1)Q(x,y,1,1,d>.8?'#4e4664':x<117?'#8a80a0':'#6a607c');}Q(101,65,38,5,'#8a80a0');Q(106,76,7,3,'#ff5a70');Q(127,76,7,3,'#ff5a70');qglow(109,77,9,'#ff3a4a',.14);qglow(130,77,9,'#ff3a4a',.14);crystals(66,95,2,GEMP.am);crystals(176,96,2,GEMP.am);pds(FOLK.miner(0)[0],48,99);pds(FOLK.miner(1)[1],192,99,true);break;
   case'refugees':cityBurning(150);ourGate(16,T);for(let i=0;i<6;i++){const x=62+i*20,f=i%2;pds(FOLK.refugee(i,kid)[f],x,97+(i%3),true);}flame(214,97,.7);break;
   case'geode':case'hatch':geode(120,96,15,kind==='hatch');pds(FOLK.miner(0)[0],76,99);pds(FOLK.miner(1)[1],164,99,true);if(kind==='geode')vil(2,186,99,true);break;
   case'deep':for(let i=0;i<30;i++){const x=104+i,y=Math.round(92+Math.sin(i*.6)*2+(hsh(i,1)-.5)*2);Q(x,y,1,3,'#06030a');}qglow(120,93,16,'#ff3a4a',.16);disc(qc,120,94,2,'#ff3a4a');Q(120,94,1,1,'#ffd0d0');
@@ -1447,8 +1503,6 @@ function paintScene(kind,id,tone){const kid=id||'ruby',kn=KNE[kid]||KNE.ruby,kc=
   case'festival':banner(60,98,34,'#8a52d8','#e6d2ff');banner(180,98,34,'#8a52d8','#e6d2ff');lord(120,98);for(let i=0;i<5;i++)vil(i,70+i*20+(i>1?24:0),99+(i%2),i>1,i%2);lanterns(26);break;
   case'feud':for(let y=70;y<GY+2;y++)for(let x=100;x<140;x++)if(Math.abs(x-120)<(GY+2-y)*1.3)Q(x,y,1,1,hsh(x,y)<.3?'#4a4060':'#3a3050');crystals(120,84,5,GEMP.am,2);
     pds(FOLK.miner(0)[0],70,99);pds(FOLK.miner(1)[1],86,98);pds(FOLK.miner(0)[1],156,99,true);pds(FOLK.miner(1)[0],172,98,true);Q(116,56,2,8,'#ff4a4a');Q(116,66,2,2,'#ff4a4a');Q(122,56,2,8,'#ff4a4a');Q(122,66,2,2,'#ff4a4a');break;
-  case'artisan':for(let i=0;i<40;i++){const h=Math.round(10+fbm(vnoise(5),i*.2)*22);Q(150+i,GY-h,1,h,i<6?'#b0a6cc':'#8e84b4');}for(let i=0;i<10;i++)Q(146+hsh(i,1)*48,GY-2+hsh(i,2)*6,4,3,'#7a70a0');
-    Q(110,90,14,4,'#3a3450');Q(113,94,8,4,'#3a3450');Q(110,90,14,1,'#5a5470');pds(FOLK.smith()[0],96,99);lord(54);break;
   case'envoy':for(let r=30;r>10;r-=5)qglow(150,60,r,'#3a0a1a',.12);pds(FOLK.hood('#140f20','#ff3a4a')[0],150,99,true);pds(MSP.guard[0],184,99,true);pds(MSP.guard[1],204,98,true);lord(64);us(44);break;
   case'spy':ourGate(16,T);pds(FOLK.spy()[0],130,98,true);qglow(136,86,12,'#ffd98a',.2);us(70);us(88,99,1);for(let i=0;i<3;i++)Q(150+i*14,30+i*4,4,2,'#ffd98a');break;
   case'wanderer':for(let i=0;i<4;i++){const h=HEROES[i*3%HEROES.length];pds(HE[h.id][i%2],60+i*36,98+(i%2),true);}ourGate(16,T);break;
@@ -2505,14 +2559,14 @@ function drawHamletE(){
     if(b.mine>=3){Q(x-13,B-24,26,2,'#c89030');gemE(x,B-26,4,9,['#fff6d0','#ffd36a','#c89030','#fff']);qglow(x,B-26,14,'#ffd36a',.2);}
     lvDeco(x+26,B-34,b.mine,'mine');}));
   // 여관
-  add(196,()=>withS(130,196,BS,()=>{const x=130,B=196;if(G.ruin.inn){ruinE(x,B,54,30,18,{wall:'#d6ae84',roof:'#7a4ab0',timber:'#9a6e48'},'inn');return;}const L=G.bld.inn,top=bld3(x,B,54+(L>=3?6:0),30+(L>=2?4:0),18,{wall:L>=3?'#e8c89a':'#d6ae84',roof:L>=3?'#9a2a4a':L>=2?'#3a5ab0':'#7a4ab0',timber:L>=3?'#c8a050':'#9a6e48',plank:1});
+  add(196,()=>withS(130,196,BS*.88,()=>{const x=130,B=196;if(G.ruin.inn){ruinE(x,B,54,30,18,{wall:'#d6ae84',roof:'#7a4ab0',timber:'#9a6e48'},'inn');return;}const L=G.bld.inn,top=bld3(x,B,54+(L>=3?6:0),30+(L>=2?4:0),18,{wall:L>=3?'#e8c89a':'#d6ae84',roof:L>=3?'#9a2a4a':L>=2?'#3a5ab0':'#7a4ab0',timber:L>=3?'#c8a050':'#9a6e48',plank:1});
     stoneWall(x-27,B-11,54,11,'#b0a6cc','#c4bae0','#8e84b4','#7a70a0',x);for(const[wx,wy]of[[-20,-26],[-8,-26],[4,-26],[16,-26],[-20,-10],[12,-10]])win3(x+wx,B+wy);door3(x-3,B,8,12);
     Q(x+28,B-26,10,1,'#8a6a3a');Q(x+30,B-25,8,7,'#c08a4a');Q(x+31,B-24,6,5,'#e0a85a');Q(x+33,B-23,2,3,'#ffd36a');Q(x+14,top-8,5,10,'#7a6a7a');
     for(const bx of[-34,-30])Q(x+bx,B-7,4,7,'#8a5a3a');Q(x-36,B-4,10,1,'#5a3a2a');Q(x+32,B-3,12,3,'#7a5a3a');Q(x+32,B-6,12,1,'#9a7a5a');
     Q(x-22,B-16,2,16,'#5a4a5a');Q(x-24,B-20,6,4,((t*3)|0)%2?'#ffd98a':'#ffe8b0');qglow(x-21,B-18,10,'#ffd98a',.16);
     if(G.cands.some(c=>c.talks>0)&&((t*2)|0)%2){Q(x-1,top-14,3,7,'#ffd36a');Q(x-1,top-5,3,3,'#ffd36a');}lvDeco(x-12,top,G.bld.inn,'inn');}));
   // 대장간
-  add(198,()=>withS(350,198,BS,()=>{const x=350,B=198;if(bLock('smith')||(G.ruin.smith&&!G.repair.smith)){plotE(x,B,46);return;}if(G.ruin.smith){ruinE(x,B,46,24,14,{wall:'#9a90b8',roof:'#4a3e66',stone:1},'smith');return;}const L=G.bld.smith,top=bld3(x,B,46+(L>=3?6:0),24+(L>=2?4:0),14,{wall:L>=3?'#b8b0d4':'#9a90b8',roof:L>=3?'#2a2a4a':L>=2?'#5a5a8a':'#4a3e66',stone:1});if(L>=2){Q(x-20,top-10,6,18,'#7c72a0');Q(x-21,top-12,8,3,'#6a6090');}
+  add(198,()=>withS(350,198,BS*.88,()=>{const x=350,B=198;if(bLock('smith')||(G.ruin.smith&&!G.repair.smith)){plotE(x,B,46);return;}if(G.ruin.smith){ruinE(x,B,46,24,14,{wall:'#9a90b8',roof:'#4a3e66',stone:1},'smith');return;}const L=G.bld.smith,top=bld3(x,B,46+(L>=3?6:0),24+(L>=2?4:0),14,{wall:L>=3?'#b8b0d4':'#9a90b8',roof:L>=3?'#2a2a4a':L>=2?'#5a5a8a':'#4a3e66',stone:1});if(L>=2){Q(x-20,top-10,6,18,'#7c72a0');Q(x-21,top-12,8,3,'#6a6090');}
     Q(x+10,top-14,8,22,'#7c72a0');Q(x+9,top-16,10,3,'#6a6090');const fl=((t*8)|0)%2;Q(x-18,B-16,16,16,'#2a1a14');Q(x-17,B-14,14,14,fl?'#ffb050':'#ff8a3d');Q(x-14,B-11,8,11,fl?'#ffe0a0':'#ffc060');qglow(x-10,B-7,16,'#ff9a40',.2);
     Q(x+4,B-6,13,3,'#3a3450');Q(x+7,B-3,7,3,'#3a3450');Q(x+4,B-7,13,1,'#5a5470');Q(x+26,B-16,2,16,'#7a5a3a');for(let i=0;i<3;i++)Q(x+24+i*3,B-18,1,8,'#c8ccd8');
     if(G.jobs.smith)for(let i=0;i<5;i++){const k=(t*.35+i/5)%1;ec.globalAlpha=(1-k)*.5;Q(x+12+k*9,top-20-k*34,3+k*6,3+k*5,'#e8e4f4');ec.globalAlpha=1;}lvDeco(x-4,top,G.bld.smith,'smith');}));
@@ -2540,7 +2594,7 @@ function drawHamletE(){
   add(182,()=>withS(448,182,BS,()=>towerE(448,182)));add(112,()=>withS(196,112,BS,()=>adamE(196,112)));
   [[30,156,30],[292,108,26],[24,214,28],[468,214,26],[318,226,22],[150,100,22],[206,218,20]].forEach(([x,y,h],i)=>add(y,()=>withS(x,y,BS,()=>treeE3(x,y,h,i%2?'#a8c8ff':'#d4b4ff',i%2?'#5a6ac8':'#7a48c0'))));
   [[214,176],[266,176],[226,222],[256,222],[176,150],[304,150]].forEach(([x,y])=>add(y,()=>withS(x,y,BS,()=>lampE3(x,y))));
-  add(150,()=>withS(80,150,BS,()=>{for(let x=30;x<130;x+=5){Q(x,142,2,8,'#7a5a48');Q(x,141,2,1,'#9a7a5a');}Q(30,144,100,2,'#9a7a5a');}));
+  if(!bLock('guild'))add(150,()=>withS(80,150,BS,()=>{for(let x=30;x<130;x+=5){Q(x,142,2,8,'#7a5a48');Q(x,141,2,1,'#9a7a5a');}Q(30,144,100,2,'#9a7a5a');}));
   // 일꾼
   const SP3={mine:[402,130],inn:[130,206],smith:[350,208],camp:[410,250],cannon:[300,240],wall:[440,248]};
   for(const k of JOBS){const n=Math.min(10,G.jobs[k]),[sx,sy]=SP3[k];for(let i=0;i<n;i++){const xx=sx+(i-(n-1)/2)*6,yy=sy+(i%2)*2;add(yy,()=>resE(k,xx,yy,{tool:TOOL[k],cloud:G.stress>=60&&i%2===0}));}}
