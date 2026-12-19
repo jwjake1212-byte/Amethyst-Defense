@@ -814,7 +814,7 @@ const BD={
 const KEYS=['house','mine','inn','smith','camp','wall','cannon'];
 const OPEN_M={smith:4,camp:6,tower:8,guild:13};   // 개방 월 (13 = 1년 뒤, 2년차 1월)
 const bLock=k=>!!G&&!!OPEN_M[k]&&G.month<OPEN_M[k];
-const townHidden=k=>['smith','camp','guild'].includes(k)&&bLock(k);
+const townHidden=k=>['smith','camp','tower','guild'].includes(k)&&bLock(k);
 const openTxt=k=>OPEN_M[k]>12?'1년 뒤부터':`${OPEN_M[k]}월부터`;
 const TOWER_COST={g:400,c:8},GUILD_COST={g:300,c:6};
 const WJOBS=['mine','inn','smith'],SJOBS=['camp','wall','cannon'];   // 노동자 일 / 병사 일
@@ -2114,7 +2114,7 @@ function hamletText(){
   const tags={house:[53,98],mine:[268,90],inn:[87,140],smith:[233,141],camp:[280,167],wall:[293,177],cannon:[200,169]};
   for(const k of KEYS){if(k==='wall'||townHidden(k))continue;const[lx,ly]=tags[k],on=sel===k||hover===k||(k==='cannon'&&sel==='wall');label(lx*SC,ly*SC,k==='cannon'?`전투 기지소 ${G.jobs.wall+G.jobs.cannon}/${capOf('wall')+capOf('cannon')}`:bLock(k)?`${BD[k].name} (${openTxt(k)})`:G.ruin[k]?`${BD[k].name} (${G.repair[k]?`공사 ${RPW[k]-G.repair[k]+1}/${RPW[k]}주`:'무너짐'})`:BD[k].job?`${BD[k].name} ${G.jobs[k]}/${capOf(k)}`:`${BD[k].name} ${G.pop}/${popCap(G.bld.house)}`,on?'#ffd36a':'#fff',14);}
   {const on=sel==='train'||hover==='train';label(47*SC,162*SC,`훈련소 ${G.sold}명${G.train?` (+${G.train})`:''}`,on?'#ffd36a':'#ffc8c0',14);}
-  if(G.tower||!bLock('tower')){const on=sel==='tower'||hover==='tower';label(299*SC,126*SC,G.tower?'지혜의 탑':'지혜의 탑 (건설 가능)',on?'#ffd36a':G.tower?'#e6c8ff':'#a89ccc',13);}else if(sel==='tower'||hover==='tower')label(299*SC,126*SC,`지혜의 탑 (${openTxt('tower')})`,'#ffd36a',13);
+  if(!townHidden('tower')){const on=sel==='tower'||hover==='tower';label(299*SC,126*SC,G.tower?'지혜의 탑':'지혜의 탑 (건설 가능)',on?'#ffd36a':G.tower?'#e6c8ff':'#a89ccc',13);}
   {const on=sel==='adam'||hover==='adam';if(G.month>=13||on)label(131*SC,80*SC,G.adam?`아다만티움 작업장 Lv${G.adam}`:G.month<13?'빈 터 (1년차~)':'아다만티움 작업장 (건설 가능)',on?'#ffd36a':G.adam?'#b8d8f0':'#a89ccc',13);}
   for(const id of['emerald','ruby']){const k=G.K[id],[cx,cy]=castlePos()[id],x=cx/1.5,on=sel===id||hover===id;if(on)label(x*SC,Math.max(14,(cy-50)/1.5)*SC,`${KD[id].name} · ${STN[k.st]}`,'#ffd36a',13);}
   if(!townHidden('guild')){const on=sel==='guild'||hover==='guild';label(195*SC,120*SC,exInit().guild?'장인 길드':'장인 길드 (건설 가능)',on?'#ffd36a':exInit().guild?'#ffd98a':'#a89ccc',13);}
@@ -2416,7 +2416,7 @@ function drawHamletE(){
   if(!townHidden('guild'))add(170,()=>{const x=292,y=170;if(exInit().guild){shadowE(x,y+1,40);const top=bld3(x,y,40,20,14,{wall:'#b89a7a',roof:'#7a3a5a'});Q(x-5,y-13,10,13,'#3a2418');Q(x-4,y-12,8,11,((G.t*3)|0)%2?'#ffc870':'#ffb050');qglow(x,y-6,12,'#ffb050',.14);Q(x-18,y-15,8,6,'#5a3a28');Q(x-17,y-14,6,4,'#ffe0a0');Q(x+11,y-15,8,6,'#5a3a28');Q(x+12,y-14,6,4,'#ffe0a0');Q(x-3,top-8,6,7,'#4a2a1a');gemE(x,top-2,3,5,['#ffd0f0','#ff9ad8','#c050a0','#fff']);return;}shadowE(x,y+1,30);Q(x-12,y-9,24,9,'#7a5a42');Q(x-13,y-10,26,2,'#9a7a5a');for(let i=0;i<13;i++)Q(x-13+i*2,y-21,2,5,i%2?'#c9a3ff':'#f4eaff');Q(x-13,y-16,26,1,'#7a48c0');Q(x-12,y-16,1,7,'#5a4048');Q(x+11,y-16,1,7,'#5a4048');
     gemE(x-6,y-10,4,6);gemE(x,y-10,4,7,['#ffd0d8','#ff8aa0','#c04060','#fff']);gemE(x+6,y-10,4,6,['#d0ffe0','#6ae0a0','#2a9a5e','#fff']);});
   // 나무 · 가로등 · 울타리
-  add(182,()=>towerE(448,182));add(112,()=>adamE(196,112));
+  if(!townHidden('tower'))add(182,()=>towerE(448,182));add(112,()=>adamE(196,112));
   [[30,156,30],[292,108,26],[24,214,28],[468,214,26],[318,226,22],[150,100,22],[206,218,20]].forEach(([x,y,h],i)=>add(y,()=>treeE3(x,y,h,i%2?'#a8c8ff':'#d4b4ff',i%2?'#5a6ac8':'#7a48c0')));
   [[214,176],[266,176],[226,222],[256,222],[176,150],[304,150]].forEach(([x,y])=>add(y,()=>lampE3(x,y)));
   if(!townHidden('guild'))add(150,()=>{for(let x=30;x<130;x+=5){Q(x,142,2,8,'#7a5a48');Q(x,141,2,1,'#9a7a5a');}Q(30,144,100,2,'#9a7a5a');});
