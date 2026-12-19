@@ -1810,8 +1810,8 @@ function fire(tx,ty){if(D&&D.cut)return;[tx,ty]=aimPt(tx,ty);
   for(const m of D.mons){if(m.dead||!ELITE.has(m.k)||m.dodge)continue;const[mx,my]=mPos(m);if(Math.hypot(mx-tx,my-ty)<cRad()+m.r&&Math.random()<.3)m.dodge={t:Math.max(.2,T-.3),mode:Math.random()<.5?'roll':'shield'};}D.recoil=1;burst(sx,sy,['#ddd','#aaa','#d4b4ff'],8,25,10);
 }
 function explode(x,y){
-  const big=D.bigShot?2:1;D.bigShot=0;const rad=cRad()*big,dmg=cannonDmg(G.bld.cannon)*big*(D.powder?1.25:1);let hits=0;const chain=[];if(big>1){D.shake=Math.min(8,D.shake+4);for(let i=0;i<3;i++)D.rings.push({x,y,r:2+i*6,max:rad+i*10,life:.6+i*.15,c:'40,20,60'});burst(x,y,['#1a1028','#5a3a8a','#ffffff','#d4b4ff'],40,120,20);}
-  D.rings.push({x,y,r:2,max:rad,life:.45,c:'255,211,106'});D.shake=Math.min(4,D.shake+1.2);burst(x,y,['#ffd27a','#ff8a3d','#d4b4ff','#888'],22,75,25);
+  const big=D.bigShot?2:1;D.bigShot=0;const visibleRad=cRad()*big,rad=visibleRad*1.1,dmg=cannonDmg(G.bld.cannon)*big*(D.powder?1.25:1);let hits=0;const chain=[];if(big>1){D.shake=Math.min(8,D.shake+4);for(let i=0;i<3;i++)D.rings.push({x,y,r:2+i*6,max:visibleRad+i*10,life:.6+i*.15,c:'40,20,60'});burst(x,y,['#1a1028','#5a3a8a','#ffffff','#d4b4ff'],40,120,20);}
+  D.rings.push({x,y,r:2,max:visibleRad,life:.45,c:'255,211,106'});D.shake=Math.min(4,D.shake+1.2);burst(x,y,['#ffd27a','#ff8a3d','#d4b4ff','#888'],22,75,25);
   const mag=G.cmode==='magic',shrap=(G.bld.smith>=1&&!G.ruin.smith)||mag;if(shrap&&y<110)burst(x,y,['#d4b4ff','#fff','#a894ea'],18,90,0);
   for(const m of D.mons){if(m.dead||(m.T.ashy&&!shrap))continue;const[mx,my]=mPos(m),d=Math.hypot(mx-x,(my-mH(m)/2)-y);
     if(d<rad+m.r+(m.fly&&shrap?8:0)){hits++;hitShot(m,dmg*(1-.45*Math.min(1,d/rad))*(m.T.ashy?(mag?.9:.6):1)*(m.k==='magnetlord'?.6:1)*(m.shieldT>0?.4:1)+(G.adShell?m.ar+(m.armB||0):0),mag?'#e2b4ff':m.T.ashy?'#d4b4ff':'#ffd27a',mag?'magic':m.T.ashy?'phys':'fire');
