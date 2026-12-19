@@ -2027,6 +2027,30 @@ function dialog(title,html,btns,cls=''){return new Promise(res=>{MODAL=true;cons
   else{m.querySelector('.mbody').innerHTML=html;bb.className='mbtns';bb.style.gridTemplateColumns='';bb.innerHTML=btns.map((b,i)=>`<button class="btn ${i===0?'main':''}" data-i="${i}">${b}</button>`).join('');}
   m.classList.add('on');
   bb.onclick=e=>{const b=e.target.closest('button');if(!b)return;m.classList.remove('on');MODAL=false;bb.onclick=null;res(+b.dataset.i);};});}
+const TEST_TALKS={
+  emq:{greeting:'여기서는 사절이라는 역할을 잠시 잊어도 괜찮을 것 같군요. 어떤 이야기를 나눠볼까요?',topics:[
+    ['전선이 걱정되나요?',['걱정되지 않는다면 거짓말이겠지요. 그래도 영주님과 함께라면 버텨낼 수 있을 것 같습니다.','두려움보다 준비가 중요하니까요. 오늘은 방어선을 함께 점검해보시겠어요?']],
+    ['왕궁이 그립지는 않나요?',['가끔은 그립습니다. 하지만 이곳에서 보내는 시간도 제게 소중해졌어요.','화려한 연회보다 이 여관의 차가 더 생각날 때도 있답니다.']],
+    ['영주님을 믿어도 될까요?',['그 답을 찾으려고 매주 이곳에 오는지도 모르겠군요. 지금은 믿어보고 싶습니다.','영주님께서는 늘 행동으로 답해주시더군요. 조금 더 지켜보겠습니다.']],
+    ['차 한 잔 하실래요?',['기꺼이요. 따뜻한 차를 마시며 잠시 쉬어가도록 하지요.','좋은 생각입니다. 오늘은 전황 이야기 말고 다른 이야기도 들려주세요.']]
+  ]},
+  saphiel:{greeting:'사피엘은 투구를 벗어 옆에 두고 조용히 고개를 숙였다. "오늘은 검 이야기가 아니어도 괜찮습니다. 무엇이 궁금하신가요?"',topics:[
+    ['갑옷이 무거워 보이네요.',['익숙해지면 무게도 방패가 됩니다. 다만 가끔은 갑옷을 벗고 바람을 맞고 싶군요.','무겁지 않다면 거짓말이겠지요. 그래도 제가 지켜야 할 이들이 있으니까요.']],
+    ['전투가 두렵지 않나요?',['두렵습니다. 두려움을 모르는 기사는 동료를 위험에 빠뜨리기 쉽습니다.','겁이 나도 한 걸음 내딛는 것이 기사라고 배웠습니다. 아직 배우는 중이지요.']],
+    ['쉬는 날에는 뭘 하나요?',['검을 손질하고, 성벽 위에서 영지를 바라봅니다. 요즘은 시장의 빵 냄새도 좋아하게 됐습니다.','훈련을 조금 덜 하고 낮잠을 자려고 노력합니다. 아직 잘 되진 않지만요.']],
+    ['함께 식사할까요?',['좋습니다. 오늘은 제가 영주님께 따뜻한 수프를 대접하지요.','기꺼이요. 전투 이야기만큼이나 식사 이야기도 좋아합니다.']]
+  ]}
+};
+async function openTestTalk(id){
+  const h=HEROES.find(x=>x.id===id),talk=TEST_TALKS[id];if(!h||!talk)return;
+  let prompt='',line=talk.greeting;
+  while(true){
+    const body=`<div style="display:flex;gap:12px;align-items:center;margin-bottom:10px"><img src="${heroImg(id)}" alt="" style="width:56px;height:auto;image-rendering:pixelated;border:2px solid ${RC[h.r].col};background:#1a1530"><b>${h.n}</b><small style="color:var(--dim)">대화 테스트 · 게임 상태 변화 없음</small></div>${prompt?`<p><b>나:</b> ${prompt}</p>`:''}<p><b>${h.n}:</b> ${line}</p>`;
+    const choice=await dialog(`${h.n}과(와)의 대화`,body,[...talk.topics.map(t=>t[0]),'대화 종료']);
+    if(choice>=talk.topics.length)return;
+    prompt=talk.topics[choice][0];line=pick(talk.topics[choice][1]);
+  }
+}
 
 /* ============ UI ============ */
 function qbar(){const el=$('qbar');if(!el)return;if(G.mode!=='hamlet'){el.style.display='none';return;}el.style.display='';
@@ -2060,7 +2084,7 @@ function heroList(){const own=HEROES.filter(h=>G.heroes[h.id]).sort((a,b)=>RAR.i
 function innCard(c){
   const ex=`<button class="btn" id="btnExit">여관 나가기</button>`;
   if(false){c.innerHTML=`<h2>여관 안<span>조용한 밤</span></h2><p class="eff">아직 이 영지는 작아서 영웅들이 찾아오지 않습니다. 8월쯤이면 소문이 퍼져 떠돌이 영웅들이 모여들 거예요. 그때부터 대화로 영입해 성문 밖 백병전에 내보낼 수 있습니다.</p><div class="row">${ex}</div>`;return;}
-  if(G.cs==null||!G.cands[G.cs]){c.innerHTML=`<h2>여관 안<span>떠돌이 영웅 ${G.cands.length}명</span></h2><p class="eff">영웅을 눌러 대화 · 호감을 쌓고 월급 협상</p><div class="row">${ex}</div>${heroList()}`;return;}
+  if(G.cs==null||!G.cands[G.cs]){c.innerHTML=`<h2>여관 안<span>떠돌이 영웅 ${G.cands.length}명</span></h2><p class="eff">영웅을 눌러 대화 · 호감을 쌓고 월급 협상</p><div class="row"><button class="btn" data-test-talk="emq">에메랄드 왕녀와 대화 테스트</button><button class="btn" data-test-talk="saphiel">사피엘과 대화 테스트</button>${ex}</div><p class="eff">테스트 대화는 영입 조건과 관계없이 열리며, 게임 진행에는 영향을 주지 않습니다.</p>${heroList()}`;return;}
   const cd=G.cands[G.cs],h=HEROES.find(x=>x.id===cd.id);if(cd.env){envCard(c,cd);return;}
   c.innerHTML=`<div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap"><img src="${heroImg(cd.id)}" alt="" style="width:64px;image-rendering:pixelated;border:2px solid ${RC[h.r].col};background:#1a1530">
     <div style="flex:1;min-width:200px"><h2 style="color:${RC[h.r].col}">${h.n}<span>${rS(h.r)} · ${ROLE[h.role].n}</span></h2>
@@ -2113,7 +2137,7 @@ function bldBody(k){const sel=k;
   const b=BD[sel],l=G.bld[sel],cost=upCost(l,sel);
   if(bLock(sel))return `<h2>${b.name}<span>잠김</span></h2><p class="eff">${openTxt(sel)} 문을 엽니다. 아직은 빈 터입니다.</p>`;
   if(G.ruin[sel]){const rp=G.repair[sel],pg=rp?Math.round((RPW[sel]-rp)/RPW[sel]*100):0;return `<h2>${rp?'':'무너진 '}${b.name}<span>${rp?'공사 중':'폐허'}</span></h2><p class="eff">${sel==='inn'?'무너진 여관. 고치면 영웅이 찾아온다.':'무너진 대장간. 고치면 화살·포가 강해진다.'}</p>
-    <div class="row">${rp?`<div style="flex:1"><div style="display:flex;justify-content:space-between;color:#ffd36a;margin-bottom:4px"><span>${['','기초 다지기','벽 쌓기','지붕 올리기'][siteStage(sel)]}</span><span>${rp}주 남음</span></div><div style="height:8px;background:#120e1a;box-shadow:0 0 0 2px #2a2238"><div style="height:100%;width:${Math.max(6,pg)}%;background:#ffd36a"></div></div></div>`:`<button class="btn main" id="btnRepair" ${G.gold>=RPC[sel]?'':'disabled'}>재건하기 (${RPW[sel]}주) <span class="ic gold"></span>${RPC[sel]}</button>`}</div>`;}
+    <div class="row">${rp?`<div style="flex:1"><div style="display:flex;justify-content:space-between;color:#ffd36a;margin-bottom:4px"><span>${['','기초 다지기','벽 쌓기','지붕 올리기'][siteStage(sel)]}</span><span>${rp}주 남음</span></div><div style="height:8px;background:#120e1a;box-shadow:0 0 0 2px #2a2238"><div style="height:100%;width:${Math.max(6,pg)}%;background:#ffd36a"></div></div></div>`:`<button class="btn main" id="btnRepair" ${G.gold>=RPC[sel]?'':'disabled'}>재건하기 (${RPW[sel]}주) <span class="ic gold"></span>${RPC[sel]}</button>`}</div>${sel==='inn'?`<p class="eff">대화 기능 테스트 · 게임 진행과 호감도에 영향을 주지 않습니다.</p><div class="row"><button class="btn" data-test-talk="emq">에메랄드 왕녀와 대화</button><button class="btn" data-test-talk="saphiel">사피엘과 대화</button></div>`:''}`;}
   let h=`<h2>${b.name}<span>Lv${l}</span></h2><p class="eff">${b.eff(l)}</p>`;
   if(b.job&&isAuto(sel))h+=`<div class="work" style="justify-content:flex-start"><b style="color:#9df0b8">자동 운영</b><span style="color:var(--dim);font-size:13px">${b.job} ${capOf(sel)}명분 · 주민 필요 없음</span></div>`;
   else if(b.job){const n=G.jobs[sel],cp=capOf(sel);
@@ -2132,6 +2156,7 @@ function bldBody(k){const sel=k;
 
 $('bcard').addEventListener('change',e=>{const sl=e.target.closest('[data-eq]');if(!sl)return;const o=G.heroes[sl.dataset.eq];if(!o)return;if(o.eq)G.inv.push(o.eq);o.eq=sl.value||null;if(o.eq){const i=G.inv.indexOf(o.eq);if(i>=0)G.inv.splice(i,1);}render();});
 $('bcard').addEventListener('click',e=>{if(e.target.closest('select'))return;const BK=(e.target.closest('[data-bk]')||{}).dataset?.bk||sel;const s=e.target.closest('.step');if(s&&!s.disabled&&s.dataset.d)setJob(BK,+s.dataset.d);const tr=e.target.closest('[data-tr]');if(tr&&!tr.disabled){setTrain(+tr.dataset.tr);return;}if(e.target.closest('#btnUp'))upgrade(BK);if(e.target.closest('#btnRepair'))repair(BK);
+  const testTalk=e.target.closest('[data-test-talk]');if(testTalk){openTestTalk(testTalk.dataset.testTalk);return;}
   const k=e.target.closest('[data-ka]');if(k&&!k.disabled)kAct(sel,k.dataset.ka);
   const wf=e.target.closest('[data-wfix]');if(wf&&!wf.disabled){const miss=wallMax(G.bld.wall)-Math.floor(G.wall),amt=Math.min(150,miss),cost=Math.ceil(amt*.3);if(amt>0&&G.gold>=cost){G.gold-=cost;G.wall+=amt;news(`성벽을 ${amt} 고쳤습니다`,'good');render();}return;}
   const mc=e.target.closest('[data-mcan]');if(mc&&!mc.disabled){if(G.gold>=250&&G.cry>=8){G.gold-=250;G.cry-=8;G.mcan=1;G.cmode='magic';news('포대를 마력포로 개조했습니다!','good');render();}return;}
