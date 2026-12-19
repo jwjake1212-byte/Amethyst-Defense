@@ -6,7 +6,7 @@
 <title>광물 디펜스 — 자수정 영지</title>
 <meta name="claude:search" content="광물 디펜스는 픽셀 아트로 그린 자수정 종족의 영지 경영 디펜스 게임입니다. 주민을 모아 광산, 대장간, 여관, 원정 막사, 성벽, 포대에 배치하고 주민 스트레스를 관리하며, 에메랄드 왕국·루비 왕국과 동맹을 맺거나 전쟁을 벌입니다. 매달 말에는 석탄과 흑요석 몬스터 군단이 쳐들어오고, 성벽 위 포를 직접 조준해 막아냅니다. 해 질 녘 하늘 아래 보라색 결정이 빛나는 아기자기한 픽셀 게임입니다.">
 <link href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" rel="stylesheet">
-<style>
+<style>body.nosel{-webkit-user-select:none;user-select:none}
 :root{color-scheme:dark;--bg:#231d3a;--pn:#2f2750;--pn2:#3a3162;--ln:#5f53a0;--ink:#f4efff;--dim:#bdb2e0;--ame:#9b5de5;--ame2:#d4b4ff;--gold:#ffd36a;--good:#9df0b8;--bad:#ff9a8a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -933,6 +933,8 @@ const SFX=(()=>{let ac=null,master,sfxG,sfxDry,musG,lp,NB=null,arrowBuf=null,can
   const VS0=1;
   const API={init,arrow,sunSweep,sunStop,retempo,fxMute(v){if(v){clearTimeout(this._fm);this._fm=setTimeout(()=>{fxMute=true;applyVol(true);},460);sunStop(true);}else{clearTimeout(this._fm);fxMute=false;applyVol(true);}},applyVol(){applyVol(true);},
     fire(){if(!init())return;const t=ac.currentTime,p=rp();
+      if(G&&G.cmode==='magic'){/* 마력포: 마력이 응축됐다 '쀼웅' 발사 + 결정 울림 */
+        tone(t,.09,220*p,90,.5);noise(t,.18,1800*p,4200*p,.18,'bandpass');tone(t,.22,420*p,1300*p,.15,'sine',sfxG,.004);tone(t,.18,630*p,1900*p,.075,'sine',sfxG,.004);tone(t+.05,.35,1760*p,1760*p,.06,'sine',sfxG,.002);tone(t+.05,.3,2637*p,2637*p,.03,'sine',sfxG,.002);noise(t,.05,7000,4000,.06,'highpass');return;}
       if(canBuf&&t-canLast>.03){canLast=t;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=canBuf;s.playbackRate.value=(G&&G.cmode==='magic'?1.24:1.13)+Math.random()*.05;g.gain.value=.09;s.connect(g);g.connect(sfxDry||sfxG);s.start(t);noise(t,.03,6500,3500,.01,'highpass',sfxDry||sfxG);
         if(G&&G.cmode==='magic'){tone(t,.4,1480*p,990*p,.05,'sine',sfxG,.01);tone(t,.35,740*p,370*p,.06,'sine',sfxG,.01);}return;}
       if(G&&G.cmode==='magic'){tone(t,.35,740*p,370*p,.16,'sine',sfxG,.01);tone(t,.45,1480*p,990*p,.06,'sine',sfxG,.01);tone(t,.4,180*p,70,.35);noise(t,.3,3000*p,700,.1,'lowpass');return;}
@@ -940,7 +942,11 @@ const SFX=(()=>{let ac=null,master,sfxG,sfxDry,musG,lp,NB=null,arrowBuf=null,can
       noise(t,.035,4200*p,2200,.18,'bandpass');tone(t,.5,135*p,44,.8);tone(t,.18,270*p,120,.18);noise(t,.45,900*p,120,.32,'lowpass');},
     boom(c=0,h=0){if(!init())return;const t=ac.currentTime,p=rp()*semi(Math.min(12,c)*.2);tone(t,.5,105*p,36,.65);noise(t,.4,1300*p,200,.28,'lowpass');noise(t+.01,.12,3800*p,1600,.06,'bandpass');
       if(h>0){const k=Math.min(1,.55+h*.12);tone(t,.2,90*p,34,.55*k);noise(t,.16,520,110,.3*k,'lowpass');}},
-    kill(c=0){if(!init())return;const t=ac.currentTime,p=semi(Math.min(12,c)*.2);tone(t,.16,740*p,1110*p,.07,'sine',sfxG,.004);noise(t,.05,2400,900,.04,'bandpass');},
+    kill(c=0){if(!init())return;const t=ac.currentTime;if(t-(this._kl||0)<.03)return;this._kl=t;const p=rp();
+      /* 짧게 '와작' 부서지는 소리: 툭 + 잘게 깨지는 조각들 */
+      noise(t,.07,900*p,250,.22,'lowpass');tone(t,.07,170,70,.12);for(let i=0;i<5;i++){const d=i*.016+Math.random()*.01,f=(2000+Math.random()*2800)*p;noise(t+d,.03,f,f*.6,.16-i*.022,'bandpass');}noise(t,.04,4500*p,2500,.08,'bandpass');
+      /* 보상감 '띵' — 맑고 짧게 (높이는 항상 같음) */
+      tone(t+.012,.18,1046,1046,.011,'sine',sfxG,.001);tone(t+.012,.1,2093,2093,.004,'sine',sfxG,.001);},
     big(){if(!init())return;const t=ac.currentTime;tone(t,1.3,80,24,.9);tone(t+.05,.9,56,24,.4);noise(t,1,1100,90,.5,'lowpass');noise(t+.03,.5,3200,700,.1,'bandpass');},
     warn(){if(!init())return;const t=ac.currentTime;tone(t,.35,880,880,.1,'sine',sfxG,.01);tone(t+.25,.45,698,698,.1,'sine',sfxG,.01);},
     ui(){if(!init())return;const t=ac.currentTime;if(t-(this._u||0)<.04)return;this._u=t;tone(t,.07,1250,1500,.035,'sine',sfxG,.003);},
@@ -1025,7 +1031,7 @@ const SFX=(()=>{let ac=null,master,sfxG,sfxDry,musG,lp,NB=null,arrowBuf=null,can
     learn(){if(!init())return;const t=ac.currentTime;tone(t,.55,120,34,.8);tone(t+.01,.3,240,60,.25);noise(t,.45,1800,160,.38,'lowpass');noise(t,.1,5000,2500,.08,'bandpass');
       [880,1320,1760,2640].forEach((f,i)=>tone(t+.05+i*.06,.9,f,f,.09-i*.015,'sine',sfxG,.005));}};
   /* 효과음별 크기 보정 (배경음과 어울리게) */
-  for(const[k,sc]of[['boom',.34],['stat',.8],['heart',.2],['potion',1.15],['sanct',1.4],['lab',1.6],['widen',.45],['clang',.75],['tent',.8],['big',.22],['wallHit',.33],['learn',.45],['raid',.45],['win',.5],['lose',.5],['done',.7],['build',.7],['fire',.3],['humStart',.6]]){const f=API[k];API[k]=function(...a){const o=VS;VS=sc;try{return f.apply(this,a);}finally{VS=o;}};}
+  for(const[k,sc]of[['boom',.34],['kill',1.1],['stat',.8],['heart',.2],['potion',1.15],['sanct',1.4],['lab',1.6],['widen',.45],['clang',.75],['tent',.8],['big',.22],['wallHit',.33],['learn',.45],['raid',.45],['win',.5],['lose',.5],['done',.7],['build',.7],['fire',.3],['humStart',.6]]){const f=API[k];API[k]=function(...a){const o=VS;VS=sc;try{return f.apply(this,a);}finally{VS=o;}};}
   return API;})();
 
 document.addEventListener('pointerdown',()=>{try{SFX.init();}catch(e){}},{capture:true});
@@ -2774,8 +2780,11 @@ async function sunTurn(){const wait=ms=>new Promise(r=>setTimeout(r,ms));G.sunPr
   if(G.view!=='town'||matchMedia('(prefers-reduced-motion: reduce)').matches){G.sunPre=0;try{SFX.retempo();}catch(e){}return;}
   const pre=G.week>=WK;   // 습격 맞이하기: 해가 붉고, 한 바퀴 다 돈 뒤 0.5초 기다렸다가 습격
   const dur=SKIPPING?.45:2.6,pause=pre?.5:0,until=pre?1:.62;
-  G.sunPre=0;G.sunA={t0:G.t,dur,x2:0,u:until};try{SFX.sunSweep(dur*until,0);SFX.retempo();}catch(e){}G.sunRed=pre?G.t+dur+pause+.6:0;const bw=$('btnWeek');bw.disabled=true;w0=performance.now();
+  G.sunPre=0;G.sunA={t0:G.t,dur,x2:0,u:until};sunShield(true);try{SFX.sunSweep(dur*until,0);SFX.retempo();}catch(e){}G.sunRed=pre?G.t+dur+pause+.6:0;const bw=$('btnWeek');bw.disabled=true;w0=performance.now();
   try{while(G.sunA&&(G.t-G.sunA.t0)<G.sunA.dur*until&&performance.now()-w0<dur*1000+600)await wait(30);if(pause)await wait(pause*1000*(G.sunA&&G.sunA.x2?(G.sunA.x2>=2?.25:.5):1));}finally{bw.disabled=false;setTimeout(()=>{try{SFX.retempo();}catch(e){}},50);}}
+/* 해가 지나가는 동안: 화면 위에 투명한 막을 깔아 실수로 버튼이 눌리지 않게 (클릭은 배속에만 쓰임) */
+function sunShield(on){let el=$('sunShield');if(on){if(!el){el=document.createElement('div');el.id='sunShield';el.style.cssText='position:fixed;inset:0;z-index:60;background:transparent;cursor:pointer;user-select:none;-webkit-user-select:none';el.addEventListener('mousedown',e=>e.preventDefault());el.addEventListener('dblclick',e=>e.preventDefault());document.body.appendChild(el);}el.style.display='block';
+    try{getSelection().removeAllRanges();}catch(_){}document.body.classList.add('nosel');clearInterval(sunShield._iv);sunShield._iv=setInterval(()=>{if(!sunBusy()){clearInterval(sunShield._iv);const e=$('sunShield');if(e)e.style.display='none';document.body.classList.remove('nosel');}},50);}else{if(el)el.style.display='none';document.body.classList.remove('nosel');}}
 function sunRe(S){try{const span=S.dur*(S.u||1),a=Math.min(.98,(G.t-S.t0)/span);SFX.sunSweep(Math.max(.1,span*(1-a)),a);SFX.retempo();}catch(e){}}
 addEventListener('pointerdown',()=>{const S=G&&G.sunA;if(!S||(G.t-S.t0)>=S.dur)return;if(S.x2){if(S.x2>=2)return;S.cl=(S.cl||0)+1;if(S.cl<3)return;const el=G.t-S.t0;S.dur/=2;S.t0=G.t-el/2;S.x2=2;if(G.sunRed)G.sunRed=G.t+(S.dur-el/2)+.6;sunRe(S);return;}const el=G.t-S.t0;S.dur/=2;S.t0=G.t-el/2;S.x2=1;if(G.sunRed)G.sunRed=G.t+(S.dur-el/2)+.85;sunRe(S);{const m=document.createElement('div');m.textContent='▶▶ 2배속';m.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:8000;background:#1a1430;border:1px solid #ffd36a;color:#ffd36a;padding:2px 10px;font-size:12px;box-shadow:2px 2px 0 #0a0814;pointer-events:none;transition:opacity .4s';document.body.appendChild(m);setTimeout(()=>{m.style.opacity='0';setTimeout(()=>m.remove(),450);},1100);}},true);
 /* 3/4 건물 */
