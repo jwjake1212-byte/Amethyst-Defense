@@ -6,7 +6,12 @@
 <title>광물 디펜스 — 자수정 영지</title>
 <meta name="claude:search" content="광물 디펜스는 픽셀 아트로 그린 자수정 종족의 영지 경영 디펜스 게임입니다. 주민을 모아 광산, 대장간, 여관, 원정 막사, 성벽, 포대에 배치하고 주민 스트레스를 관리하며, 에메랄드 왕국·루비 왕국과 동맹을 맺거나 전쟁을 벌입니다. 매달 말에는 석탄과 흑요석 몬스터 군단이 쳐들어오고, 성벽 위 포를 직접 조준해 막아냅니다. 해 질 녘 하늘 아래 보라색 결정이 빛나는 아기자기한 픽셀 게임입니다.">
 <link href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" rel="stylesheet">
-<style>body.nosel{-webkit-user-select:none;user-select:none}
+<style>#cine{position:fixed;inset:0;z-index:90;pointer-events:none;opacity:0;transition:opacity .6s}#cine.on{pointer-events:auto;opacity:1;cursor:pointer}
+#cine .cb{position:absolute;left:0;right:0;height:13vh;background:#000;transition:transform .7s cubic-bezier(.2,.8,.2,1)}#cine .ct{top:0;transform:translateY(-100%)}#cine .cbt{bottom:0;transform:translateY(100%)}#cine.on .ct,#cine.on .cbt{transform:none}
+#cine{background:#000}#cine .cinecv{position:absolute;left:0;right:0;top:13vh;width:100%;height:74vh;object-fit:cover;object-position:50% 78%;image-rendering:pixelated}#cine .cx{position:absolute;inset:13vh 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 8vw 2.5vh;text-align:center;background:linear-gradient(transparent 55%,rgba(0,0,0,.6))}
+#cine .cl{color:#ece6ff;font-size:clamp(16px,2.2vw,24px);line-height:1.8;letter-spacing:.04em;text-shadow:0 2px 8px #000;animation:cinein 1.4s ease both}#cine .cl.tt{align-self:center;margin-bottom:24vh;font-size:clamp(26px,4vw,46px);color:#e8d8ff;letter-spacing:.18em;font-weight:700;animation:cinein 2.2s ease both}
+#cine .cn{position:absolute;bottom:18px;right:24px;color:#8a80b8;font-size:14px;animation:tutb 1.2s infinite}
+@keyframes cinein{0%{opacity:0;transform:translateY(8px);filter:blur(3px)}100%{opacity:1;transform:none;filter:none}}@keyframes tutb{0%,100%{opacity:1}50%{opacity:.3}}@keyframes tutp{0%,100%{box-shadow:0 0 0 2px rgba(255,211,106,.85),0 0 10px rgba(255,211,106,.6)}50%{box-shadow:0 0 0 2px rgba(255,211,106,.15),0 0 2px rgba(255,211,106,.2)}}.tutHi{animation:tutp 1.6s infinite;position:relative;z-index:2}body.nosel{-webkit-user-select:none;user-select:none}
 :root{color-scheme:dark;--bg:#231d3a;--pn:#2f2750;--pn2:#3a3162;--ln:#5f53a0;--ink:#f4efff;--dim:#bdb2e0;--ame:#9b5de5;--ame2:#d4b4ff;--gold:#ffd36a;--good:#9df0b8;--bad:#ff9a8a}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -1084,8 +1089,9 @@ const BD={
 };
 const KEYS=['house','mine','inn','smith','camp','wall','cannon'];
 const OPEN_M={smith:2,camp:6,tower:8,guild:13,sanct:13,lab:13};   // 개방 월 (13 = 1년 뒤, 2년차 1월)
-const bLock=k=>!!G&&!!OPEN_M[k]&&G.month<OPEN_M[k];
-const openTxt=k=>OPEN_M[k]>12?'1년 뒤부터':`${OPEN_M[k]}월부터`;
+const openM=k=>(G&&G.openM&&G.openM[k])||OPEN_M[k];
+const bLock=k=>!!G&&!!OPEN_M[k]&&G.month<openM(k);
+const openTxt=k=>openM(k)>12?'1년 뒤부터':`${openM(k)}월부터`;
 const TOWER_COST={g:400,c:8},GUILD_COST={g:110,c:3};
 /* 장인 길드를 세 건물로: 장인 공방(세공·연마) · 성소(치유) · 정제 연구소(정제·표본) */
 const GCON_W=2;   // 장인 공방 · 성소 · 정제 연구소 공사 기간 (주)
@@ -1150,6 +1156,182 @@ function news(t,k=''){G.news.push({t,k});if(G.news.length>6)G.news.shift();newsS
 let NSQ=null,NSUP=0;const NSND=[[/완공|재건 완료|문을 열었|Lv\d+!|증축/,'done',5],[/공사를 시작|공사를|짓기|보강/,'build',4],[/성소:|맡겼습니다|회복|나았/,'heal',3],[/습격|전쟁|선전포고|침공/,'warn',3],[/금화 \+|공물|교역|팔았|얻었/,'coin',2]];
 function newsSnd(t){if(performance.now()<NSUP)return;if(/공사를 시작/.test(t)){const s=/장인 공방/.test(t)?'potion':/대장간|아다만티움/.test(t)?'clang':/원정 막사/.test(t)?'tent':/성소/.test(t)?'sanct':/정제 연구소/.test(t)?'lab':'build';if(!NSQ||6>NSQ.pr)NSQ={s,pr:6};}else for(const[re,s,pr]of NSND)if(re.test(t)){if(!NSQ||pr>NSQ.pr)NSQ={s,pr};break;}if(NSQ&&!NSQ.q){NSQ.q=1;setTimeout(()=>{const q=NSQ;NSQ=null;if(q&&G&&G.mode!=='defense')try{SFX[q.s]();}catch(e){}},30);}}
 function addStress(a,why){if(!a)return;if(a>0)a=Math.max(1,Math.round(a*.8));G.stress=clamp(G.stress+a,0,100);if(why)news(`${why} (스트레스 ${a>0?'+':''}${a})`,a>0?'bad':'good');}
+/* ===== 프롤로그 「흑요석 성채의 마지막 겨울」: 인물들의 부탁을 들어주며 조작을 배우고, 끝없는 습격에 성채가 무너진다 (게임의 시작) ===== */
+const TPR={   /* 인물 초상 (16×16 픽셀) */
+  lord:pxIcon(['................','.....aaaaaa.....','....abbbbbba....','....abccccba....','....accccccb....','....acdccdcb....','....acccccca....','.....ceeeec.....','.....aeeeea.....','....affeeffa....','...afffeefffa...','...afffffffa....','...affffffffa...','...affffffffa...','................','................'],{a:'#3a3048',b:'#d8d8e0',c:'#e8c8b0',d:'#2a2238',e:'#d8d8e0',f:'#6a3a5a'},48),
+  dorgan:pxIcon(['................','.....aaaaaa.....','....abbbbbba....','....bbbbbbbb....','....acccccca....','....acdccdca....','....acccccca....','....aeeeeeea....','....aeeeeeea....','.....aeeeea.....','...affaeeaffa...','...afffffffa....','...affgffgffa...','...affffffffa...','................','................'],{a:'#3a3048',b:'#8a6a3a',c:'#d8a888',d:'#2a2238',e:'#a8a0a0',f:'#6a5a4a',g:'#ffd36a'},48),
+  sera:pxIcon(['................','.....aaaaaa.....','....abbbbbba....','...abbbbbbbba...','...abcccccbba...','...abcdccdcba...','...abccccccba...','...abbcccccba...','....ab.cc.ba....','.....acccca.....','...affggggffa...','...afggggggfa...','...affffffffa...','...affffffffa...','................','................'],{a:'#3a3048',b:'#c84a3a',c:'#f0d0b8',d:'#2a2238',f:'#8a90a8',g:'#c8ccd8'},48),
+  kit:pxIcon(['................','.....aaaaaa.....','....abbbbbba....','....abbbbbbba...','....accccccba...','....acdccdca....','....acccccca....','....acceecca....','.....acccca.....','......aaaa......','....affffffa....','...affgffgffa...','...afffffffa....','...affffffffa...','................','................'],{a:'#3a3048',b:'#5a8a4a',c:'#f0d0b8',d:'#2a2238',e:'#c87a6a',f:'#4a6a3a',g:'#a8c878'},48)};
+const TN={lord:'선대 영주',dorgan:'광부장 도르간',sera:'경비대장 세라',kit:'정찰병 키트',nar:''};
+const TUT=[
+  /* 0. 도입 */
+  {w:'nar',title:1,sc:'castle',s:'흑요석 성채의 마지막 겨울'},
+  {w:'nar',sc:'castle',s:'북쪽 능선 아래, 흑요석 광맥 하나로 먹고사는 작은 성채가 있었습니다.'},
+  {w:'nar',sc:'castle',s:'사람들은 그곳을 <b>흑요석 성채</b>라 불렀습니다. 겨울이 길고, 광부들의 곡괭이 소리가 끊이지 않는 곳이었습니다.'},
+  {w:'nar',sc:'room',s:'그해 겨울, 평생 성채를 지켜온 늙은 영주가 쓰러졌습니다.'},
+  /* 1. 영주의 방 */
+  {w:'lord',s:'…왔느냐. 문 닫고, 이리 가까이 오너라.'},
+  {w:'lord',s:'의원 말로는 이번 겨울을 넘기기 어렵다더구나. 허허… 괜찮다. 오래 살았지.'},
+  {w:'lord',s:'이제 성채는 네가 맡아야겠다. 이 땅의 사람들은 이제 너만 바라볼 게다.'},
+  {w:'lord',s:'겁먹을 것 없다. 혼자가 아니니까. 갱도는 <b>도르간</b>이, 성벽은 <b>세라</b>가 오래 지켜왔다.'},
+  {w:'lord',s:'도르간은 말은 퉁명스러워도 광맥 냄새는 누구보다 잘 맡는 사람이고, 세라는… 내가 아는 가장 믿음직한 칼이다.'},
+  {w:'lord',s:'둘의 말을 잘 들어라. 그리고 사람들을 굶기지 말고, 성벽을 비우지 마라. 이 두 가지만 지키면 된다.'},
+  {w:'lord',s:'…자, 가보거라. 도르간이 <b>광산</b> 갱도 입구에서 기다리고 있을 게다.',bk:'mine',ok:()=>sel==='mine'},
+  /* 2. 갱도 */
+  {w:'dorgan',s:'왔수? 아니, 오셨습니까. 영주님 얘기는 들었습니다. …안됐군요.'},
+  {w:'dorgan',s:'이게 우리 갱도입니다. 흑요석 광맥이 깊이 박혀 있죠. 이 성채는 이 구멍 하나로 먹고삽니다.'},
+  {w:'dorgan',s:'문제는 손이요. 겨울 들어 사람이 줄어서, 지금 곡괭이 잡는 놈이 하나뿐입니다.'},
+  {w:'dorgan',s:'놀고 있는 사람 하나만 광부로 보내주십쇼. 아래 <b>광부</b> 옆 <b>+</b> 를 누르시면 됩니다.',dom:'[data-qj="mine"][data-qd="1"]',ok:()=>G.jobs.mine>=2},
+  {w:'dorgan',s:'허허, 이제야 좀 굴러가는군요. 광부 하나가 늘면 그만큼 매주 <b>금화</b>가 더 들어옵니다.'},
+  {w:'dorgan',s:'금화는 건물을 넓히고 사람을 먹이는 데 다 들어가요. 아껴 쓰시되, 쓸 땐 과감하게 쓰십쇼.'},
+  {w:'dorgan',s:'아, 그리고… 세라 대장이 아까부터 영주님을 찾던데요. 얼굴이 영 안 좋았습니다.'},
+  {w:'dorgan',s:'성벽 쪽 <b>전투 기지소</b>에 있을 겁니다. 가보시지요.',bk:'cannon',ok:()=>sel==='wall'||sel==='cannon'},
+  /* 3. 성벽 */
+  {w:'sera',s:'오셨군요, 영주님. 경비대장 세라입니다. 어르신 일은… 유감이에요.'},
+  {w:'sera',s:'바로 본론부터 말씀드릴게요. 요즘 북쪽 능선이 이상해요.'},
+  {w:'sera',s:'사흘 전부터 밤마다 검은 연기 같은 게 능선을 타고 내려와요. 짐승들도 다 남쪽으로 도망갔고요.'},
+  {w:'sera',s:'그래서 가장 발 빠른 정찰병 <b>키트</b>를 보내뒀어요. 무슨 일인지 확인하라고요.'},
+  {w:'sera',s:'키트가 돌아올 때까지 성벽을 비워둘 순 없어요. 지금 수비병이 한 명뿐이거든요.'},
+  {w:'sera',s:'쉬고 있는 병사 한 명을 <b>수비병</b>으로 세워주세요. 아래 <b>수비병</b> 옆 <b>+</b> 예요.',dom:'[data-qj="wall"][data-qd="1"]',ok:()=>G.jobs.wall>=2},
+  {w:'sera',s:'고마워요. 한결 낫네요.'},
+  {w:'sera',s:'참고로, 병사는 싸우는 사람이고 노동자는 일하는 사람이에요. 광부로 보낸 사람을 성벽에 세울 순 없어요.'},
+  {w:'sera',s:'수비병은 평소엔 무너진 성벽을 고치고, 습격 때는 성벽 위에서 활을 쏴요. 많을수록 든든하죠.'},
+  {w:'sera',s:'…키트가 돌아오려면 며칠은 걸릴 거예요. 그동안은 평소처럼 성채를 돌보면서 기다려요.'},
+  {w:'sera',s:'<b>다음 주</b>를 누르면 한 주가 흘러가요. 해가 지나가는 동안 화면을 누르면 더 빨리 지나가고요.',dom:'#btnWeek',ok:()=>G.week>=2},
+  /* 4. 정찰 귀환 */
+  {w:'kit',s:'대, 대장님!! 영주님!! 헉… 헉… 다녀왔어요!'},
+  {w:'sera',s:'키트! 숨부터 돌려. …그래서, 그 연기는 뭐였어?'},
+  {w:'kit',s:'연기가… 아니었어요. 몬스터예요. 검은 몬스터 무리가 능선을 새까맣게 덮고 있었어요.'},
+  {w:'kit',s:'셀 수가 없었어요. 백, 이백… 아니, 그보다 훨씬 많았어요. 계속, 계속 내려오고 있었어요…'},
+  {w:'sera',s:'…얼마나 남았지?'},
+  {w:'kit',s:'저 속도면… 달이 다 차기 전에 여기 닿아요. 한 달은 여섯 주니까… 길어야 몇 주예요.'},
+  {w:'sera',s:'생각보다 빠르네요. 영주님, 기다려봤자 준비할 시간은 늘지 않아요.'},
+  {w:'sera',s:'성벽은 제가 맡을게요. 놈들이 오는 날까지 넘겨서, 정면으로 맞서죠. <b>습격까지 넘기기</b>를 눌러주세요.',dom:'#btnSkip',ok:()=>G.mode==='defense'},
+  /* 5. 습격 */
+  {w:'sera',s:'왔어요! 포대로! 몬스터가 몰려오는 곳을 <b>눌러서</b> 포를 쏘세요!',ok:()=>D&&D.kills>=4},
+  {w:'sera',s:'좋아요, 그렇게요! 성채에 머물던 용병 둘도 앞으로 나갔어요. 계속 쏘세요!',ok:()=>D&&(D.kills>=14||D.time>25)},
+  {w:'kit',s:'대장님… 쓰러뜨려도, 쓰러뜨려도 계속 와요…',ok:()=>D&&(D.kills>=24||D.time>38)},
+  {w:'kit',s:'끝이 안 보여요… 저게 다 뭐예요…',ok:()=>D&&(D.kills>=34||D.time>52)},
+  {w:'sera',s:'정신 차려, 키트! 버텨!! 성벽이 무너지면 끝이야!',ok:()=>false}];
+const TEND=[
+  {w:'sera',s:'성벽이… 뚫렸어요!! 놈들이 안으로 들어와요!'},
+  {w:'sera',s:'영주님, 여긴 끝났어요. 어르신을 모시고 피하셔야 해요!'},
+  {w:'lord',s:'…세라. 그만두거라.'},
+  {w:'sera',s:'어르신?! 일어나시면 안 돼요!'},
+  {w:'lord',s:'이 몸으론 몇 걸음도 못 간다. 날 업고 가다간 다 같이 죽어.'},
+  {w:'lord',s:'…나는 이 성채와 함께 남겠다. 평생을 여기서 살았으니, 여기서 끝나는 게 맞지.'},
+  {w:'lord',s:'얘야, 사람들을 데리고 <b>동쪽</b>으로 가거라. 사흘을 걸으면, 보랏빛 결정이 빛나는 땅이 있다고 들었다.'},
+  {w:'lord',s:'거기서 다시 시작해라. 이번엔… 무너지지 않는 곳을 만들어라.'},
+  {w:'dorgan',s:'…영주님. 가셔야 합니다. 어르신 뜻입니다.'},
+  {w:'kit',s:'흑… 어르신…'},
+  {w:'sera',s:'…갑시다. 동쪽으로.'}];
+/* ===== 시네마틱: 저해상도(320×180) 픽셀 장면을 그려 영화처럼 보여줌 ===== */
+const CIN={W:320,H:180,cv:null,c:null,sc:null,t0:0,raf:0,snow:[],emb:[]};
+function cinR(n){n=Math.sin(n*127.1)*43758.5453;return n-Math.floor(n);}
+function cinMount(host){if(CIN.cv)return;const cv=document.createElement('canvas');cv.width=CIN.W;cv.height=CIN.H;cv.className='cinecv';host.prepend(cv);CIN.cv=cv;CIN.c=cv.getContext('2d');
+  for(let i=0;i<140;i++)CIN.snow.push({x:Math.random()*320,y:Math.random()*180,s:.3+Math.random()*.9,w:Math.random()*6.28});
+  for(let i=0;i<90;i++)CIN.emb.push({x:Math.random()*320,y:Math.random()*180,s:.4+Math.random(),w:Math.random()*6.28});}
+function cinScene(k){if(CIN.sc!==k){CIN.sc=k;CIN.t0=performance.now();}if(!CIN.raf)CIN.raf=requestAnimationFrame(cinLoop);}
+function cinStop(){cancelAnimationFrame(CIN.raf);CIN.raf=0;CIN.sc=null;}
+function cinLoop(now){CIN.raf=0;const c=CIN.c;if(!c||!CIN.sc)return;const t=(now-CIN.t0)/1000;c.imageSmoothingEnabled=false;
+  (CSC[CIN.sc]||CSC.castle)(c,t);if(t<.9){c.fillStyle=`rgba(0,0,0,${1-t/.9})`;c.fillRect(0,0,320,180);}CIN.raf=requestAnimationFrame(cinLoop);}
+function cR(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
+function cSky(c,top,bot){const g=c.createLinearGradient(0,0,0,180);g.addColorStop(0,top);g.addColorStop(1,bot);c.fillStyle=g;c.fillRect(0,0,320,180);}
+function cStars(c,t,n=60){for(let i=0;i<n;i++){const x=cinR(i)*320,y=cinR(i+99)*100,a=.4+.6*Math.abs(Math.sin(t*1.3+i));c.fillStyle=`rgba(255,255,255,${a*.8})`;c.fillRect(x|0,y|0,1,1);}}
+function cRidge(c,base,amp,seed,col,off=0){c.fillStyle=col;for(let x=0;x<320;x++){const X=x+off;const h=Math.sin(X*.021+seed)*amp+Math.sin(X*.057+seed*2)*amp*.45+Math.sin(X*.13+seed*3)*amp*.15;c.fillRect(x,(base-h)|0,1,180);}}
+function cSnow(c,t,dens=1,col='#fff'){for(const s of CIN.snow.slice(0,Math.floor(140*dens))){const y=(s.y+t*14*s.s)%185,x=(s.x+Math.sin(t*.8+s.w)*6+t*3*s.s)%320;c.fillStyle=col;c.globalAlpha=.5+s.s*.5;c.fillRect(x|0,y|0,s.s>.8?2:1,s.s>.8?2:1);}c.globalAlpha=1;}
+function cCastle(c,x,y,lit,t,burn=0){const D=burn?'#120808':'#16121e',M=burn?'#1e0e0c':'#221c30';
+  cR(c,x-46,y-26,92,26,M);for(let i=0;i<9;i++)cR(c,x-46+i*11,y-30,6,4,M);
+  [[-46,-58,14],[34,-52,14],[-12,-74,22]].forEach(([dx,dy,w])=>{cR(c,x+dx,y+dy,w,-dy,D);for(let i=0;i<w;i+=4)cR(c,x+dx+i,y+dy-3,2,3,D);cR(c,x+dx+w/2-1,y+dy-14,2,11,D);
+    if(!burn){c.fillStyle='#7a2a3a';c.fillRect(x+dx+w/2+1,y+dy-14,6,4);}});
+  cR(c,x-6,y-14,12,14,'#0a0810');
+  if(lit){for(let i=0;i<7;i++){const wx=x-40+cinR(i+3)*80,wy=y-20-cinR(i+7)*48,f=.6+.4*Math.sin(t*3+i*2);c.fillStyle=`rgba(255,${190+f*40|0},110,${f})`;c.fillRect(wx|0,wy|0,2,3);}}}
+const CSC={
+  castle(c,t){const pan=t*2.2;cSky(c,'#07061a','#2b2150');cStars(c,t,70);
+    c.fillStyle='#e8e4ff';c.beginPath();c.arc(250-pan*.15,36,9,0,7);c.fill();c.fillStyle='#07061a';c.beginPath();c.arc(254-pan*.15,33,8,0,7);c.fill();
+    cRidge(c,92,18,1,'#2a2244',pan*.3);cRidge(c,118,14,4,'#1e1832',pan*.6);
+    c.save();c.translate(-pan*.9,0);cCastle(c,190,128,1,t);c.restore();
+    cRidge(c,150,8,7,'#140f22',pan*1.2);cR(c,0,150,320,30,'#d8d4ec');cRidge(c,156,3,9,'#c8c2e0',pan*1.5);
+    for(let i=0;i<5;i++){const lx=(40+i*55-pan*1.2+320)%320,f=.5+.5*Math.sin(t*4+i);c.fillStyle=`rgba(255,200,120,${.5+f*.5})`;c.fillRect(lx|0,147,2,2);}
+    cSnow(c,t,1);},
+  room(c,t){cR(c,0,0,320,180,'#120c16');cR(c,0,130,320,50,'#1c1218');for(let i=0;i<320;i+=16)cR(c,i,130,1,50,'#160e14');
+    cR(c,212,28,50,46,'#2a2040');cR(c,214,30,46,42,'#0e1230');c.save();c.beginPath();c.rect(214,30,46,42);c.clip();cSnow(c,t,.5,'#c8d0ff');c.restore();cR(c,236,30,2,42,'#2a2040');cR(c,214,50,46,2,'#2a2040');
+    cR(c,40,98,150,40,'#3a2418');cR(c,40,90,14,48,'#4a2e1e');cR(c,176,96,14,42,'#4a2e1e');const br=Math.sin(t*1.6)*1;
+    cR(c,54,100,122,22+br,'#5a2a3a');cR(c,54,100,122,3,'#6e3448');cR(c,56,94,30,10,'#d8d0c8');
+    cR(c,60,86,18,14,'#d8b8a0');cR(c,58,84,22,5,'#e8e8f0');cR(c,64,92,3,1,'#3a2a2a');cR(c,71,92,3,1,'#3a2a2a');cR(c,62,96,14,4,'#e8e8f0');
+    cR(c,206,112,30,26,'#3a2418');cR(c,218,100,4,12,'#e8e0c8');const f=.7+.3*Math.sin(t*9)+.1*Math.sin(t*23);cR(c,219,95-f,2,5,'#ffd070');cR(c,219,97,2,3,'#fff4c0');
+    const g=c.createRadialGradient(220,100,2,220,100,120*f);g.addColorStop(0,'rgba(255,190,100,.35)');g.addColorStop(1,'rgba(255,190,100,0)');c.fillStyle=g;c.fillRect(0,0,320,180);
+    c.fillStyle='rgba(0,0,0,.25)';c.fillRect(0,0,320,180);},
+  burn(c,t){cSky(c,'#1a0606','#6a1a0c');cRidge(c,96,16,2,'#2a0c0a',t*2);
+    for(let i=0;i<6;i++){const x=110+i*20+Math.sin(t+i)*4;c.fillStyle='rgba(40,20,20,.55)';for(let k=0;k<12;k++)c.fillRect((x+Math.sin(t*.7+k+i)*k*1.5)|0,(110-k*9-((t*12)%9))|0,10+k,8);}
+    cCastle(c,160,140,0,t,1);
+    for(let i=0;i<22;i++){const x=110+cinR(i)*100,h=8+18*Math.abs(Math.sin(t*6+i*1.7)),y=140-cinR(i+5)*70;c.fillStyle=i%3?'#ff7a2a':'#ffd36a';c.fillRect(x|0,(y-h)|0,3,h|0);c.fillStyle='#ffe8a0';c.fillRect((x+1)|0,(y-h*.5)|0,1,(h*.4)|0);}
+    for(const e of CIN.emb){const y=180-((e.y+t*22*e.s)%190),x=(e.x+Math.sin(t+e.w)*8)%320;c.fillStyle=e.s>1?'#ffd36a':'#ff7a2a';c.globalAlpha=Math.min(1,y/120);c.fillRect(x|0,y|0,1,1);}c.globalAlpha=1;
+    cR(c,0,140,320,40,'#1a0a08');for(let i=0;i<40;i++){const x=(cinR(i)*340-t*18)%340-10,y=144+cinR(i+3)*20;cR(c,x,y,3,3,'#0a0404');cR(c,x+1,y-1,1,1,'#ff3a2a');}
+    const g=c.createRadialGradient(160,110,10,160,110,200);g.addColorStop(0,'rgba(255,120,40,.25)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,320,180);},
+  walk(c,t){cSky(c,'#1a1838','#c88a8a');c.fillStyle='rgba(255,210,170,.5)';c.beginPath();c.arc(300,130,30,0,7);c.fill();cRidge(c,118,10,5,'#4a3a5a',t*4);cRidge(c,136,6,8,'#6a5a78',t*8);
+    cR(c,0,140,320,40,'#e4dcec');for(let i=0;i<30;i++){const x=(cinR(i)*330-t*16)%330;cR(c,x,146+cinR(i+2)*30,4,1,'#c8bcd8');}
+    const names=[0,1,2,3,4,5,6];names.forEach(i=>{const x=60+i*22,bob=Math.abs(Math.sin(t*5+i))*2,col=['#3a3048','#4a3a2a','#6a2a2a','#2a3a2a','#3a3048','#3a3a4a','#4a3048'][i];
+      cR(c,x,128-bob,6,12,col);cR(c,x+1,123-bob,4,5,'#d8b8a0');cR(c,x+(Math.sin(t*5+i)>0?0:3),140-bob,2,3,col);cR(c,x+(Math.sin(t*5+i)>0?3:0),140-bob,2,3,col);if(i===0)cR(c,x+6,124-bob,1,16,'#8a6a42');});
+    cSnow(c,t,.35);},
+  amethyst(c,t){cSky(c,'#2a1a4a','#e8a8c8');const g=c.createRadialGradient(240,120,4,240,120,150);g.addColorStop(0,'rgba(255,230,200,.7)');g.addColorStop(1,'rgba(255,230,200,0)');c.fillStyle=g;c.fillRect(0,0,320,180);
+    cRidge(c,120,12,3,'#5a3a7a',0);cR(c,0,138,320,42,'#3a2a52');
+    for(let i=0;i<14;i++){const x=20+cinR(i)*290,h=10+cinR(i+4)*28,y=140+cinR(i+8)*30,gl=.5+.5*Math.sin(t*2+i);c.fillStyle='#8a5ad8';c.beginPath();c.moveTo(x,y);c.lineTo(x+4,y-h);c.lineTo(x+8,y);c.fill();c.fillStyle='#d4b4ff';c.beginPath();c.moveTo(x+3,y);c.lineTo(x+4,y-h);c.lineTo(x+5,y);c.fill();
+      const r=c.createRadialGradient(x+4,y-h/2,1,x+4,y-h/2,20);r.addColorStop(0,`rgba(200,160,255,${.25*gl})`);r.addColorStop(1,'rgba(200,160,255,0)');c.fillStyle=r;c.fillRect(x-20,y-h/2-20,48,40);}
+    for(let i=0;i<7;i++){const x=30+i*9;cR(c,x,152,5,10,'#1a1428');cR(c,x+1,148,3,4,'#1a1428');}
+    for(let i=0;i<30;i++){const x=cinR(i)*320,y=(cinR(i+1)*140-t*6*(1+cinR(i)))%140+20;c.fillStyle=`rgba(230,210,255,${.4+.6*Math.abs(Math.sin(t*3+i))})`;c.fillRect(x|0,(y<0?y+140:y)|0,1,1);}},
+  abyss(c,t){cR(c,0,0,320,180,'#030208');for(let i=0;i<120;i++){const a=cinR(i)*6.28+t*.25,r=((cinR(i+3)*140-t*30)%140+140)%140+4;c.fillStyle=`rgba(150,90,230,${Math.min(1,r/60)*.6})`;c.fillRect((160+Math.cos(a)*r*1.4)|0,(90+Math.sin(a)*r*.8)|0,1,1);}
+    const p=.5+.5*Math.sin(t*1.8);const g=c.createRadialGradient(160,90,2,160,90,60+p*10);g.addColorStop(0,'rgba(180,120,255,.8)');g.addColorStop(.3,'rgba(90,40,160,.45)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,320,180);
+    c.fillStyle='#0a0614';c.beginPath();c.moveTo(160,62);c.lineTo(178,90);c.lineTo(160,118);c.lineTo(142,90);c.fill();c.fillStyle=`rgba(220,160,255,${.6+p*.4})`;c.beginPath();c.moveTo(160,80);c.lineTo(166,90);c.lineTo(160,100);c.lineTo(154,90);c.fill();cR(c,159,88,2,4,'#fff');}};
+
+/* 영화 같은 장면: 위아래 검은 띠 + 어두운 화면 + 가운데 글자가 서서히 나타남 */
+function cineEl(){let c=$('cine');if(!c){c=document.createElement('div');c.id='cine';c.innerHTML='<div class="cb ct"></div><div class="cb cbt"></div><div class="cx"><div class="cl"></div><div class="cn">▼</div></div>';document.body.appendChild(c);cinMount(c);
+    c.addEventListener('click',()=>{if(c._next)c._next();});}return c;}
+function cineShow(text,title,onNext,scene){const c=cineEl();c.classList.add('on');c._next=onNext;cinScene(scene||'castle');const k=(title?'T|':'')+text;if(c._k===k)return;c._k=k;const l=c.querySelector('.cl');l.className='cl'+(title?' tt':'');l.innerHTML=text;l.style.animation='none';void l.offsetWidth;l.style.animation='';}
+function cineHide(){const c=$('cine');if(c&&c.classList.contains('on')){c.classList.remove('on');c._next=null;c._k=null;setTimeout(()=>{if(!c.classList.contains('on'))cinStop();},700);}}
+function cineSeq(lines){return new Promise(res=>{let i=0;const go=()=>{if(i>=lines.length){cineHide();res();return;}const L=lines[i++];cineShow(L.s,L.title,()=>{try{SFX.ui();}catch(e){}go();},L.sc);};go();});}
+function tutUI(){let el=$('tutBox');const T=G&&G.tut;if(!T||(G.tutEnd&&!T.end)){if(el)el.style.display='none';document.querySelectorAll('.tutHi').forEach(e=>e.classList.remove('tutHi'));return;}
+  if(!el){el=document.createElement('div');el.id='tutBox';el.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:55;background:linear-gradient(#1e1834,#14102a);border:2px solid #8a7ac8;box-shadow:3px 3px 0 #0a0814;color:#f0e8ff;padding:10px 14px;width:min(620px,94vw);display:flex;gap:12px;align-items:flex-start;cursor:default';document.body.appendChild(el);
+    el.addEventListener('click',()=>{const T=G&&G.tut;if(!T)return;if(T.end){T.s++;try{SFX.ui();}catch(e){}if(T.s>=TEND.length){T.endDone&&T.endDone();}else tutUI();return;}if(!TUT[T.s].ok&&!G.tutEnd){T.s++;try{SFX.ui();}catch(e){}tutUI();}});}
+  const L=T.end?TEND:TUT,st=L[Math.min(T.s,L.length-1)],tap=!st.ok;
+  if(st.w==='nar'){el.style.display='none';cineShow(st.s,st.title,()=>{T.s++;try{SFX.ui();}catch(e){}tutUI();},st.sc);return;}cineHide();el.style.display='flex';el.style.cursor=tap?'pointer':'default';
+  const key=T.s+'|'+st.s;if(el.dataset.k!==key){el.dataset.k=key;el.innerHTML=`${st.w==='nar'?'':`<div style="flex:none;background:#0e0a1a;border:2px solid #3a3058;padding:2px;line-height:0">${TPR[st.w]}</div>`}<div style="flex:1;min-width:0;${st.w==='nar'?'text-align:center;font-style:italic;color:#d8d0f0':''}">${st.w==='nar'?'':`<b style="color:#ffd36a;font-size:13px">${TN[st.w]}</b>`}<div style="font-size:15px;line-height:1.55;margin-top:2px">${st.s}</div>${tap?'<div style="text-align:right;color:#8a80b8;font-size:12px;animation:tutb 1s infinite">▼ 눌러서 계속</div>':''}</div>`;}
+  document.querySelectorAll('.tutHi').forEach(e=>e.classList.remove('tutHi'));if(st.dom){const d=document.querySelector(st.dom);if(d)d.classList.add('tutHi');}}
+function tutStart(){newGame();G.tut={s:0};G.pop=6;G.sold=3;G.jobs.wall=1;G.jobs.mine=1;G.gold=120;G.evCd=99;G.openM={};G.month=1;G.week=1;G.news=[];
+  news('흑요석 성채 — 북쪽 능선 아래의 오래된 광산 성채','good');render();tutUI();}
+setInterval(()=>{if(!G||!G.tut||G.tutEnd)return;const T=G.tut;
+  while(TUT[T.s].ok&&T.s<TUT.length-1&&TUT[T.s].ok()){T.s++;try{SFX.ui();}catch(e){}}tutUI();
+  if(G.mode==='defense'&&D&&D.breached&&!G.tutEnd){G.tutEnd=1;tutUI();setTimeout(tutFall,2800);}},200);
+async function tutFall(){if(!G||!G.tut||G.tut.end)return;if(D)D.on=false;G.over=true;G.tutEnd=1;const T=G.tut;T.end=1;T.s=0;
+  await new Promise(r=>{T.endDone=r;tutUI();});T.end=0;G.tut=null;tutUI();
+  await cineSeq([{sc:'burn',s:'그날 밤, 흑요석 성채는 불길 속에 무너졌습니다.'},
+    {sc:'walk',s:'도르간과 세라, 키트, 그리고 살아남은 주민들 — 모두 다섯 명과<br>끝까지 곁을 지킨 용병 둘은 무너진 성채를 뒤로하고 동쪽으로 걸었습니다.'},
+    {sc:'amethyst',s:'사흘 뒤, 그들 앞에 보랏빛 결정이 빛나는 땅이 펼쳐졌습니다.'},
+    {sc:'abyss',s:'성채를 삼킨 검은 무리의 끝에 <b style="color:#c9a3ff">심연의 정동</b>이 있었다는 것을,<br>그때는 아무도 몰랐습니다.'},
+    {sc:'amethyst',s:'자수정 영지',title:1}]);
+  newGame();await dialog('자수정 영지',RULES_HTML,['시작']);await pickStart();}
+/* 시작 방향: 매 판 초반 흐름이 달라지게 *//* 시작 방향: 매 판 초반 흐름이 달라지게 */
+/* 작은 픽셀 그림 (16×16): 문자열 한 줄 = 한 줄의 칸, 글자 = 색 */
+function pxIcon(rows,pal,sz=32){const h=rows.length,w=rows[0].length,dpr=window.devicePixelRatio||1,cell=Math.max(1,Math.round(sz/w*dpr));   /* 화면 픽셀에 딱 맞춰 그려서 좌우가 어긋나지 않게 */
+  const c=document.createElement('canvas');c.width=w*cell;c.height=h*cell;const x2=c.getContext('2d');rows.forEach((row,y)=>{for(let x=0;x<w;x++){const col=pal[row[x]];if(col){x2.fillStyle=col;x2.fillRect(x*cell,y*cell,cell,cell);}}});
+  return`<img class="pxi" src="${c.toDataURL()}" alt="" style="flex:none;width:${w*cell/dpr}px;height:${h*cell/dpr}px;image-rendering:pixelated">`;}
+/* 픽셀 아이콘을 화면 픽셀 칸에 정확히 맞춤 (배율 125% 같은 화면에서도 좌우 대칭 유지) */
+function pxSnap(){const d=window.devicePixelRatio||1;document.querySelectorAll('img.pxi').forEach(el=>{el.style.transform='';const r=el.getBoundingClientRect();if(!r.width)return;const dx=(Math.round(r.left*d)-r.left*d)/d,dy=(Math.round(r.top*d)-r.top*d)/d;if(Math.abs(dx)>.001||Math.abs(dy)>.001)el.style.transform=`translate(${dx}px,${dy}px)`;});}
+setInterval(pxSnap,250);addEventListener('resize',pxSnap);
+const SPX={
+  mine:pxIcon(['................','....aaaa........','...abbbbaa......','..abaaabbba.....','..aa...abbbaa...','.......acbbba...','......acca.bba..','.....acca..aba..','....acca....aa..','...acca.........','..acca..........','.acca...........','.aca............','..a.............','................','................'],{a:'#3a3048',b:'#b8bcc8',c:'#a8743a'}),
+  fort:pxIcon(['................','..aaaaaaaaaaaa..','.abbbbbbbbbbbba.','.abbbbbccbbbbba.','.abbbbbccbbbbba.','.abbbbbccbbbbba.','.abccccccccccba.','.abccccccccccba.','.abbbbbccbbbbba.','..abbbbccbbbba..','..abbbbccbbbba..','...abbbccbbba...','....abbccbba....','.....abbbba.....','......aaaa......','................'],{a:'#3a3048',b:'#9a6a40',c:'#c8ccd8'}),
+  coin:pxIcon(['................','.....aaaaaa.....','...aabbbbbbaa...','..abbccccccbba..','..abcbbbbbbcba..','.abcbbbddbbbcba.','.abcbbdbbbbbcba.','.abcbbbddbbbcba.','.abcbbbbbdbbcba.','.abcbbdddbbbcba.','..abcbbbbbbcba..','..abbccccccbba..','...aabbbbbbaa...','.....aaaaaa.....','................','................'],{a:'#8a5a1a',b:'#ffd36a',c:'#e0a83a',d:'#8a5a1a'})};
+const STARTS=[
+  {n:'광산 마을',ic:'mine',d:'광산 Lv1 · 광부 3명으로 시작 · 석영 +6<br><b style="color:#ffd98a">대장간을 1월부터</b> 지을 수 있음',w:'성벽이 약함 (성벽 240)',f:()=>{G.bld.mine=1;G.jobs.mine=3;G.qz=(G.qz||0)+6;G.wall=240;G.openM={...(G.openM||{}),smith:1};}},
+  {n:'요새',ic:'fort',d:'성벽 Lv1 · 병사 +2 · 수비병 3명으로 시작<br><b style="color:#ffb0a0">원정 막사를 3월부터</b> 지을 수 있음',w:'금화가 적음 (금화 80)',f:()=>{G.bld.wall=1;G.wall=wallMax(1);G.pop+=2;G.sold+=2;G.jobs.wall=3;G.gold=80;G.openM={...(G.openM||{}),camp:3};}},
+  {n:'교역 마을',ic:'coin',d:'금화 190 · 두 왕국과 관계 +8<br><b style="color:#9df0b8">여관이 이미 고쳐진 채</b>로 시작',w:'광부 1명뿐 · 주민 스트레스 +6',f:()=>{G.gold=190;G.K.emerald.rel+=8;G.K.ruby.rel+=8;delete G.ruin.inn;G.jobs.mine=1;G.stress+=6;}}];
+async function pickStart(){
+  const cards=STARTS.map(s=>`<span style="display:flex;gap:12px;align-items:center;text-align:left;width:100%">${SPX[s.ic]}<span style="display:flex;flex-direction:column;gap:3px"><b style="font-size:15px">${s.n}</b><small style="line-height:1.5">${s.d}</small><small style="color:#ff9a8a">${s.w}</small></span></span>`);
+  const pr=dialog('어떤 영지로 시작할까요?','<p class="dim" style="margin:0">눌러서 고르세요. 고른 방향에 따라 첫 몇 달의 흐름이 달라집니다.</p>',cards);
+  {const bb=$('modal').querySelector('.mbtns');bb.style.display='flex';bb.style.flexDirection='column';bb.style.gap='8px';bb.querySelectorAll('button').forEach(b=>{b.classList.remove('main');b.style.cssText='width:100%;padding:10px 12px;text-align:left;justify-content:flex-start;white-space:normal;height:auto';});}
+  const i=await pr;{const bb=$('modal').querySelector('.mbtns');bb.style.display='';bb.style.flexDirection='';bb.style.gap='';}
+  const s=STARTS[typeof i==='number'&&STARTS[i]?i:+i||0];s.f();G.start=s.n;news(`${s.n}(으)로 영지를 시작했습니다`,'good');render();}
 function newGame(){
   G={month:1,week:1,gold:150,cry:0,pop:5,stress:10,wall:300,bld:{house:0,mine:0,inn:0,smith:0,camp:0,wall:0,cannon:0},jobs:{mine:2,inn:0,smith:0,camp:0,wall:2,cannon:0},
     K:{emerald:{rel:10,st:'peace',gifts:0,cd:0,weary:0,pact:false,wronged:false},ruby:{rel:-5,st:'peace',gifts:0,cd:0,weary:0,pact:false,wronged:false}},KK:-30,rivalWar:false,bonus:{em:false,ru:false},news:[],walkers:[],fire:[],t:G?G.t:0,speed:1,paused:false,won:false,over:false,mode:'hamlet'};
@@ -1284,7 +1466,7 @@ async function kAct(id,a){const k=G.K[id],kd=KD[id],kp=KP[id];
     else{k.cd=2;news(`${kd.name}이(가) 협상을 거부했습니다`,'bad');render();await dialog('협상 결렬',`<img class="evpic" src="${evPic('war',id)}" alt=""><p>"말로 끝낼 전쟁이 아니다."</p><p class="dim">습격을 막아낼수록 적은 지쳐 갑니다.</p>`,['이를 간다'],kd.cls);}}
   if(a==='break'&&k.st==='ally'){k.st='peace';k.rel-=40;k.wronged=true;news(`${kd.name}과(와)의 동맹을 끊었습니다`,'bad');}
   render();}
-async function staffCheck(){if(G.week!==WK||!SET.warn)return true;const wl=G.jobs.wall<=Math.floor(capOf('wall')*.2),cn=G.jobs.cannon<=Math.floor(capOf('cannon')*.2);if(!wl&&!cn)return true;
+async function staffCheck(){if(G.week!==WK||!SET.warn||G.tut)return true;const wl=G.jobs.wall<=Math.floor(capOf('wall')*.2),cn=G.jobs.cannon<=Math.floor(capOf('cannon')*.2);if(!wl&&!cn)return true;
   const r=await dialog('방어 인원 부족!',`<p>습격이 코앞인데 ${wl?`<b>성벽 수비병 ${G.jobs.wall}/${capOf('wall')}</b>`:''}${wl&&cn?', ':''}${cn?`<b>포수 ${G.jobs.cannon}/${capOf('cannon')}</b>`:''}뿐입니다.</p><p class="dim">자동으로 채우면 원정대를 불러들여 쉬는 병사로 성벽과 포대부터 채웁니다. (병사 ${G.sold}명 · 훈련 중 ${G.train}명 — 병사만 배치할 수 있어요)</p>`,['자동으로 채우기','이대로 맞선다','취소']);
   if(r===2)return false;if(r===0){if(!isAuto('camp'))G.jobs.camp=0;const fw=Math.min(capOf('wall')-G.jobs.wall,idleS());G.jobs.wall+=Math.max(0,fw);const fc=Math.min(capOf('cannon')-G.jobs.cannon,idleS());G.jobs.cannon+=Math.max(0,fc);news(`성벽 ${G.jobs.wall}명 · 포대 ${G.jobs.cannon}명으로 채웠습니다`,'good');render();}return true;}
 async function endWeek(){
@@ -1851,6 +2033,8 @@ const WALLTOP=84,FACE=80,CAN={x:28,y:60},WL=560,CAMX=WL-320,BW=WL*1.5;
 const POSTS=[[44,WALLTOP-1],[49,WALLTOP-1],[54,WALLTOP-1],[59,WALLTOP-1],[64,WALLTOP-1],[69,WALLTOP-1],[13,58],[35,58]];
 function wpick(p){let s=p.reduce((a,b)=>a+b[1],0)*Math.random();for(const[k,w]of p){s-=w;if(s<=0)return k;}return p[0][0];}
 function makeWave(m){
+  if(G.tut){const q=[];let t=1.5;const pool=[['peat',3],['lignite',3],['anthr',3],['shard',3],['coke',2],['basalt',2],['magma',2],['galena',1.5]];for(let i=0;i<260;i++){q.push({t,k:wpick(pool)});t+=RF(.12,.3);}
+    [7,13,19,25,31].forEach((tt,i)=>q.push({t:tt,k:BOSSLIST[i%BOSSLIST.length]}));q.push({t:22,k:'colossus'});return q.filter(e=>MON[e.k]).sort((a,b)=>a.t-b.t);}
   const pool=[['peat',6],['lignite',3]];if(m>=2)pool.push(['anthr',2],['shard',2.5]);if(m>=3)pool.push(['pumice',3],['sulfur',2],['coke',1.5]);if(m>=4)pool.push(['snow',2],['basalt',1]);
   if(m>=5)pool.push(['ash',3],['cinn',2],['magma',1.5]);if(m>=6)pool.push(['galena',1.5],['orp',1.2]);if(m>=7)pool.push(['rainbow',1],['apache',1]);if(m>=13)pool.push(['pyrite',2],['gypsum',1.5]);if(m>=16)pool.push(['magnet',1.5],['biotite',1.5]);if(m>=20)pool.push(['meteor',2],['golem',1]);
   const n=2*(10+4*m),q=[];let t=2;   // 적 수 2배 (간격은 절반)
@@ -2348,14 +2532,15 @@ async function endDefense(){try{(G.wall>0&&!D.breached?SFX.win:SFX.lose).call(SF
     for(const k in G.heroes){G.heroes[k].stress=Math.min(200,G.heroes[k].stress+12);}
     if(K){K.rel=-100;if(K.st==='ally')K.st='peace';K.pact=false;news(`${h.n} 전사 — ${KD[kid].name} 호감도 −100`,'bad');}else news(`${h.n} 전사`,'bad');
     await dialog(`${h.n} 전사`,`<p>스트레스에 짓눌린 <b>${h.n}</b>이(가) 쓰러진 뒤 다시 일어나지 못했습니다.</p>${K?`<p>${KD[kid].name}은(는) 왕족을 지키지 못한 영지를 용서하지 않습니다. 동맹이 깨지고 호감도가 <b style="color:#ff8a7a">−100</b>이 되었습니다.</p>`:''}<p class="dim">남은 동료들의 스트레스 +12</p>`,['…']);}
-  for(const id in G.heroes)G.heroes[id].vir=null;G.month++;G.week=1;D=null;G.mode='hamlet';news(`${mo()}월이 밝았습니다`,'good');{const NM={smith:'대장간 터',camp:'원정 막사 터',tower:'지혜의 탑 터',guild:'장인 공방 터',sanct:'성소 터',lab:'정제 연구소 터'};for(const k in NM)if(G.month===OPEN_M[k])news(`${NM[k]}에 건설할 수 있습니다! (지도에 표시)`,'good');if(G.month===13)news('아다만티움 작업장 터에 건설할 수 있습니다! (지도에 표시)','good');}payroll();refreshCands();render();setTimeout(upAlert,700);
+  for(const id in G.heroes)G.heroes[id].vir=null;G.month++;G.week=1;D=null;G.mode='hamlet';news(`${mo()}월이 밝았습니다`,'good');{const NM={smith:'대장간 터',camp:'원정 막사 터',tower:'지혜의 탑 터',guild:'장인 공방 터',sanct:'성소 터',lab:'정제 연구소 터'};for(const k in NM)if(G.month===openM(k)&&G.month>1)news(`${NM[k]}에 건설할 수 있습니다! (지도에 표시)`,'good');if(G.month===13)news('아다만티움 작업장 터에 건설할 수 있습니다! (지도에 표시)','good');}payroll();refreshCands();render();setTimeout(upAlert,700);
   if(m===12&&!G.y1){G.y1=true;await dialog('1년을 지켜냈다!',`<p>열두 번의 습격을 모두 막았습니다.</p><p>1년차에는 황철석·석고 같은 새로운 광물이 몰려오고, <b>아다만티움 작업장</b>을 지을 수 있습니다.</p><p class="dim">아다만티움은 성실의 상징. 3년을 버티면 영지는 전설이 됩니다.</p>`,['계속하기']);}
   if(m===24&&!G.y2){G.y2=true;await dialog('2년을 지켜냈다!',`<p>스물네 번의 습격을 막아냈습니다.</p><p>마지막 해, 심연이 깨어나고 있습니다. 운석과 수정 골렘이 하늘과 땅을 덮을 것입니다.</p>`,['버텨낸다']);}
   if(m===36&&!G.won){G.won=true;await dialog('3년을 지켜냈다!',`<p>서른여섯 번의 습격, 그리고 심연의 정동까지 물리쳤습니다.</p><p>자수정 영지는 이제 전설로 노래됩니다.</p><p class="dim">계속하면 끝없는 습격이 이어집니다.</p>`,['계속하기']);}
 }
 async function gameOver(){
+  if(G.tut){if(!G.tutEnd){G.tutEnd=1;tutFall();}return;}
   if(G.over)return;G.over=true;if(D)D.on=false;
-  await dialog('영지가 비었습니다',`<p>마지막 주민이 쓰러졌습니다.</p><p class="dim">${G.month-1}번의 습격을 버텼습니다.</p>`,['다시 시작']);newGame();
+  await dialog('영지가 비었습니다',`<p>마지막 주민이 쓰러졌습니다.</p><p class="dim">${G.month-1}번의 습격을 버텼습니다.</p>`,['다시 시작']);newGame();await pickStart();
 }
 
 /* ============ 대화창 ============ */
@@ -2530,6 +2715,7 @@ function innText(){
   if(!G.cands.length)label(W/2,H/2,'오늘은 손님이 없다…','#e8d8c0',16);
 }
 function hamletText(){
+  if(G.tut&&!G.tutEnd&&TUT[G.tut.s].bk&&G.mode==='hamlet'){const b=HB[TUT[G.tut.s].bk];if(b){const a=.55+.45*Math.sin(G.t*6);ctx.save();const a2=.25+.35*(.5+.5*Math.sin(G.t*3.5));ctx.strokeStyle=`rgba(255,211,106,${a2})`;ctx.lineWidth=2;ctx.strokeRect((b[0]-b[2]/2-3)*SC,(b[1]-b[3]-3)*SC,(b[2]+6)*SC,(b[3]+6)*SC);ctx.restore();}}
   const tags={house:[53,98],mine:[268,90],inn:[87,140],smith:[233,141],camp:[280,167],wall:[293,177],cannon:[200,169]};
   for(const k of KEYS){if(k==='wall'||bLock(k))continue;if(G.ruin[k]&&!G.repair[k]&&BUILDK(k)&&sel!==k&&hover!==k)continue;const[lx,ly]=tags[k],on=sel===k||hover===k||(k==='cannon'&&sel==='wall');label(lx*SC,ly*SC,k==='cannon'?`전투 기지소 ${G.jobs.wall+G.jobs.cannon}/${capOf('wall')+capOf('cannon')}`:bLock(k)?'빈 터':G.ruin[k]?`${BD[k].name} (${G.repair[k]?`공사 ${RPW[k]-G.repair[k]+1}/${RPW[k]}주`:BUILDK(k)?'건설 가능':'무너짐'})`:BD[k].job?`${BD[k].name} ${G.jobs[k]}/${capOf(k)}`:`${BD[k].name} ${G.pop}/${popCap(G.bld.house)}`,on?'#ffd36a':'#fff',14);}
   {const on=sel==='train'||hover==='train';label(47*SC,162*SC,G.train?'훈련소 · 훈련 중':'훈련소',on?'#ffd36a':'#ffc8c0',14);}
@@ -3655,7 +3841,8 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
-dialog('자수정 영지',`<div class="steps"><div><b>1</b>건물을 눌러<br>주민 배치</div><div><b>2</b>다음 주로<br>6주를 보냄</div><div><b>3</b>달 말 습격<br>눌러서 포격</div></div><p class="dim">주민 스트레스를 낮게 지키고, 에메랄드·루비 왕국과 잘 지내세요.<br>주민이 모두 쓰러지면 끝. 3년(36달)을 버티세요.</p>`,['시작']);
+const RULES_HTML=`<div class="steps"><div><b>1</b>건물을 눌러<br>주민 배치</div><div><b>2</b>다음 주로<br>6주를 보냄</div><div><b>3</b>달 말 습격<br>눌러서 포격</div></div><p class="dim">주민 스트레스를 낮게 지키고, 에메랄드·루비 왕국과 잘 지내세요.<br>주민이 모두 쓰러지면 끝. 3년(36달)을 버티세요.</p>`;
+tutStart();
 }
 </script>
 </body>
