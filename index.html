@@ -892,9 +892,9 @@ const SFX=(()=>{let ac=null,master,sfxG,sfxDry,musG,lp,NB=null,arrowBuf=null,can
   function nb(){if(NB)return NB;NB=ac.createBuffer(1,ac.sampleRate*.8,ac.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return NB;}
   let VS=1;   // 효과음별 크기 보정
   function noise(t,dur,f0,f1,vol,type='bandpass',out=sfxG){vol*=out===musG?1:VS;const s=ac.createBufferSource();s.buffer=nb();const f=ac.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(40,f1),t+dur);
-    const g=ac.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+dur+.05);}
+    const g=ac.createGain();g.gain.setValueAtTime(0,0);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(Math.min(.001,vol*.02),t+dur);g.gain.linearRampToValueAtTime(0,t+dur+.04);s.connect(f);f.connect(g);g.connect(out);s.start(t);s.stop(t+dur+.05);}
   function tone(t,dur,f0,f1,vol,type='sine',out=sfxG,att=0){vol*=out===musG?1:VS;const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
-    const g=ac.createGain();if(att){g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+att);}else g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05);}
+    const g=ac.createGain();if(att){g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+att);}else g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(Math.min(.001,vol*.02),t+dur);g.gain.linearRampToValueAtTime(0,t+dur+.04);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05);}
   const rp=()=>.9+Math.random()*.2,semi=n=>Math.pow(2,Math.min(12,n)/12);
   /* 배경음 — 영지: 따뜻하고 잔잔한 패드 + 종소리 선율 / 습격: 북 · 베이스 · 빠른 아르페지오 */
   const N=n=>440*Math.pow(2,(n-69)/12);
@@ -903,9 +903,9 @@ const SFX=(()=>{let ac=null,master,sfxG,sfxDry,musG,lp,NB=null,arrowBuf=null,can
   const PENTA=[72,74,76,79,81,84,86];   // C 장조 오음계
   const hsh=n=>{n=(n^61)^(n>>>16);n=n+(n<<3);n=n^(n>>>4);n=Math.imul(n,0x27d4eb2d);return((n^(n>>>15))>>>0)/4294967296;};
   let mRev=null;function mOut(){if(mRev)return mRev;try{const L=ac.sampleRate*2.2|0,ir=ac.createBuffer(2,L,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.6);}const cv=ac.createConvolver();cv.buffer=ir;const w=ac.createGain();w.gain.value=.55;cv.connect(w);w.connect(musG);mRev=cv;}catch(e){mRev=musG;}return mRev;}
-  let FUT=[],lastSp=1;function mTone(t,dur,f,vol,type='sine',att=.01,rev=.5){const o=ac.createOscillator(),g=ac.createGain();FUT.push([t,o]);if(FUT.length>120)FUT=FUT.filter(q=>q[0]>ac.currentTime-.05);o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(musG);if(rev){const s=ac.createGain();s.gain.value=rev;g.connect(s);s.connect(mOut());}o.start(t);o.stop(t+dur+.05);}
+  let FUT=[],lastSp=1;function mTone(t,dur,f,vol,type='sine',att=.01,rev=.5){const o=ac.createOscillator(),g=ac.createGain();FUT.push([t,o]);if(FUT.length>120)FUT=FUT.filter(q=>q[0]>ac.currentTime-.05);o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,0);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(Math.min(.0001,vol*.01),t+dur);g.gain.linearRampToValueAtTime(0,t+dur+.04);o.connect(g);g.connect(musG);if(rev){const s=ac.createGain();s.gain.value=rev;g.connect(s);s.connect(mOut());}o.start(t);o.stop(t+dur+.05);}
   function bell(t,f,vol,dur=1.6){mTone(t,dur,f,vol,'sine',.005,.8);mTone(t,dur*.5,f*2,vol*.25,'sine',.005,.8);mTone(t,dur*.25,f*3.01,vol*.08,'sine',.003,.6);}
-  function kick(t,v){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g);g.connect(musG);o.start(t);o.stop(t+.35);}
+  function kick(t,v){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g);g.connect(musG);o.start(t);o.stop(t+.35);}
   function retempo(){if(!ac||mode!=='town')return;const now=ac.currentTime;for(const[st,o]of FUT)if(st>now+.01)try{o.stop(now);}catch(e){}FUT=FUT.filter(q=>q[0]<=now+.01);if(next>now+.03)next=now+.03;tick();}
   function tick(){if(!ac)return;const volume=(SET.vol??50)/100;if(ac.state!=='running')ac.resume().catch(()=>{});applyVol();if(!SET.bgm||SET.bgm===0)return;const want=G&&G.mode==='defense'?'def':'town';if(want!==mode){mode=want;next=ac.currentTime+.08;step=0;}
     const def=mode==='def',S=G&&G.sunA,sAct=S&&(G.t-S.t0)<S.dur,sp=def?1:G&&G.sunPre&&!sAct?1/1.25:sAct?(S.x2>=2?1/2.2:S.x2?1/1.75:1/1.25):1,bt=(def?.135:.28)*sp;if(!def&&sp!==lastSp){lastSp=sp;const now=ac.currentTime;for(const[st,o]of FUT)if(st>now+.01)try{o.stop(now);}catch(e){}FUT=FUT.filter(q=>q[0]<=now+.01);if(next>now+.03)next=now+.03;}   // 다음 주로 넘어가는 동안 빨라짐 (배속하면 더)
@@ -919,10 +919,10 @@ const SFX=(()=>{let ac=null,master,sfxG,sfxDry,musG,lp,NB=null,arrowBuf=null,can
         if(i%2===0&&hsh(bar*31+i)<(i%4===0?.9:.45)){const n=PENTA[Math.floor(hsh(bar*97+i*7)*PENTA.length)];mTone(t,bt*1.8,N(n),.032,'sine',.035,.3);mTone(t,bt*1.2,N(n+12),.005,'sine',.04,.3);}}
       else{const bar=Math.floor(step/16),ch=BATT[bar%4],i=step%16;
         if(i===0)for(const n of ch)mTone(t,bt*16,N(n-12),.035,'triangle',.3,.6);
-        if(i%4===0||i===10)kick(t,i%8===0?.42:.32);
+        if(i%4===0||i===10)kick(t,.2);
         if(i===4||i===12){noise(t,.16,1800,900,.12,'bandpass',musG);noise(t,.08,5200,3000,.05,'highpass',musG);}
         if(i%2===1)noise(t,.035,9000,7000,.025,'highpass',musG);
-        if(i%2===0)mTone(t,bt*1.8,N(ch[0]-24+(i%8===6?12:0)),.13,'sine',.005,0);
+        if(i%2===0)mTone(t,bt*1.8,N(ch[0]-24+(i%8===6?12:0)),.06,'sine',.02,0);
         mTone(t,bt*1.4,N(ch[(i*2+(i>>2))%3]+12+(i>=8?12:0)),.03,'sine',.004,.5);
         if(i===14&&bar%2===1)mTone(t,bt*6,N(ch[2]+12),.04,'triangle',.05,.6);}
       next+=bt;step++;}
