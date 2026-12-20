@@ -913,10 +913,10 @@ const SFX=(()=>{let ac=null,master,sfxG,sfxDry,musG,lp,NB=null,arrowBuf=null,can
       if(!def){const bar=Math.floor(step/16),ch=TOWN[bar%4],i=step%16;
         if(i===0){for(const n of ch.slice(1)){mTone(t,bt*15,N(n+12),.016,'sine',.35,.2);}}
         if(i%8===0)mTone(t,bt*3.5,N(ch[0]-12),.0011,'sine',.07,.1);if(i%8===4)mTone(t,bt*2.5,N(ch[2]-12),.0008,'sine',.07,.1);
-        if(i%2===1)mTone(t,bt*1.1,N(ch[1+(i>>1)%(ch.length-1)]+12),.02,'triangle',.012,.15);
+        if(i%2===1)mTone(t,bt*1.3,N(ch[1+(i>>1)%(ch.length-1)]+12),.012,'sine',.04,.25);
         /* 살짝 채우기: 부드러운 셰이커 + 마디 끝 화음 꾸밈 */
-        noise(t,.04,9000,7000,i%2?.00014:.00007,'highpass',musG);if(i===14)mTone(t,bt*2.5,N(ch[2]+24),.018,'sine',.01,.3);if(i===15)mTone(t,bt*2,N(ch[3]+12),.016,'sine',.01,.3);
-        if(i%2===0&&hsh(bar*31+i)<(i%4===0?.9:.45)){const n=PENTA[Math.floor(hsh(bar*97+i*7)*PENTA.length)];mTone(t,bt*1.6,N(n),.06,'triangle',.005,.2);mTone(t,bt*1.2,N(n+12),.015,'sine',.005,.2);}}
+        noise(t,.04,9000,7000,i%2?.00014:.00007,'highpass',musG);if(i===14)mTone(t,bt*2.5,N(ch[2]+24),.01,'sine',.04,.3);if(i===15)mTone(t,bt*2,N(ch[3]+12),.01,'sine',.04,.3);
+        if(i%2===0&&hsh(bar*31+i)<(i%4===0?.9:.45)){const n=PENTA[Math.floor(hsh(bar*97+i*7)*PENTA.length)];mTone(t,bt*1.8,N(n),.032,'sine',.035,.3);mTone(t,bt*1.2,N(n+12),.005,'sine',.04,.3);}}
       else{const bar=Math.floor(step/16),ch=BATT[bar%4],i=step%16;
         if(i===0)for(const n of ch)mTone(t,bt*16,N(n-12),.035,'triangle',.3,.6);
         if(i%4===0||i===10)kick(t,i%8===0?.42:.32);
@@ -936,10 +936,10 @@ const SFX=(()=>{let ac=null,master,sfxG,sfxDry,musG,lp,NB=null,arrowBuf=null,can
     try{fetch('./assets/sounds/Arrow.wav').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(dec).catch(()=>{});}catch(e){}}
   /* 활 시위 소리 (합성): 줄 튕김 + 화살 바람 소리 */
   function bowSynth(t){const p=rp();tone(t,.1,380*p,190*p,.14,'sine');noise(t+.01,.2,3600*p,1500,.12,'bandpass');noise(t+.02,.14,6000,2600,.04,'highpass');}
-  function arrow(){if(!init())return;const t=ac.currentTime;if(t-arrowLast<.13)return;arrowLast=t;
+  function arrow(){if(!init())return;const t=ac.currentTime;if(t-arrowLast<.3)return;arrowLast=t;
     if(!arrowBuf){bowSynth(t);return;}
-    const s=ac.createBufferSource(),g=ac.createGain();s.buffer=arrowBuf;s.playbackRate.value=.9+Math.random()*.25;g.gain.value=.3+Math.random()*.08;s.connect(g);g.connect(sfxG);s.start(t);
-    tone(t,.07,360*rp(),180,.05,'sine');}
+    const s=ac.createBufferSource(),g=ac.createGain();s.buffer=arrowBuf;s.playbackRate.value=.9+Math.random()*.25;g.gain.value=.2+Math.random()*.06;s.connect(g);g.connect(sfxG);s.start(t);
+    tone(t,.07,360*rp(),180,.03,'sine');}
   /* 다음 주: 해가 하늘을 가로지르는 '휘이이잉' (진행도 a→1 구간을 dur초 동안) */
   let sunS=null;
   function sunSweep(dur,a=0){if(!init())return;sunStop(true);const t=ac.currentTime,src=ac.createBufferSource();src.buffer=nb();src.loop=true;
@@ -1326,7 +1326,9 @@ function tutAlarm(){let o=$('tutAlarm');if(!o){o=document.createElement('div');o
   o.animate([{opacity:1},{opacity:.25},{opacity:.9},{opacity:.2},{opacity:.6},{opacity:0}],{duration:1300,easing:'ease-out',fill:'forwards'});
   document.body.animate([{transform:'translate(0,0)'},{transform:'translate(-9px,5px)'},{transform:'translate(8px,-6px)'},{transform:'translate(-6px,-4px)'},{transform:'translate(5px,4px)'},{transform:'translate(-3px,2px)'},{transform:'translate(2px,-1px)'},{transform:'translate(0,0)'}],{duration:520,easing:'ease-out'});
   try{SFX.wallHit();}catch(e){}}
-function tutUI(){{const sq=$('sqCmd');if(sq)sq.style.display=G&&G.tut?'none':'';}let el=$('tutBox');const T=G&&G.tut;if(!T||(G.tutEnd&&!T.end)){if(el)el.style.display='none';document.querySelectorAll('.tutHi').forEach(e=>e.classList.remove('tutHi'));return;}
+async function tutSkip(){if(!G||!G.tut||MODAL)return;$('modal').style.zIndex='120';const r=await dialog('튜토리얼 건너뛰기','<p>프롤로그를 건너뛰고 바로 자수정 왕국 최북단 영지에서 시작할까요?</p>',['건너뛰기','계속 보기']);$('modal').style.zIndex='';if(r!==0||!G.tut)return;
+  if(D)D.on=false;G.tut=null;G.tutEnd=0;try{sunShield(false);}catch(e){}cineHide();tutUI();newGame();render();await dialog('자수정 왕국 최북단 영지',RULES_HTML,['시작']);await pickStart();}
+function tutUI(){{const sq=$('sqCmd');if(sq)sq.style.display=G&&G.tut?'none':'';let sk=$('tutSkip');if(!sk){sk=document.createElement('button');sk.id='tutSkip';sk.textContent='튜토리얼 건너뛰기 ▶▶';sk.style.cssText='position:fixed;right:14px;bottom:14px;z-index:95;background:#1a1430;border:1px solid #6a5a98;color:#c8c0e8;padding:5px 12px;font:13px inherit;cursor:pointer;opacity:.8';sk.onclick=()=>tutSkip();document.body.appendChild(sk);}sk.style.display=G&&G.tut&&!G.tutEnd?'':'none';}let el=$('tutBox');const T=G&&G.tut;if(!T||(G.tutEnd&&!T.end)){if(el)el.style.display='none';document.querySelectorAll('.tutHi').forEach(e=>e.classList.remove('tutHi'));return;}
   if(!el){el=document.createElement('div');el.id='tutBox';el.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:55;background:linear-gradient(#1e1834,#14102a);border:2px solid #8a7ac8;box-shadow:3px 3px 0 #0a0814;color:#f0e8ff;user-select:none;-webkit-user-select:none;padding:16px 22px;width:min(900px,96vw);display:flex;gap:16px;align-items:center;align-items:flex-start;cursor:default';document.body.appendChild(el);
     el.addEventListener('click',()=>{const T=G&&G.tut;if(!T)return;if(T.end){T.s++;try{SFX.ui();}catch(e){}if(T.s>=TEND.length){T.endDone&&T.endDone();}else tutUI();return;}if(!TUT[T.s].ok&&!G.tutEnd){const act=TUT[T.s].act;T.s++;if(act)act();try{SFX.ui();}catch(e){}tutUI();}});}
   const L=T.end?TEND:TUT,st=L[Math.min(T.s,L.length-1)],tap=!st.ok;
@@ -2182,7 +2184,7 @@ function power(m,d){if(OBS.has(m.k))d*=1+.1*G.st.glow;const c=Math.random()<crit
 function hitShot(m,d,col,ty='phys'){const[v,c]=power(m,d);hitMon(m,v,c?'#ffe066':col,c,ty);if(G.st.glow&&!m.dead)m.slowT=1.5;}
 function spawnM(k){
   const T=MON[k],sc=(1+.18*(G.month-1))*(T.boss?1:1+.5*clamp((G.month-1)/5,0,1));
-  D.mons.push({k,T,hp:T.hp*sc,max:T.hp*sc,x:WL-6+RF(0,24),y:T.fly?RF(42,82):RF(130,172),r:T.r,ar:T.ar,wallD:Math.round((T.wall||0)*(1+.08*(G.month-1))*(T.boss?3:1)),
+  const bm=T.boss&&k!=='oking'?.6:1;D.mons.push({k,T,hp:T.hp*sc*bm,max:T.hp*sc*bm,x:WL-6+RF(0,24),y:T.fly?RF(42,82):RF(130,172),r:T.r,ar:T.ar,wallD:Math.round((T.wall||0)*(1+.08*(G.month-1))*(T.boss?2:1)),
     spd:(T.spd||0)*RF(.85,1.15)*1.35*(G.tut&&k!=='oking'?1.7:1),st:'move',cd:RF(1.5,3),t:RF(0,9),ph:RF(0,7),wf:RF(1,2.4),wa:T.heavy?0:k==='blade'||k==='spider'?RF(20,30):RF(3,10),cy:0,flash:0,atk:0,
     tx:RF(100,190),ty:RF(42,82),ret:RF(1,3),fly:!!T.fly,stopX:RF(150,200)});
   const n=D.mons[D.mons.length-1];if(T.boss)D.hadBoss=1;if(k==='corium'){n.tr=new Set(G.corT||[]);if(n.tr.has('lead'))n.armB=5;}
@@ -2504,8 +2506,10 @@ function updDef(dt){
     if(f.t>=1){f.dead=true;burst(f.x,f.y,f.kind==='fire'?['#ff8a3d','#ffd27a','#333']:['#43356a','#a894ea'],8,35);
       if(f.a&&!f.a.dead)hitArcher(f.a);else if(f.can){D.cd+=1.2;fxAt(CAN.x,CAN.y-12,'포가 그을렸다','#ffb08a',13);}else hitWall(f.kind==='fire'?6:8,null);}}
   D.proj=D.proj.filter(f=>!f.dead);
-  for(const s of D.shots){const m=s.m;if(m.dead){s.dead=true;continue;}const[mx,my]=mPos(m),ty=my-mH(m)/2,dx=mx-s.x,dy=ty-s.y,dd=Math.hypot(dx,dy),st=s.spd*dt;
-    if(dd<=st+2){hitShot(m,s.dmg,'#e6d2ff');s.dead=true;if(G.bld.smith>=2&&!G.ruin.smith&&!s.pierced){const o=D.mons.filter(o=>!o.dead&&o!==m&&!(o.stealth>0)&&o.x>m.x&&o.x-m.x<40&&Math.abs(o.y-m.y)<20)[0];if(o){hitShot(o,s.dmg*.6,'#c9b8ff');burst(o.x,o.y-6,['#e6d2ff','#fff'],3,20);}}}else{s.x+=dx/dd*st;s.y+=dy/dd*st;s.a=Math.atan2(dy,dx);}}
+  for(const s of D.shots){const m=s.m;if(m.dead){s.dead=true;continue;}const[mx,my]=mPos(m),ty=my-mH(m)/2;
+    if(s.x0==null){s.x0=s.x;s.y0=s.y;const d0=Math.hypot(mx-s.x,ty-s.y);s.T=Math.max(.25,d0/s.spd*1.15);s.p=0;s.h=m.fly?Math.min(14,d0*.08):Math.min(46,10+d0*.18);}
+    s.p=Math.min(1,s.p+dt/s.T);const nx=s.x0+(mx-s.x0)*s.p,ny=s.y0+(ty-s.y0)*s.p-s.h*4*s.p*(1-s.p);
+    if(s.p>=1){hitShot(m,s.dmg,'#e6d2ff');s.dead=true;if(G.bld.smith>=2&&!G.ruin.smith&&!s.pierced){const o=D.mons.filter(o=>!o.dead&&o!==m&&!(o.stealth>0)&&o.x>m.x&&o.x-m.x<40&&Math.abs(o.y-m.y)<20)[0];if(o){hitShot(o,s.dmg*.6,'#c9b8ff');burst(o.x,o.y-6,['#e6d2ff','#fff'],3,20);}}}else{s.a=Math.atan2(ny-s.y,nx-s.x);s.x=nx;s.y=ny;}}
   D.shots=D.shots.filter(s=>!s.dead);
   for(const m of D.mons){
     if(m.dead)continue;m.t+=dt;m.flash=Math.max(0,m.flash-dt);m.atk=Math.max(0,m.atk-dt);monTick(m,dt);if(m.dead)continue;
@@ -2699,7 +2703,16 @@ function bldBody(k){const sel=k;
   if(sel==='inn')h+=`<div class="row"><button class="btn main" id="btnEnter">여관에 들어가기 ▶</button><span style="color:var(--dim);font-size:13px">영웅 후보 ${G.cands.length}명</span></div>`;
   if(sel==='wall'){const miss=wallMax(G.bld.wall)-Math.floor(G.wall),amt=Math.min(150,miss),cost=Math.ceil(amt*.3);h+=`<div class="row" style="justify-content:space-between;background:#1e1830;padding:8px 10px;margin:8px 0"><span><b>성벽 수리</b> <span style="font-size:12px;color:var(--dim)">${Math.floor(G.wall)}/${wallMax(G.bld.wall)}</span></span>${miss>0?`<button class="btn" data-wfix="1" ${G.gold>=cost?'':'disabled'}>+${amt} 고치기 <span class="ic gold"></span>${cost}</button>`:'<span style="color:#9df0b8">멀쩡함</span>'}</div>`;}
   if(sel==='cannon'){h+=`<div class="row" style="justify-content:space-between;background:#1e1830;padding:8px 10px;margin:8px 0"><span><b>${G.cmode==='magic'?'마력포':'철포'}</b> <span style="font-size:12px;color:var(--dim)">${G.cmode==='magic'?'마법 피해 · 폭발 넓음 · 장전 빠름 · 화산재도 맞춤':'화염 피해 · 묵직한 한 방'}</span></span>${G.mcan?`<button class="btn" data-cmode="1">${G.cmode==='magic'?'철포로 바꾸기':'마력포로 바꾸기'}</button>`:`<button class="btn main" data-mcan="1" ${G.gold>=250&&G.cry>=8?'':'disabled'}>마력포로 개조 <span class="ic gold"></span>250 <span class="ic cry"></span>8</button>`}</div>`;}
-  if(sel==='smith'&&!G.ruin.smith){h+=`<p class="eff" style="margin-top:10px"><b>무기 제작</b> · 재료 광석 ${G.mats.ore} · 마력 정수 ${G.mats.ess} · 고대 유물 ${G.mats.relic} · 보관 중 ${G.inv.length}개 (여관에서 영웅에게 장착)</p><div class="row" style="flex-wrap:wrap">${Object.entries(ITEMS).filter(([k,it])=>!it.adam).map(([k,it])=>{const ok=G.bld.smith>=it.lv&&canPay(it.cost);return`<button class="btn" data-craft="${k}" ${ok?'':'disabled'} title="${it.t}">${it.n} <small style="color:var(--dim)">${({dps:'딜러',tank:'탱커',mage:'법사',any:'모두'})[it.role]} · ${it.t}</small><br><small>${G.bld.smith<it.lv?`대장간 Lv${it.lv} 필요`:costTxt(it.cost)}</small></button>`;}).join('')}</div>`;}
+  if(sel==='smith'&&!G.ruin.smith){const hasM=c=>['ore','ess','relic'].every(k=>(G.mats[k]||0)>=(c[k]||0)),RN={dps:'딜러',tank:'탱커',mage:'법사',any:'모두'},RCo={dps:'#ff9a8a',tank:'#9ad8ff',mage:'#c9a3ff',any:'#ffd36a'};
+    const list=Object.entries(ITEMS).filter(([k,it])=>!it.adam&&G.bld.smith>=it.lv&&hasM(it.cost));
+    const chip=(n,v)=>`<span style="background:#2a2018;border:1px solid #5a4a30;padding:1px 7px;font-size:12px">${n} <b style="color:#ffe0a0">${v}</b></span>`;
+    h+=`<div style="border:2px solid #8a6a3a;background:#1c160f;padding:6px 10px 10px;margin-top:10px"><h3 style="margin:0 -10px 8px;padding:4px 10px;font-size:16px;background:#3a2a18;color:#ffe0b0">무기 제작 <span style="font-size:12px;color:var(--dim)">만든 장비는 여관에서 장착</span></h3>
+    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">${chip('광석',G.mats.ore)}${chip('마력 정수',G.mats.ess)}${chip('고대 유물',G.mats.relic)}${chip('보관 중',G.inv.length+'개')}</div>
+    ${list.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px">${list.map(([k,it])=>{const ok=G.gold>=it.cost.g;return`<div style="border:1px solid #4a3a28;background:#140f0a;padding:6px 8px;display:flex;flex-direction:column;gap:3px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b style="font-size:14px">${it.n}</b><span style="font-size:11px;color:${RCo[it.role]};border:1px solid ${RCo[it.role]};padding:0 5px">${RN[it.role]}</span></div>
+      <div style="font-size:12px;color:#d8d0c0">${it.t}</div><div style="font-size:12px;color:var(--dim)">${costTxt(it.cost)}</div>
+      <button class="btn" data-craft="${k}" ${ok?'':'disabled'} style="margin-top:2px">${ok?'제작하기':'금화 부족'}</button></div>`;}).join('')}</div>`
+    :`<p style="color:var(--dim);font-size:13px;margin:4px 0">재료가 모이면 만들 수 있는 장비가 여기 나타납니다.<br>광석은 광산에서, 마력 정수와 고대 유물은 원정에서 얻어요.</p>`}</div>`;}
   if(sel==='smith'){const fl=(G.forge&&G.forge.range)||0,fc=FCOST(fl);h+=`<div class="row" style="justify-content:space-between;background:#1e1830;padding:8px 10px;margin:8px 0"><span><b>포신 연장</b> Lv${fl}/3 <span style="font-size:12px;color:var(--dim)">포 사거리 ${cRange()}${fl<3?` → ${cRange()+40}`:''}</span></span>${fl<3?`<button class="btn" data-forge="range" ${G.gold>=fc.g&&G.cry>=fc.c?'':'disabled'}>벼리기 <span class="ic gold"></span>${fc.g} <span class="ic cry"></span>${fc.c}</button>`:'<span style="color:#ffd36a">최대</span>'}</div>`;}
   h+=`<div class="row">${l<b.max?`<button class="btn" id="btnUp" ${G.gold>=cost.g&&G.cry>=cost.c&&(G.qz||0)>=(cost.q||0)?'':'disabled'}>넓히기 <span class="ic gold"></span>${cost.g}${cost.q?` <span class="ic qz"></span>${cost.q}`:''}${cost.c?` <span class="ic cry"></span>${cost.c}`:''}</button><span style="color:var(--dim);font-size:13px">${sel==='inn'?'해소 주기 단축':b.job?`${SJOBS.includes(sel)?'병사':'일꾼'} 자리 ${capOf(sel)} → ${capOf(sel)+3}`:''}</span>`:'<span style="color:var(--dim)">최대 레벨</span>'}</div>`;
   if(sel==='inn')h+=heroList();
@@ -3889,7 +3902,7 @@ cvs.addEventListener('pointerdown',ev=>{const[x,y]=toL(ev);
 addEventListener('pointerup',()=>{if(D){D.down=false;D.mdrag=0;}});
 /* 튜토리얼 대화 중엔 시킨 것 말고는 아무것도 못 누르게 */
 function tutAllow(e){const T=G&&G.tut;if(!T)return true;const tg=e.target&&e.target.closest?e.target:null;
-  if(tg&&tg.closest('#tutBox,#cine,#setModal,#btnSet,#modal,#sunShield'))return true;
+  if(tg&&tg.closest('#tutBox,#cine,#setModal,#btnSet,#modal,#sunShield,#tutSkip'))return true;
   if(T.end||G.tutEnd)return false;const st=TUT[T.s];if(!st||!st.ok)return false;
   if(st.dom)return !!(tg&&tg.closest(st.dom));
   if(st.bk){if(tg!==cvs||e.clientX==null)return false;const[x,y]=toL(e),b=bAt(x,y);return st.bk==='cannon'?(b==='wall'||b==='cannon'):b===st.bk;}
