@@ -912,7 +912,7 @@ const SFX=(()=>{let ac=null,master,sfxG,sfxDry,musG,lp,NB=null,arrowBuf=null,can
     while(next<ac.currentTime+.4){const t=next;
       if(!def){const bar=Math.floor(step/16),ch=TOWN[bar%4],i=step%16;
         if(i===0){for(const n of ch.slice(1)){mTone(t,bt*15,N(n+12),.016,'sine',.35,.2);}}
-        if(i%8===0)mTone(t,bt*3.5,N(ch[0]-12),.11,'sine',.01,.1);if(i%8===4)mTone(t,bt*2.5,N(ch[2]-12),.08,'sine',.01,.1);
+        if(i%8===0)mTone(t,bt*3.5,N(ch[0]-12),.05,'sine',.07,.1);if(i%8===4)mTone(t,bt*2.5,N(ch[2]-12),.035,'sine',.07,.1);
         if(i%2===1)mTone(t,bt*1.1,N(ch[1+(i>>1)%(ch.length-1)]+12),.02,'triangle',.012,.15);
         /* 살짝 채우기: 부드러운 셰이커 + 마디 끝 화음 꾸밈 */
         noise(t,.04,9000,7000,i%2?.004:.002,'highpass',musG);if(i===14)mTone(t,bt*2.5,N(ch[2]+24),.018,'sine',.01,.3);if(i===15)mTone(t,bt*2,N(ch[3]+12),.016,'sine',.01,.3);
