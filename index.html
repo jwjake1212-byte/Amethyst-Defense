@@ -695,7 +695,7 @@ function depthSvg(X){const dm=X.dmax||1,cur=X.depth||1,cx=130,cy=124;
   s+=`<path d="${arc(L[cur-1].r)}" fill="none" stroke="#ffd36a" stroke-width="2.5"/>`;
   s+=`<line x1="${cx}" y1="${cy-L[0].r-6}" x2="${cx}" y2="${yb(cur-1)+4}" stroke="#ffffff" stroke-width="2" stroke-dasharray="4 2"/><path d="M${cx-4} ${yb(cur-1)+1} L${cx+4} ${yb(cur-1)+1} L${cx} ${yb(cur-1)+7} Z" fill="#fff"/>`;
   L.forEach((l,i)=>{const d=i+1,open=d<=dm,known=open||d===dm+1,y=yb(i)+(i===4?0:-1),dx=i===4?0:34;
-    for(const sg of i===4?[0]:[-1,1]){const x=cx+sg*dx;s+=`<text x="${x}" y="${y}" text-anchor="middle" font-size="${i===4?9:10.5}" font-weight="700" fill="${open?l.t:'#8a80a8'}">${sg<0||i===4?(known?l.n:'?'):l.s}</text>`;}});
+    s+=`<text x="${cx+(i===4?0:-dx)}" y="${y}" text-anchor="middle" font-size="${i===4?9:10.5}" font-weight="700" fill="${open?l.t:'#8a80a8'}">${known?l.n:'?'}</text>`;});
   return`<svg viewBox="0 0 260 128" style="width:100%;max-width:320px;display:block;margin:6px auto 4px">${s}</svg>`;}
 const DEPTH=[null,{n:'지표',g:0,gem:0,ing:0,acc:0,cave:0,d:'금화만 · 안전'},{n:'얕은 층',g:3,gem:.05,ing:0,acc:0,cave:0,d:'금화 조금 더 · 가끔 원석'},
   {n:'깊은 층',g:5,gem:.12,ing:.03,acc:.04,cave:.05,d:'원석·아다만티움 · 사고 위험'},{n:'심층',g:9,gem:.2,ing:.08,acc:.1,cave:.09,d:'희귀 원석 · 큰 사고 위험'}];
@@ -886,7 +886,7 @@ const CANNON_SND='data:audio/wav;base64,UklGRlQ8AQBXQVZFZm10IBAAAAABAAEAAH0AAAD6
 const SFX=(()=>{let ac=null,master,sfxG,sfxDry,musG,lp,NB=null,arrowBuf=null,canBuf=null,canLast=0,arrowLast=0,mode=null,next=0,step=0,crisisOn=false,hbNext=0;
   const on=()=>SET.snd!==0;
   const sv=()=>on()?Math.pow((SET.svol??50)/100,2)*.66:0,mv=()=>SET.bgm&&SET.bgm!==0?Math.pow((SET.vol??50)/100,2):0;
-  let fxMute=false;function applyVol(now){if(!ac)return;const t=ac.currentTime,s=fxMute?0:sv();for(const g of[sfxG,sfxDry])if(g){if(now)g.gain.value=s;else g.gain.setTargetAtTime(s,t,.03);}if(musG){const m=(mode==='def'?.063:.168)*mv();if(now)musG.gain.value=m;else musG.gain.setTargetAtTime(m,t,.05);}}
+  let fxMute=false;function applyVol(now){if(!ac)return;const t=ac.currentTime,s=fxMute?0:sv();for(const g of[sfxG,sfxDry])if(g){if(now)g.gain.value=s;else g.gain.setTargetAtTime(s,t,.03);}if(musG){const m=(mode==='def'?.063:.25)*mv();if(now)musG.gain.value=m;else musG.gain.setTargetAtTime(m,t,.05);}}
   function init(){if(!on())return null;if(ac){if(ac.state!=='running')ac.resume().catch(()=>{});return ac;}try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.9;try{const cp=ac.createDynamicsCompressor();cp.threshold.value=-8;cp.knee.value=6;cp.ratio.value=6;cp.attack.value=.003;cp.release.value=.2;master.connect(cp);cp.connect(ac.destination);}catch(e){master.connect(ac.destination);}
     sfxG=ac.createGain();sfxG.gain.value=sv();sfxG.connect(master);try{const L=ac.sampleRate*1.1|0,ir=ac.createBuffer(2,L,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3.2);}const cv=ac.createConvolver();cv.buffer=ir;const wet=ac.createGain();wet.gain.value=.12;sfxG.connect(cv);cv.connect(wet);wet.connect(master);}catch(e){}sfxDry=ac.createGain();sfxDry.connect(master);applyVol(true);lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=9000;musG=ac.createGain();musG.gain.value=.11;musG.connect(lp);lp.connect(master);loadArrow();setInterval(tick,90);}catch(e){ac=null;}return ac;}
   function nb(){if(NB)return NB;NB=ac.createBuffer(1,ac.sampleRate*.8,ac.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return NB;}
@@ -912,10 +912,10 @@ const SFX=(()=>{let ac=null,master,sfxG,sfxDry,musG,lp,NB=null,arrowBuf=null,can
     while(next<ac.currentTime+.4){const t=next;
       if(!def){const bar=Math.floor(step/16),ch=TOWN[bar%4],i=step%16;
         if(i===0){for(const n of ch.slice(1)){mTone(t,bt*15,N(n+12),.016,'sine',.35,.2);}}
-        if(i%8===0)mTone(t,bt*3.5,N(ch[0]-12),.0011,'sine',.07,.1);if(i%8===4)mTone(t,bt*2.5,N(ch[2]-12),.0008,'sine',.07,.1);
+        if(i%8===0)mTone(t,bt*3.5,N(ch[0]-12),.05,'sine',.07,.1);if(i%8===4)mTone(t,bt*2.5,N(ch[2]-12),.035,'sine',.07,.1);
         if(i%2===1)mTone(t,bt*1.3,N(ch[1+(i>>1)%(ch.length-1)]+12),.012,'sine',.04,.25);
         /* 살짝 채우기: 부드러운 셰이커 + 마디 끝 화음 꾸밈 */
-        noise(t,.04,9000,7000,i%2?.00014:.00007,'highpass',musG);if(i===14)mTone(t,bt*2.5,N(ch[2]+24),.01,'sine',.04,.3);if(i===15)mTone(t,bt*2,N(ch[3]+12),.01,'sine',.04,.3);
+        noise(t,.04,9000,7000,i%2?.004:.002,'highpass',musG);if(i===14)mTone(t,bt*2.5,N(ch[2]+24),.01,'sine',.04,.3);if(i===15)mTone(t,bt*2,N(ch[3]+12),.01,'sine',.04,.3);
         if(i%2===0&&hsh(bar*31+i)<(i%4===0?.9:.45)){const n=PENTA[Math.floor(hsh(bar*97+i*7)*PENTA.length)];mTone(t,bt*1.8,N(n),.032,'sine',.035,.3);mTone(t,bt*1.2,N(n+12),.005,'sine',.04,.3);}}
       else{const bar=Math.floor(step/16),ch=BATT[bar%4],i=step%16;
         if(i===0)for(const n of ch)mTone(t,bt*16,N(n-12),.035,'triangle',.3,.6);
@@ -1095,7 +1095,7 @@ async function fireHero(id){const h=HEROES.find(x=>x.id===id),o=G.heroes[id];if(
 function payroll(){let tot=0;const ids=Object.keys(G.heroes);for(const id of ids)tot+=G.heroes[id].sal||0;if(!tot)return;
   if(G.gold>=tot){G.gold-=tot;news(`영웅 월급 지급 −${tot}`);for(const id of ids)G.heroes[id].like=Math.min(100,G.heroes[id].like+2);return;}
   for(const id of ids){const o=G.heroes[id];if(!o.sal)continue;if(G.gold>=o.sal){G.gold-=o.sal;continue;}
-    o.like-=20;o.stress=Math.min(200,o.stress+15);const n=HEROES.find(x=>x.id===id).n;news(`${n}의 월급을 주지 못했습니다`,'bad');
+    o.like-=20;{const b0=o.stress;o.stress=Math.min(200,o.stress+15);if(b0<100&&o.stress>=100)stressAlert(id);}const n=HEROES.find(x=>x.id===id).n;news(`${n}의 월급을 주지 못했습니다`,'bad');
     if(o.like<0){leaveShard(id);delete G.heroes[id];G.squad=G.squad.filter(x=>x!==id);news(`${n}이(가) 영지를 떠났습니다`,'bad');}}}
 const BD={
   house:{name:'집',get max(){return bMax();},eff:l=>`주민 최대 ${popCap(l)}명 · 매달 ${3+2*l}명 이상 태어납니다 (집과 주민이 많을수록 더)`},
@@ -1366,7 +1366,7 @@ const SPX={
   fort:pxIcon(['................','..aaaaaaaaaaaa..','.abbbbbbbbbbbba.','.abbbbbccbbbbba.','.abbbbbccbbbbba.','.abbbbbccbbbbba.','.abccccccccccba.','.abccccccccccba.','.abbbbbccbbbbba.','..abbbbccbbbba..','..abbbbccbbbba..','...abbbccbbba...','....abbccbba....','.....abbbba.....','......aaaa......','................'],{a:'#3a3048',b:'#9a6a40',c:'#c8ccd8'}),
   coin:pxIcon(['................','.....aaaaaa.....','...aabbbbbbaa...','..abbccccccbba..','..abcbbbbbbcba..','.abcbbbddbbbcba.','.abcbbdbbbbbcba.','.abcbbbddbbbcba.','.abcbbbbbdbbcba.','.abcbbdddbbbcba.','..abcbbbbbbcba..','..abbccccccbba..','...aabbbbbbaa...','.....aaaaaa.....','................','................'],{a:'#8a5a1a',b:'#ffd36a',c:'#e0a83a',d:'#8a5a1a'})};
 const STARTS=[
-  {n:'광산 마을',ic:'mine',d:'광산 Lv1 · 광부 3명으로 시작 · 석영 +6<br><b style="color:#ffd98a">대장간을 1월부터</b> 지을 수 있음',w:'성벽이 약함 (성벽 240)',f:()=>{G.bld.mine=1;G.jobs.mine=3;G.qz=(G.qz||0)+6;G.wall=240;G.openM={...(G.openM||{}),smith:1};}},
+  {n:'광산 마을',ic:'mine',d:'광산 Lv1 · 광부 3명으로 시작 · 석영 +6 · 결정 +3<br><b style="color:#ffd98a">대장간을 1월부터</b> 지을 수 있음',w:'성벽이 약함 (성벽 240)',f:()=>{G.bld.mine=1;G.jobs.mine=3;G.qz=(G.qz||0)+6;G.cry=(G.cry||0)+3;G.wall=240;G.openM={...(G.openM||{}),smith:1};}},
   {n:'요새',ic:'fort',d:'성벽 Lv1 · 병사 +2 · 수비병 3명으로 시작<br><b style="color:#ffb0a0">원정 막사를 3월부터</b> 지을 수 있음',w:'금화가 적음 (금화 80)',f:()=>{G.bld.wall=1;G.wall=wallMax(1);G.pop+=2;G.sold+=2;G.jobs.wall=3;G.gold=80;G.openM={...(G.openM||{}),camp:3};}},
   {n:'교역 마을',ic:'coin',d:'금화 190 · 두 왕국과 관계 +8<br><b style="color:#9df0b8">여관이 이미 고쳐진 채</b>로 시작',w:'광부 1명뿐 · 주민 스트레스 +6',f:()=>{G.gold=190;G.K.emerald.rel+=8;G.K.ruby.rel+=8;delete G.ruin.inn;G.jobs.mine=1;G.stress+=6;}}];
 async function pickStart(){
@@ -1621,7 +1621,7 @@ function eff(o){o={...o};for(const k of['gold','cry'])if(o[k]>0)o[k]=Math.max(1,
   if(o.cry){const c=o.cry<0?-Math.min(G.cry,-o.cry):o.cry;G.cry+=c;add('결정',c,c>0);}
   if(o.wall){const w=o.wall<0?-Math.min(Math.floor(G.wall),-o.wall):Math.min(o.wall,wallMax(G.bld.wall)-Math.floor(G.wall));G.wall+=w;add('성벽',w,w>0);}
   if(o.pop>0){const a=Math.max(0,Math.min(o.pop,popCap(G.bld.house)+4-G.pop));G.pop+=a;add('주민',a,true);}
-  if(o.stress){const b=G.stress;addStress(o.stress);add('스트레스',G.stress-b,G.stress-b>0);/* 스트레스 숫자: − 빨강, + 초록 */}
+  if(o.stress){const b=G.stress;addStress(o.stress);add('스트레스',G.stress-b,G.stress-b<0);/* 스트레스는 내려가면 좋은 것: − 초록, + 빨강 */}
   for(const id of['emerald','ruby'])if(o[id]<0)o[id]-=5;   // 이벤트로 관계가 나빠질 때는 5 더 나빠진다
   for(const id of['emerald','ruby'])if(o[id]){G.K[id].rel=clamp(G.K[id].rel+o[id],-100,100);add(id==='emerald'?'에메랄드 관계':'루비 관계',o[id],o[id]>0);}
   if(o.note)out.push(`<span class="${o.bad?'dn':'nt'}">${o.note}</span>`);
@@ -2197,7 +2197,7 @@ const fxAt=(x,y,t,c='#fff',s=15)=>D.fx.push({x,y,t:String(t),c,s,life:1.1});
 function burst(x,y,cols,n=10,sp=40,up=0){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=sp*RF(.3,1);D.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-up,life:RF(.4,.9),max:.9,c:pick(cols),g:100});}}
 const KB=48;   // 피격 넉백 세기
 function hitMon(m,d,col='#fff',crit=false,ty='phys'){
-  if(m.dead)return;d=preHit(m,d,ty)*specMul(m.k);const real=Math.max(1,Math.round(d-m.ar-(m.armB||0)-(D.rad?Math.min(8,D.rad*.12):0)));m.hp-=real;m.flash=crit?.16:.1;
+  if(m.dead)return;d=preHit(m,d,ty)*specMul(m.k);let real=Math.max(1,Math.round(d-m.ar-(m.armB||0)-(D.rad?Math.min(8,D.rad*.12):0)));if(G.tut){if(m.k==='oking')real=4;else if(d>=9999)real=Math.max(1,Math.ceil(m.hp));}m.hp-=real;m.flash=crit?.16:.1;
   {const bs=m.T.boss;if(D.kbSrc&&m.kbShot!==D.shotN){m.kbShot=D.shotN;const km=(crit?1.4:1)*(bs?.2:m.T.heavy?.5:(m.T.hp||0)<=20?1.2:1);m.kb=Math.min(60,Math.max(m.kb||0,KB*km));if(!bs)m.stun=Math.max(m.stun||0,crit?.11:.06);}   // 넉백·경직은 포탄만
    const[hx,hy]=mPos(m);burst(hx,hy-mH(m)*.5,m.T.pc||['#fff','#c8c0d8'],crit?6:3,crit?55:38,12);}if(m.T.layers){const Ly=m.hp<m.max/3?2:m.hp<m.max*2/3?1:0;if(Ly>(m.lay||0)){m.lay=Ly;m.spd*=1.35;fxAt(m.x,m.y-mH(m)-10,'껍질이 벗겨졌다!','#ffd27a',13);burst(m.x,m.y-8,['#7a6a5a','#ffd27a'],8,40,15);}}
   if(m.T.reflect&&ty==='phys'&&Math.random()<.12){const al=D.archers.filter(a=>!a.dead);if(al.length){const a=pick(al);aStress(a,4);fxAt(a.x,a.y-18,'반사!','#9ad8ff',12);}}
@@ -2374,10 +2374,16 @@ function hStress(u,a,quiet){
   if(a<0&&D&&D.on)a*=.45;   // 습격 중엔 스트레스가 잘 안 풀림
   if(a>0){a*=.92*(SKV('gb4')?.75:1)*(1-(u.res||0));if(o.vir)a*=.5;if(o.aff==='절망')a*=1.25;if(o.scar&&o.scar.includes('트라우마'))a*=1.5;if(o.like>=80)a*=.85;a=a<1?(Math.random()<a?1:0):Math.round(a);if(!a)return;}else a=Math.round(a);
   const b=o.stress;o.stress=clamp(o.stress+a,0,200);
-  if(!quiet)fxAt(u.x+RF(-3,3),u.y-26,(a>0?'+':'')+a,a>0?'#f4f0e8':'#9fd8ff',a>0?13:12);
-  if(b<100&&o.stress>=100){fxAt(u.x,u.y-48,'위험: 지금 쓰러지면 사망','#ff6a6a',13);if(!o.aff&&!o.vir)resolveTest(u);}
+  if(!quiet)fxAt(u.x+RF(-3,3),u.y-26,(a>0?'+':'')+a,a>0?'#f4f0e8':'#9df0b8',a>0?13:12);
+  if(b<100&&o.stress>=100){fxAt(u.x,u.y-48,'위험: 지금 쓰러지면 사망','#ff6a6a',13);if(!o.aff&&!o.vir)resolveTest(u);stressAlert(u.id);}
   if(a<0&&o.aff&&o.stress<40){fxAt(u.x,u.y-34,`${o.aff} 해소`,'#9fd8ff',13);o.aff=null;}
 }
+/* 스트레스 100 경고: 이벤트 창처럼 알리고, 습격 중이면 잠시 멈춤 */
+let SAQ=[],SABusy=false;function stressAlert(id){if(G.tut||SAQ.includes(id))return;SAQ.push(id);if(!SABusy)stressAlertRun();}
+async function stressAlertRun(){SABusy=true;while(SAQ.length){while(MODAL)await new Promise(r=>setTimeout(r,150));const id=SAQ.shift(),h=HEROES.find(x=>x.id===id),o=G.heroes[id];if(!h||!o)continue;
+    const wasP=G.paused;G.paused=true;try{SFX.wallHit();}catch(e){}
+    await dialog('극한의 스트레스',`<div style="display:flex;gap:14px;align-items:center"><img src="${heroImg(id)}" alt="" style="width:84px;height:84px;image-rendering:pixelated;border:2px solid #ff6a6a;background:#1a0e14;flex:none"><div><p style="margin:0 0 6px"><b style="color:#ffd36a">${h.n}</b>의 스트레스가 <b style="color:#ff6a6a">100</b>에 도달했습니다.</p><p style="margin:0;color:#ff9a9a"><b>이 상태에서 쓰러지면 바로 전사합니다.</b></p><p class="dim" style="margin:6px 0 0;font-size:13px">출전에서 빼거나, 여관·성소에서 쉬게 해 스트레스를 낮추세요.</p></div></div>`,['알겠다']);
+    G.paused=wasP;}SABusy=false;}
 function resolveTest(u){
   const o=u.ho,ch=.25+.05*RAR.indexOf(u.r);
   if(Math.random()<ch){o.vir=pick(Object.keys(HVIR));o.stress=45;bark(u,pick(BARK.vir));for(const v of D.squad)if(v!==u&&!v.dead)hStress(v,-6,true);}
@@ -3469,7 +3475,7 @@ function drawDefenseAll(){qc=ec;ec.clearRect(0,0,EW,EH);const t=G.t,k=1.5;
   {const rx=(CAN.x+cRange())*k;if(rx<BW-4)for(let y=128*k;y<174*k;y+=2)if(hsh(rx,y)<.7){ec.globalAlpha=.45;Q(rx,y,1,1,'#ffd36a');ec.globalAlpha=1;}}
   if(D.aim&&D.aim[0]>FACE-6){const far=D.aim[0]-CAN.x>cRange(),[tx,ty]=aimPt(D.aim[0],D.aim[1]),sx=CAN.x+Math.cos(ang)*9,sy=CAN.y+Math.sin(ang)*9,T=clamp(Math.hypot(tx-sx,ty-sy)/217,.35,1),g=300,vx=(tx-sx)/T,vy=(ty-sy-.5*g*T*T)/T;
     for(let i=1;i<16;i++){const kk=i/16*T;Q((sx+vx*kk)*k,(sy+vy*kk+.5*g*kk*kk)*k,1,1,D.cd<=0?'#fff6c0':'#a89ecc');}
-    const rad=cRad()*k;ec.strokeStyle=(D.cmdPick||(D.zT&&G.t-D.zT<.5))?'#8a80b0':far?'#ff8a7a':D.cd<=0?'#ffd36a':'#8a80b0';ec.lineWidth=1;ec.beginPath();ec.ellipse(Math.round(tx*k)+.5,Math.round(ty*k)+.5,rad,rad*.4,0,0,7);ec.stroke();}
+    const rad=cRad()*k;ec.strokeStyle=D.cmdPick?'#ffd36a':(D.zT&&G.t-D.zT<.6)?'#8a80b0':far?'#ff8a7a':D.cd<=0?'#ffd36a':'#8a80b0';ec.lineWidth=1;ec.beginPath();ec.ellipse(Math.round(tx*k)+.5,Math.round(ty*k)+.5,rad,rad*.4,0,0,7);ec.stroke();}
   for(const s of D.spirits){const sy=(s.y+Math.sin(t*2+s.ph)*3)*k;eglow(s.x*k,sy-8,10,'#6ff0a6',.18);eds(MSP.espirit[((t*4)|0)%2],s.x*k,sy);}
   for(const a of D.allies)if(!a.dead){const kd=a.kd||'ruby';eds(KNE[kd][a.anim>0?1:0],a.x*k+(a.anim>0?3:0),a.y*k);Q(a.x*k-8,a.y*k-30,16,2,'#1a1028');Q(a.x*k-8,a.y*k-30,Math.round(16*a.hp/a.max),2,kd==='emerald'?'#6ff0a6':'#ff8a9a');}
   for(const a of D.archers){if(a.dead||a.aff==='도주')continue;const ex=a.x*k,ey=a.y*k;if(a.vir)eglow(ex,ey-6,6,'#fff2a0',.2);if(a.aff)eglow(ex,ey-6,6,'#ff3a3a',.18);
@@ -3858,7 +3864,7 @@ function drawPools(){const k=1.5,t=G.t;for(const p of D.pools){const a=Math.min(
 /* 흑요석 제국의 왕: 용병 크기의 검은 실루엣, 바람에 휘날리는 긴 코트 */
 function drawKingE(m){const ex=Math.round(m.x*1.5),ey=Math.round(m.y*1.5),t=G.t,C=m.flash>0?'#3a3044':'#030206',walk=m.st==='move'&&!(m.sl>0)&&!m.slashed?Math.sin(t*4):0;
   ec.globalAlpha=.4;Q(ex-10,ey-1,26,2,'#000');ec.globalAlpha=1;
-  {const sw=Math.sin(t*3.2),L=14+3*sw;for(let r=0;r<23;r++){const p=r/22,y=ey-22+r+Math.round(-sw*p*p*1.5),rx=Math.round(ex+3+p*L+Math.sin(t*3.2-p*2.4)*p*2.5);Q(ex-1,y,rx-ex+1,1,C);}
+  {const sw=Math.sin(t*3.2),L=14+3*sw;for(let r=0;r<23;r++){const p=r/22,y=ey-22+r+Math.round(-sw*p*p*1.5),rx=Math.round(ex+3+p*L+Math.sin(t*3.2-p*2.4)*p*2.5);Q(ex-1,y,rx-ex+1,2,C);}
     for(let k=0;k<3;k++){const bx=Math.round(ex+3+L*(.55+k*.2)+Math.sin(t*3.2-2.4+k)*2),by=ey-1+Math.round(-sw*1.5)-(k===1?1:0);Q(bx,by,2,1,C);}}
   for(let r=0;r<20;r++){const y=ey-21+r,p=r/19,hw=Math.round(4+p*3),tail=Math.round((p**1.5)*3);Q(ex-hw,y,hw*2+tail,1,C);}
   Q(ex-3+walk,ey-2,2,2,C);Q(ex+1-walk,ey-2,2,2,C);
