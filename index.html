@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>[관리자] 광물 디펜스 — 자수정 영지</title>
+<title>광물 디펜스 — 자수정 영지</title>
 <meta name="claude:search" content="광물 디펜스는 픽셀 아트로 그린 자수정 종족의 영지 경영 디펜스 게임입니다. 주민을 모아 광산, 대장간, 여관, 원정 막사, 성벽, 포대에 배치하고 주민 스트레스를 관리하며, 에메랄드 왕국·루비 왕국과 동맹을 맺거나 전쟁을 벌입니다. 매달 말에는 석탄과 흑요석 몬스터 군단이 쳐들어오고, 성벽 위 포를 직접 조준해 막아냅니다. 해 질 녘 하늘 아래 보라색 결정이 빛나는 아기자기한 픽셀 게임입니다.">
 <link href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" rel="stylesheet">
 <style>#cine{position:fixed;inset:0;z-index:90;pointer-events:none;opacity:0;transition:opacity .6s}#cine.on{pointer-events:auto;opacity:1;cursor:pointer}
@@ -110,19 +110,13 @@ img[src^="data:image/webp"]{image-rendering:pixelated;object-fit:contain;object-
 canvas{display:block;width:min(100%,calc((100vh - 70px)*16/9));min-width:min(100%,960px);margin:0 auto;height:auto;aspect-ratio:16/9;touch-action:none;cursor:pointer;image-rendering:pixelated}
 .mainrow{display:flex;gap:12px;align-items:flex-start}.mainrow .lcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}.lcol .qbar{margin:0}#rcol{display:none;width:400px;flex:0 0 400px;flex-direction:column;gap:8px;position:sticky;top:8px;max-height:calc(100vh - 16px)}#rcol .news{max-height:170px;overflow:auto;flex:0 1 auto;min-height:110px;scrollbar-width:thin;scrollbar-color:#5a4a90 #1c1630}#rcol #bcard{flex:1 1 auto;min-height:0;overflow:auto;padding:10px 12px}#rcol .side{flex:0 0 auto}.rc.def #rcol #bcard{display:none}.rc #rcol{display:flex}.rq #rcol{display:flex;width:300px;flex:0 0 300px}.rq.def #rcol{display:none}#rcol{overflow:auto}.rc #rcol .qbar{flex:0 0 auto}.rc.def #rcol .qbar{display:none}
 #setModal{position:fixed;inset:0;background:rgba(6,4,14,.7);display:none;align-items:center;justify-content:center;z-index:65}#setModal .sbox{background:#15111f;border:2px solid #6a5aa8;padding:16px 20px;min-width:300px;color:#e8e0ff}#setModal label{display:flex;gap:10px;align-items:center;margin:10px 0;cursor:pointer}
-.chip.big{font-size:19px;padding:5px 12px;gap:7px}.chip.big .ic{width:16px;height:16px}.chip.big .sbar{width:84px;height:11px}
-#cFoldB{color:#d4b4ff}.top{gap:6px}#cFold{flex:1 1 100%}
 .dsb{width:24px;height:24px;padding:0;margin-left:2px;border:1px solid #6a5a9a;background:#2a1f48;color:#ffd36a;font-weight:700;line-height:1}
 .dsl{display:flex;flex-wrap:wrap;gap:4px 14px;background:#1e1830;border-left:3px solid #8a7aff;padding:6px 10px;margin:4px 0 6px;font-size:13px}.dsl span{white-space:nowrap}
-.flow{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:4px 0 8px;font-size:13px}.flow>i{color:var(--dim);font-style:normal}
-.fb{display:inline-flex;gap:6px;align-items:baseline;border:1px solid var(--fc);padding:2px 8px;background:#1e1830}.fb b{color:var(--fc)}.fb small{color:var(--dim)}
-.fe{display:inline-flex;flex-wrap:wrap;border:1px solid #ff9a8a;background:#1e1830}.fj{padding:2px 8px}.fj+.fj{border-left:1px solid #5a3a4a}.fj.off{color:#7a7096}
-#bcard .flow{font-size:12px;gap:3px}#bcard .flow .pp,#bcard .fb small{display:none}#bcard .fb,#bcard .fj{padding:2px 4px}
+
 .needb{background:#3a1a1e;border:1px solid #ff8a7a;color:#ffd8d0;padding:5px 10px;margin:0 0 8px;font-size:14px}
 .ptabs{display:flex;gap:4px;margin:8px 0 0;border-bottom:2px solid #6a5aa8}.ptabs button{flex:1;min-height:40px;padding:4px 6px;border:2px solid #4a3f6e;border-bottom:0;background:#1e1830;color:var(--dim);font-size:15px}.ptabs button[aria-selected=true]{background:#4a3a80;border-color:#8a7aff;color:#fff}.ptabs small{font-size:12px}
 #resTip{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:54;width:min(400px,92vw);max-height:70vh;overflow:auto;background:#1c1636;border:2px solid #ffd36a;box-shadow:4px 4px 0 #0a0614;padding:12px 16px;font-size:15px;line-height:1.5;color:#f4efff;cursor:pointer}
 #resTip .rtr{display:flex;gap:12px;align-items:flex-start;margin-bottom:8px}#resTip .rtr>:first-child{flex:none;margin-top:3px}#resTip b{color:#ffd36a}#resTip .btn{margin-left:auto;min-height:36px}body.ttl #resTip{display:none}
-@media(max-width:700px){.chip.big{font-size:16px;padding:3px 8px}.chip.big .sbar{width:50px}}
 .under{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:stretch}
 .card{flex:1 1 420px;background:var(--pn);border:2px solid var(--ln);padding:12px 14px;min-height:130px;box-shadow:3px 3px 0 #15112a}
 .card h2{font-size:20px}.card h2 span{font-size:13px;color:var(--ame2);margin-left:6px}
@@ -335,7 +329,7 @@ const IMG = {
 </script>
 <script>
 /* 관리자판인지: 관리자 파일이거나, 일반판에서 태양을 10번 눌러 들어왔을 때 */
-const MD_ADMIN_FILE = true;
+const MD_ADMIN_FILE = false;
 const MD_ADMIN = MD_ADMIN_FILE || (() => {
   try {
     return sessionStorage.getItem('md_admin') === '1';
@@ -510,6 +504,7 @@ const TITLE = (() => {
   /* api: scene() 영지 그림 캔버스 · save() 이어서 할 저장 · any() 저장이 하나라도 있는지 · info(저장) 한 줄 설명
           list() 저장 목록 열기(닫히면 끝남) · settings() 설정 열기 · dialog() 게임의 확인 창 */
   function show(lang, api) {
+    TITLE.on = true;
     return new Promise(done => {
       const T = TX[lang], el = document.createElement('div'), cur = cursor(),
         row = (k, t) => `<button class="ti" data-a="${k}"><img class="cur" src="${cur}" alt=""><span>${t}</span></button>`;
@@ -556,9 +551,12 @@ const TITLE = (() => {
       addEventListener('resize', fit);
       const MOTE = Array.from({ length: 34 }, (_, i) => { const r = n => { const v = Math.sin((i + 1) * n) * 43758.5453; return v - Math.floor(v); };
         return { x: (r(12.9) - 0.5) * 150, y: r(78.2), s: 0.05 + r(37.7) * 0.08, w: r(4.1) * 6.28, b: r(9.3) > 0.7 }; });
-      let raf = 0;
+      let raf = 0,
+        prev = -99;
       function draw(now) {
         raf = requestAnimationFrame(draw);
+        if (now - prev < 12) return;
+        prev = now;
         const t = calm.matches ? 0 : now / 1000, E = api.scene(), vw = bg.width / S, vh = bg.height / S;
         const lim = (v, a, b) => Math.max(a, Math.min(Math.max(a, b), v));
         const ox = Math.round(lim(HEART[0] - vw * (port ? 0.5 : 0.7), 0, E.width - vw) * S),
@@ -623,6 +621,7 @@ const TITLE = (() => {
       let busy = false;
       function finish(v) {
         busy = true;
+        TITLE.on = false;
         removeEventListener('keydown', key, true);
         removeEventListener('resize', fit);
         document.body.classList.remove('ttl');
@@ -681,7 +680,8 @@ const TITLE = (() => {
       addEventListener('keydown', key, true);
     });
   }
-  return { show };
+  const api = { show, on: false }; // on: 메인 화면이 게임을 다 가리고 있는 동안
+  return api;
 })();
 </script>
 
@@ -691,23 +691,19 @@ const TITLE = (() => {
   <div class="top">
     <h1>광물 디펜스</h1>
     <div class="chips">
-      <div class="chip big" id="cDate"></div>
-      <div class="chip big raid" id="cRaid"></div>
-      <div class="chip big" title="금화"><span class="ic gold"></span><b id="cGold"></b></div>
-      <div class="chip big" title="주민 스트레스">스트레스 <span class="sbar"><i id="cStressBar"></i></span><b id="cStress"></b></div>
-      <div class="chip big" title="성벽"><span class="ic wall"></span><b id="cWall"></b></div>
+      <div class="chip" id="cDate"></div>
+      <div class="chip raid" id="cRaid"></div>
       <div class="chip" id="cTz" title="다음 습격에 나오지 않는 영웅" style="display:none;background:#5a1420;border-color:#ff6a6a;color:#ffd8d0;font-weight:700">⚠ 탄자나이트 불참</div>
-      <button class="chip" id="cFoldB" aria-expanded="false" aria-controls="cFold">더 보기 ▾</button>
-      <button class="chip" id="btnSet" title="설정">⚙ 설정</button>
-    </div>
-    <div class="chips" id="cFold" hidden>
-      <div class="chip" title="일을 쉬는 주민 · 전체 주민"><span class="ic pop"></span><b id="cPop"></b></div>
+      <div class="chip" title="금화"><span class="ic gold"></span><b id="cGold"></b></div>
+      <div class="chip" title="결정 (귀한 광물: 심장·마력포·길드 등)"><span class="ic cry"></span><b id="cCry"></b></div>
+      <button class="chip" id="cMore" title="영핵·석영·보석 등 자원 보기" style="padding:2px 9px 2px 5px;cursor:pointer;background:#3a2a5c;border-color:#c9a3ff;color:#fff"><span id="cMoreI" style="display:flex;pointer-events:none"></span><span style="pointer-events:none">자원</span><b id="cMoreS" style="pointer-events:none;color:#ffd36a;font-size:18px;line-height:1">+</b></button>
+      <div class="chip" id="cMats" style="gap:3px;padding:3px 6px;font-size:13px;display:none"></div>
+      <div class="chip" title="전체 주민 (노동자 + 병사 + 훈련 중)"><span class="ic pop"></span><b id="cPop"></b></div>
       <div class="chip" title="노동자 수 (쉬는 = 일이 없는 인원): 광부·여관지기·대장장이·장인. 주민은 평소 노동자이고, 훈련소에서 병사가 됩니다"><span style="color:#ffd98a">노동자</span><b id="cWork"></b></div>
       <div class="chip" title="병사 수 (쉬는 = 배치 안 된 인원, 훈련 = 다음 주에 병사가 됨): 원정대·수비병·포수. 일은 못 하지만 원정 막사·전투 기지소에 갈 수 있습니다"><span style="color:#ffb0a0">병사</span><b id="cSold"></b></div>
-      <span id="cMats" style="display:contents"></span>
-      <button class="chip" id="cUp" title="업그레이드할 수 있는 곳 (눌러서 이동)" style="display:none;background:#14381f;border-color:#5ad08a;color:#b8ffd0">▲ 업글 <b id="cUpN"></b></button>
-      <button class="chip em" data-k="emerald">에메랄드 <span class="st" id="cEm"></span></button>
-      <button class="chip ru" data-k="ruby">루비 <span class="st" id="cRu"></span></button>
+      <div class="chip" title="성벽"><span class="ic wall"></span><b id="cWall"></b></div>
+      <div class="chip" title="주민 스트레스">스트레스 <span class="sbar"><i id="cStressBar"></i></span><b id="cStress"></b></div>
+      <button class="chip" id="btnSet" title="설정">⚙ 설정</button>
     </div>
   </div>
   <div class="mainrow"><div class="lcol" id="lcol"><div class="stage"><canvas id="c" width="960" height="540" aria-label="게임 화면"></canvas><img id="tport" alt=""></div></div><div id="rcol"></div></div>
@@ -7480,7 +7476,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   const E = document.createElement('canvas');
   E.width = EW;
   E.height = EH;
-  const ec = E.getContext('2d');
+  let ec = E.getContext('2d'); // baked()가 잠깐 바꿔 쓴다
   ec.imageSmoothingEnabled = false;
   const PE = (x, y, w, h, c) => {
     ec.fillStyle = c;
@@ -14516,7 +14512,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       iw = Math.max(0, idleW()),
       is = Math.max(0, idleS());
     c.innerHTML = `<h2 style="color:#ffb0a0">훈련소</h2>
-    ${flowRow()}<p class="eff">훈련은 <b>한 주</b>가 걸립니다. 병사는 광산·여관·대장간 일은 못 합니다.</p>
+    <p class="eff">훈련은 <b>한 주</b>가 걸립니다. 병사는 광산·여관·대장간 일은 못 합니다.</p>
     <div class="work"><span>훈련 맡기기</span><button class="step" data-tr="-1" ${G.train > 0 ? '' : 'disabled'} aria-label="빼기">−</button>
       <div class="dots">${Array.from({ length: cp }, (_, i) => `<i class="${i < G.train ? 'on' : ''}"></i>`).join('')}</div>
       <button class="step" data-tr="1" ${G.train < cp && idleW() > 0 ? '' : 'disabled'} aria-label="더하기">+</button></div>
@@ -30241,16 +30237,6 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
 
   /* ============ UI ============ */
   let DSO = false; // 스트레스 내역 펼침
-  /* 노동자 → 훈련 → 병사 → 수비병·포수·원정대 */
-  function flowRow() {
-    const W = Math.max(0, workers()),
-      iw = Math.max(0, idleW()),
-      is = Math.max(0, idleS()),
-      idl = n => (n ? `<small>쉼 ${n}</small>` : ''),
-      box = (c, n, v, sub) => `<span class="fb" style="--fc:${c}"><i class="pp" style="--pc:${c}"></i><b>${n} ${v}</b>${sub}</span>`,
-      j = (k, n) => (bLock(k) || G.ruin[k] ? `<span class="fj off">${n}</span>` : `<span class="fj">${n} <b>${G.jobs[k]}</b></span>`);
-    return `<div class="flow">${box('#ffd98a', '노동자', W, idl(iw))}<i>→</i>${box('#c9a3ff', '훈련 중', G.train, '<small>한 주</small>')}<i>→</i>${box('#ff9a8a', '병사', G.sold, idl(is))}<i>→</i><span class="fe">${j('wall', '수비병')}${j('cannon', '포수')}${j('camp', '원정대')}</span></div>`;
-  }
   /* 습격 2주·1주 전: 훈련이 한 주 걸리므로 미리 알린다 */
   function needBar() {
     const n = SET.warn && !G.tut && G.week >= WK - 2 && G.week < WK ? defShort() : 0;
@@ -30293,19 +30279,10 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       };
     el.innerHTML = `<div class="qhead"><h3>인력 배분 <span style="font-size:13px;color:${idle() > 0 ? '#ffd36a' : 'var(--dim)'}">쉬는 노동자 ${Math.max(0, idleW())} · 병사 ${Math.max(0, idleS())}</span></h3>
     <div style="font-size:12px;margin-bottom:4px">이번 주 주민 스트레스 예상 <b style="color:${ds > 0 ? '#ff9a8a' : '#9df0b8'}">${sg(ds)}</b> <button class="dsb" data-ds="1" aria-expanded="${DSO}" aria-label="이유 보기">${DSO ? '−' : '+'}</button></div></div>
-    ${DSO ? `<div class="dsl">${DV.map(([n, v]) => `<span>${n} <b style="color:${dc(v)}">${sg(v)}</b></span>`).join('')}</div>` : ''}${flowRow()}${needBar()}
+    ${DSO ? `<div class="dsl">${DV.map(([n, v]) => `<span>${n} <b style="color:${dc(v)}">${sg(v)}</b></span>`).join('')}</div>` : ''}${needBar()}
     <div class="qcols"><div class="qg">노동자</div>${row('mine', '광부')}${row('inn', '여관지기')}${row('smith', '대장장이')}
     <div class="qg">병사</div>${row('camp', '원정대')}${row('wall', '수비병')}${row('cannon', '포수')}${trainRow()}</div>`;
   }
-  $('cUp').onclick = () => {
-    const sp = upSpots();
-    if (!sp.length) return;
-    const i = (sp.findIndex(x => x.k === sel) + 1) % sp.length;
-    G.view = 'town';
-    sel = sp[i].k;
-    if (sel === 'wall' || sel === 'cannon') BTAB = sel;
-    render();
-  };
   $('qbar').addEventListener('click', e => {
     if (e.target.closest('[data-qdis]')) {
       discharge(1);
@@ -30350,13 +30327,14 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       later = [];
     let h = '';
     for (const k in RSRC) {
+      if (k === 'cry') continue; // 결정은 상단에 늘 보인다
       const v = RSRC[k].v() || 0;
       if (!v && !S[k]) continue;
       if (RSRC[k].ok()) h += `<button class="chip" data-res="${k}" title="${RSRC[k].n} — ${RSRC[k].u}">${RSRC[k].i()}<b>${v}</b></button>`;
       else if (v) later.push(k);
     }
     if (later.length) h += `<button class="chip" data-res="*" style="color:var(--dim)">나중에 쓸 자원 ${later.length}</button>`;
-    $('cMats').innerHTML = h;
+    $('cMats').innerHTML = h || '<span style="color:var(--dim)">아직 모은 재료가 없어요</span>';
     setTimeout(resScan, 0); // 튜토리얼이 시작되는지 정해진 뒤에 살펴본다
   }
   /* 처음 얻은 자원을 찾아 알린다 */
@@ -30430,46 +30408,32 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
             ? '이번 주 말 습격'
             : `습격까지 ${WK + 1 - G.week}주`;
     $('cGold').textContent = Math.floor(G.gold);
+    $('cCry').textContent = G.cry;
     resBar();
-    foldUI();
-    {
-      const sp = G.mode === 'hamlet' && SET.upmark ? upSpots() : [];
-      $('cUp').style.display = sp.length ? '' : 'none';
-      $('cUpN').textContent = sp.length;
-      $('cUp').title = '업그레이드 가능: ' + sp.map(x => x.n).join(', ');
-    }
     {
       const o = overN(),
         p = $('cPop'),
         c = p.parentElement;
-      p.textContent = `쉼 ${Math.max(0, idle())} · 전체 ${G.pop}${o ? ` ⚠ +${o} 과밀` : ''}`;
+      p.textContent = `전체 ${G.pop}${o ? ` ⚠ +${o} 과밀` : ''}`;
       c.style.borderColor = o ? '#ff5a5a' : '';
       c.style.color = o ? '#ff9a8a' : '';
-      c.title = o ? `집 정원 ${popCap(G.bld.house)}명보다 ${o}명 많습니다 · 매주 스트레스 +${overDS()}` : '쉬는 주민 / 전체 주민';
+      c.title = o ? `집 정원 ${popCap(G.bld.house)}명보다 ${o}명 많습니다 · 매주 스트레스 +${overDS()}` : '전체 주민 (노동자 + 병사 + 훈련 중)';
     }
     {
       const W = Math.max(0, workers()),
         iw = Math.max(0, idleW());
-      $('cWork').innerHTML = `${W}${iw ? `<small class="ctag">쉼 ${iw}</small>` : ''}`;
+      $('cWork').innerHTML = `${W}<small class="ctag"${iw ? '' : ' style="opacity:.6"'}>쉼 ${iw}</small>`;
     }
     {
       const is = Math.max(0, idleS());
       $('cSold').innerHTML =
-        `${G.sold}${is ? `<small class="ctag">쉼 ${is}</small>` : ''}${disN() ? `<small class="ctag">제대 중 ${disN()}</small>` : ''}${G.train ? `<small class="ctag tr" title="훈련 중">+${G.train}</small>` : ''}`;
+        `${G.sold}<small class="ctag"${is ? '' : ' style="opacity:.6"'}>쉼 ${is}</small>${disN() ? `<small class="ctag">제대 중 ${disN()}</small>` : ''}${G.train ? `<small class="ctag tr" title="훈련 중">+${G.train}</small>` : ''}`;
     }
     $('cWall').textContent = `${Math.ceil(G.wall)}/${wallMax(G.bld.wall)}`;
     $('cStress').textContent = G.stress;
     const sb = $('cStressBar');
     sb.style.width = G.stress + '%';
     sb.style.background = G.stress >= 80 ? '#ff5a5a' : G.stress >= 50 ? '#ffb84a' : '#8fe0a8';
-    for (const [id, el] of [
-      ['emerald', 'cEm'],
-      ['ruby', 'cRu'],
-    ]) {
-      const s = G.K[id].st;
-      $(el).textContent = STN[s];
-      $(el).className = 'st ' + s;
-    }
     $('uiHam').hidden = G.mode !== 'hamlet';
     $('app').classList.toggle('def', G.mode !== 'hamlet');
     $('uiDef').hidden = G.mode !== 'defense';
@@ -32471,22 +32435,71 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     }
     e.preventDefault();
   });
-  /* 상단: 날짜·습격·금화·스트레스·성벽만 늘 보이고, 나머지는 「더 보기」로 펼친다 */
-  function foldUI() {
-    const on = !!SET.fold,
-      o = G ? overN() : 0;
-    $('cFold').hidden = !on;
-    $('cFoldB').setAttribute('aria-expanded', on);
-    $('cFoldB').innerHTML = on ? '접기 ▴' : `더 보기 ▾${o ? ' <b style="color:#ff9a8a">⚠</b>' : ''}`;
-  }
-  $('cFoldB').onclick = () => {
-    SET.fold = SET.fold ? 0 : 1;
-    saveSet();
-    foldUI();
-  };
+  $('cMoreI').innerHTML = pxIcon(
+    [
+      '.......a........',
+      '......aba.......',
+      '.....abbca......',
+      '.....abbca..a...',
+      '..a..abbca.aea..',
+      '.ada.abbcaaeefa.',
+      'addgaabbcaaeefa.',
+      'addgaabbcaaeefa.',
+      'addgaabbcaaeefa.',
+      'addgaabbccaeefa.',
+      'aaaaaaaaaaaaaaa.',
+      '.ahihhihhhihha..',
+      '..ahhhihhihha...',
+      '...aaaaaaaaa....',
+      '................',
+      '................',
+    ],
+    { a: '#1a1028', b: '#ead8ff', c: '#9a5ae8', d: '#fff8ec', g: '#e0a878', e: '#ffb0e0', f: '#d84a9a', h: '#6a5a80', i: '#9a8ab0' },
+    24,
+  );
   $('cMats').addEventListener('click', e => {
     const b = e.target.closest('[data-res]');
     if (b) resTip(b.dataset.res);
+  });
+  $('cMore').onclick = e => {
+    e.stopPropagation();
+    const m = $('cMats'),
+      on = m.style.display === 'none';
+    if (on) {
+      const r = $('cMore').getBoundingClientRect();
+      Object.assign(m.style, {
+        position: 'fixed',
+        zIndex: 55,
+        top: r.bottom + 6 + 'px',
+        left: '0px',
+        display: 'flex',
+        padding: '7px 12px',
+        fontSize: '14px',
+        boxShadow: '3px 3px 0 #0a0614',
+        background: '#241a3a',
+        border: '2px solid #6a5a9a',
+      });
+      const w = m.offsetWidth;
+      m.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px';
+    } else m.style.display = 'none';
+    $('cMoreS').textContent = on ? '−' : '+';
+    try {
+      SFX.ui();
+    } catch (_) {}
+  };
+  document.addEventListener('click', e => {
+    const m = $('cMats');
+    if (m && m.style.display !== 'none' && !m.contains(e.target) && !$('cMore').contains(e.target)) {
+      m.style.display = 'none';
+      $('cMoreS').textContent = '+';
+    }
+  });
+  addEventListener('resize', () => {
+    const m = $('cMats');
+    if (m && m.style.display !== 'none') {
+      m.style.display = 'none';
+      $('cMoreS').textContent = '+';
+    }
   });
   $('btnSet').onclick = () => {
     let el = $('setModal');
@@ -33501,7 +33514,40 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   }
 
   /* ---------- 영지 배경 (3/4 시점) ---------- */
+  /* 같은 씨앗의 노이즈 표는 한 번만 만든다 */
+  const VN = new Map();
   function vnoise(seed) {
+    let f = VN.get(seed);
+    if (!f) {
+      if (VN.size > 400) VN.clear();
+      VN.set(seed, (f = vnoise0(seed)));
+    }
+    return f;
+  }
+  /* 움직이지 않는 그림은 한 번만 그려 두고 다시 쓴다. (x, y, w, h)는 그림이 들어가는 넉넉한 칸 */
+  const BAKED = new Map();
+  function baked(key, x, y, w, h, draw) {
+    let c = BAKED.get(key);
+    if (!c) {
+      c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const g = c.getContext('2d'),
+        q0 = qc,
+        e0 = ec;
+      g.translate(-x, -y);
+      qc = ec = g;
+      try {
+        draw();
+      } finally {
+        qc = q0;
+        ec = e0;
+      }
+      BAKED.set(key, c);
+    }
+    ec.drawImage(c, x, y);
+  }
+  function vnoise0(seed) {
     const g = [];
     let s = seed;
     for (let i = 0; i < 256; i++) {
@@ -33712,6 +33758,9 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   function castleOnRidge(id) {
     const [x, b] = castlePos()[id];
     castleE(x, b, id);
+    baked('ridge:' + id, x - 25, 0, 51, 120, () => ridgeRock(x, b));
+  }
+  function ridgeRock(x, b) {
     const C = ['#5a5c96', '#484a84', '#383a6e'];
     for (let xx = x - 24; xx <= x + 24; xx++) {
       const dx = (xx - x) / 24,
@@ -33807,7 +33856,12 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     const done = T - r;
     return done <= 0 ? 1 : r === 1 ? 3 : 2;
   }
+  /* 폐허는 움직이지 않으므로 한 번만 그린다. 공사 중에는 일꾼과 기중기가 움직여서 매번 그린다 */
   function ruinE(x, B, w, h, rh, o, k) {
+    if (siteStage(k)) ruinE0(x, B, w, h, rh, o, k);
+    else baked('ruin:' + k, x - 90, B - 110, 180, 140, () => ruinE0(x, B, w, h, rh, o, k));
+  }
+  function ruinE0(x, B, w, h, rh, o, k) {
     const st = siteStage(k),
       l = Math.round(x - w / 2),
       r = l + w,
@@ -34511,10 +34565,10 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     castleOnRidge('emerald');
     castleOnRidge('ruby');
     ec.drawImage(nearRidgeE, 0, 0);
-    wallTop(80, 14);
-    for (const tx of [120, 240, 360]) {
-      roundTower(tx, 62, 94, 16);
-    }
+    baked('backwall', 0, 30, EW, 80, () => {
+      wallTop(80, 14);
+      for (const tx of [120, 240, 360]) roundTower(tx, 62, 94, 16);
+    });
     const D3 = [];
     const add = (y, f) => D3.push({ y, f });
     // 집
@@ -34972,7 +35026,9 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       [150, 100, 22],
       [206, 218, 20],
     ].forEach(([x, y, h], i) =>
-      add(y - 70, () => withS(x, y, BS, () => treeE3(x, y, h, i % 2 ? '#a8c8ff' : '#d4b4ff', i % 2 ? '#5a6ac8' : '#7a48c0'))),
+      add(y - 70, () => withS(x, y, BS, () =>
+          baked('tree:' + i, x - 40, y - 60, 80, 80, () => treeE3(x, y, h, i % 2 ? '#a8c8ff' : '#d4b4ff', i % 2 ? '#5a6ac8' : '#7a48c0')),
+        )),
     );
     [
       [214, 176],
@@ -35080,8 +35136,10 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       }
       lvDeco(x, 220, Math.min(b.cannon, b.wall + 1), 'cannon');
     }
-    roundTower(10, 96, 270, 22);
-    roundTower(470, 96, 270, 22);
+    baked('sidetower', 0, 60, EW, EH - 60, () => {
+      roundTower(10, 96, 270, 22);
+      roundTower(470, 96, 270, 22);
+    });
     for (let i = 0; i < 16; i++) {
       const a = t * 0.4 + i * 2.1;
       Q(
@@ -40827,6 +40885,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   sgBind();
   let last = performance.now();
   function loop(now) {
+    if (G.mode === 'hamlet' && now - last < 12) return void requestAnimationFrame(loop);
     fitCv();
     if (D && G.mode === 'defense') {
       const dts = Math.min(0.05, (now - last) / 1000),
@@ -40948,6 +41007,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     else if (inn) drawInnAll();
     else if (wait) drawWaitAll();
     else drawHamletE();
+    if (TITLE.on) return void requestAnimationFrame(loop);
     ctx.imageSmoothingEnabled = false;
     {
       const z = def && D && D.zoom > 1.001 ? D.zoom : 1;
@@ -41695,23 +41755,19 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   <div class="top">
     <h1>Mineral Defense</h1>
     <div class="chips">
-      <div class="chip big" id="cDate"></div>
-      <div class="chip big raid" id="cRaid"></div>
-      <div class="chip big" title="Gold"><span class="ic gold"></span><b id="cGold"></b></div>
-      <div class="chip big" title="Resident stress">Stress <span class="sbar"><i id="cStressBar"></i></span><b id="cStress"></b></div>
-      <div class="chip big" title="Wall"><span class="ic wall"></span><b id="cWall"></b></div>
+      <div class="chip" id="cDate"></div>
+      <div class="chip raid" id="cRaid"></div>
       <div class="chip" id="cTz" title="Heroes sitting out the next raid" style="display:none;background:#5a1420;border-color:#ff6a6a;color:#ffd8d0;font-weight:700">⚠ Absent: Tanzanite</div>
-      <button class="chip" id="cFoldB" aria-expanded="false" aria-controls="cFold">More ▾</button>
-      <button class="chip" id="btnSet" title="Settings">⚙ Settings</button>
-    </div>
-    <div class="chips" id="cFold" hidden>
-      <div class="chip" title="Residents with no job · all residents"><span class="ic pop"></span><b id="cPop"></b></div>
+      <div class="chip" title="Gold"><span class="ic gold"></span><b id="cGold"></b></div>
+      <div class="chip" title="Crystals (rare mineral: Heart, Mana Cannon and more)"><span class="ic cry"></span><b id="cCry"></b></div>
+      <button class="chip" id="cMore" title="Show soul cores, quartz, gems and other resources" style="padding:2px 9px 2px 5px;cursor:pointer;background:#3a2a5c;border-color:#c9a3ff;color:#fff"><span id="cMoreI" style="display:flex;pointer-events:none"></span><span style="pointer-events:none">Items</span><b id="cMoreS" style="pointer-events:none;color:#ffd36a;font-size:18px;line-height:1">+</b></button>
+      <div class="chip" id="cMats" style="gap:3px;padding:3px 6px;font-size:13px;display:none"></div>
+      <div class="chip" title="All residents (workers + soldiers + in training)"><span class="ic pop"></span><b id="cPop"></b></div>
       <div class="chip" title="Workers (idle = no job): miners, innkeepers, smiths, artisans. Residents are workers by default and become soldiers at the Training Grounds"><span style="color:#ffd98a">Workers</span><b id="cWork"></b></div>
       <div class="chip" title="Soldiers (idle = not assigned, training = soldiers next week): explorers, guards, gunners. They can't do work, but can go to the Expedition Barracks and Battle Station"><span style="color:#ffb0a0">Soldiers</span><b id="cSold"></b></div>
-      <span id="cMats" style="display:contents"></span>
-      <button class="chip" id="cUp" title="Upgrades available (tap to go there)" style="display:none;background:#14381f;border-color:#5ad08a;color:#b8ffd0">▲ Upgrade <b id="cUpN"></b></button>
-      <button class="chip em" data-k="emerald">Emerald <span class="st" id="cEm"></span></button>
-      <button class="chip ru" data-k="ruby">Ruby <span class="st" id="cRu"></span></button>
+      <div class="chip" title="Wall"><span class="ic wall"></span><b id="cWall"></b></div>
+      <div class="chip" title="Resident stress">Stress <span class="sbar"><i id="cStressBar"></i></span><b id="cStress"></b></div>
+      <button class="chip" id="btnSet" title="Settings">⚙ Settings</button>
     </div>
   </div>
   <div class="mainrow"><div class="lcol" id="lcol"><div class="stage"><canvas id="c" width="960" height="540" aria-label="Game screen"></canvas><img id="tport" alt=""></div></div><div id="rcol"></div></div>
@@ -48484,7 +48540,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   const E = document.createElement('canvas');
   E.width = EW;
   E.height = EH;
-  const ec = E.getContext('2d');
+  let ec = E.getContext('2d'); // baked()가 잠깐 바꿔 쓴다
   ec.imageSmoothingEnabled = false;
   const PE = (x, y, w, h, c) => {
     ec.fillStyle = c;
@@ -55518,7 +55574,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       iw = Math.max(0, idleW()),
       is = Math.max(0, idleS());
     c.innerHTML = `<h2 style="color:#ffb0a0">Training Grounds</h2>
-    ${flowRow()}<p class="eff">Training takes <b>one week</b>. Soldiers can't work in the mine, inn or smithy.</p>
+    <p class="eff">Training takes <b>one week</b>. Soldiers can't work in the mine, inn or smithy.</p>
     <div class="work"><span>Train</span><button class="step" data-tr="-1" ${G.train > 0 ? '' : 'disabled'} aria-label="Remove">−</button>
       <div class="dots">${Array.from({ length: cp }, (_, i) => `<i class="${i < G.train ? 'on' : ''}"></i>`).join('')}</div>
       <button class="step" data-tr="1" ${G.train < cp && idleW() > 0 ? '' : 'disabled'} aria-label="Add">+</button></div>
@@ -71241,16 +71297,6 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
 
   /* ============ UI ============ */
   let DSO = false; // 스트레스 내역 펼침
-  /* 노동자 → 훈련 → 병사 → 수비병·포수·원정대 */
-  function flowRow() {
-    const W = Math.max(0, workers()),
-      iw = Math.max(0, idleW()),
-      is = Math.max(0, idleS()),
-      idl = n => (n ? `<small>idle ${n}</small>` : ''),
-      box = (c, n, v, sub) => `<span class="fb" style="--fc:${c}"><i class="pp" style="--pc:${c}"></i><b>${n} ${v}</b>${sub}</span>`,
-      j = (k, n) => (bLock(k) || G.ruin[k] ? `<span class="fj off">${n}</span>` : `<span class="fj">${n} <b>${G.jobs[k]}</b></span>`);
-    return `<div class="flow">${box('#ffd98a', 'Workers', W, idl(iw))}<i>→</i>${box('#c9a3ff', 'Training', G.train, '<small>1 week</small>')}<i>→</i>${box('#ff9a8a', 'Soldiers', G.sold, idl(is))}<i>→</i><span class="fe">${j('wall', 'Guards')}${j('cannon', 'Gunners')}${j('camp', 'Explorers')}</span></div>`;
-  }
   /* 습격 2주·1주 전: 훈련이 한 주 걸리므로 미리 알린다 */
   function needBar() {
     const n = SET.warn && !G.tut && G.week >= WK - 2 && G.week < WK ? defShort() : 0;
@@ -71293,19 +71339,10 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       };
     el.innerHTML = `<div class="qhead"><h3>Assign people <span style="font-size:13px;color:${idle() > 0 ? '#ffd36a' : 'var(--dim)'}">idle: ${Math.max(0, idleW())} workers · ${Math.max(0, idleS())} soldiers</span></h3>
     <div style="font-size:12px;margin-bottom:4px">Expected resident stress this week <b style="color:${ds > 0 ? '#ff9a8a' : '#9df0b8'}">${sg(ds)}</b> <button class="dsb" data-ds="1" aria-expanded="${DSO}" aria-label="Show why">${DSO ? '−' : '+'}</button></div></div>
-    ${DSO ? `<div class="dsl">${DV.map(([n, v]) => `<span>${n} <b style="color:${dc(v)}">${sg(v)}</b></span>`).join('')}</div>` : ''}${flowRow()}${needBar()}
+    ${DSO ? `<div class="dsl">${DV.map(([n, v]) => `<span>${n} <b style="color:${dc(v)}">${sg(v)}</b></span>`).join('')}</div>` : ''}${needBar()}
     <div class="qcols"><div class="qg">Workers</div>${row('mine', 'Miner')}${row('inn', 'Innkeeper')}${row('smith', 'Smith')}
     <div class="qg">Soldiers</div>${row('camp', 'Explorer')}${row('wall', 'Guard')}${row('cannon', 'Gunner')}${trainRow()}</div>`;
   }
-  $('cUp').onclick = () => {
-    const sp = upSpots();
-    if (!sp.length) return;
-    const i = (sp.findIndex(x => x.k === sel) + 1) % sp.length;
-    G.view = 'town';
-    sel = sp[i].k;
-    if (sel === 'wall' || sel === 'cannon') BTAB = sel;
-    render();
-  };
   $('qbar').addEventListener('click', e => {
     if (e.target.closest('[data-qdis]')) {
       discharge(1);
@@ -71350,13 +71387,14 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       later = [];
     let h = '';
     for (const k in RSRC) {
+      if (k === 'cry') continue; // 결정은 상단에 늘 보인다
       const v = RSRC[k].v() || 0;
       if (!v && !S[k]) continue;
       if (RSRC[k].ok()) h += `<button class="chip" data-res="${k}" title="${RSRC[k].n} — ${RSRC[k].u}">${RSRC[k].i()}<b>${v}</b></button>`;
       else if (v) later.push(k);
     }
     if (later.length) h += `<button class="chip" data-res="*" style="color:var(--dim)">For later: ${later.length}</button>`;
-    $('cMats').innerHTML = h;
+    $('cMats').innerHTML = h || '<span style="color:var(--dim)">No materials yet</span>';
     setTimeout(resScan, 0); // 튜토리얼이 시작되는지 정해진 뒤에 살펴본다
   }
   /* 처음 얻은 자원을 찾아 알린다 */
@@ -71430,46 +71468,32 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
             ? 'Raid at week\'s end'
             : `Raid in ${WK + 1 - G.week} week${+(WK + 1 - G.week) === 1 ? '' : 's'}`;
     $('cGold').textContent = Math.floor(G.gold);
+    $('cCry').textContent = G.cry;
     resBar();
-    foldUI();
-    {
-      const sp = G.mode === 'hamlet' && SET.upmark ? upSpots() : [];
-      $('cUp').style.display = sp.length ? '' : 'none';
-      $('cUpN').textContent = sp.length;
-      $('cUp').title = 'Can upgrade: ' + sp.map(x => x.n).join(', ');
-    }
     {
       const o = overN(),
         p = $('cPop'),
         c = p.parentElement;
-      p.textContent = `Idle ${Math.max(0, idle())} · Total ${G.pop}${o ? ` ⚠ +${o} over` : ''}`;
+      p.textContent = `Total ${G.pop}${o ? ` ⚠ +${o} over` : ''}`;
       c.style.borderColor = o ? '#ff5a5a' : '';
       c.style.color = o ? '#ff9a8a' : '';
-      c.title = o ? `${o} over the housing limit of ${popCap(G.bld.house)} · stress +${overDS()} every week` : 'Idle / total residents';
+      c.title = o ? `${o} over the housing limit of ${popCap(G.bld.house)} · stress +${overDS()} every week` : 'All residents (workers + soldiers + in training)';
     }
     {
       const W = Math.max(0, workers()),
         iw = Math.max(0, idleW());
-      $('cWork').innerHTML = `${W}${iw ? `<small class="ctag">idle ${iw}</small>` : ''}`;
+      $('cWork').innerHTML = `${W}<small class="ctag"${iw ? '' : ' style="opacity:.6"'}>idle ${iw}</small>`;
     }
     {
       const is = Math.max(0, idleS());
       $('cSold').innerHTML =
-        `${G.sold}${is ? `<small class="ctag">idle ${is}</small>` : ''}${disN() ? `<small class="ctag">leaving ${disN()}</small>` : ''}${G.train ? `<small class="ctag tr" title="In training">+${G.train}</small>` : ''}`;
+        `${G.sold}<small class="ctag"${is ? '' : ' style="opacity:.6"'}>idle ${is}</small>${disN() ? `<small class="ctag">leaving ${disN()}</small>` : ''}${G.train ? `<small class="ctag tr" title="In training">+${G.train}</small>` : ''}`;
     }
     $('cWall').textContent = `${Math.ceil(G.wall)}/${wallMax(G.bld.wall)}`;
     $('cStress').textContent = G.stress;
     const sb = $('cStressBar');
     sb.style.width = G.stress + '%';
     sb.style.background = G.stress >= 80 ? '#ff5a5a' : G.stress >= 50 ? '#ffb84a' : '#8fe0a8';
-    for (const [id, el] of [
-      ['emerald', 'cEm'],
-      ['ruby', 'cRu'],
-    ]) {
-      const s = G.K[id].st;
-      $(el).textContent = STN[s];
-      $(el).className = 'st ' + s;
-    }
     $('uiHam').hidden = G.mode !== 'hamlet';
     $('app').classList.toggle('def', G.mode !== 'hamlet');
     $('uiDef').hidden = G.mode !== 'defense';
@@ -73465,22 +73489,71 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     }
     e.preventDefault();
   });
-  /* 상단: 날짜·습격·금화·스트레스·성벽만 늘 보이고, 나머지는 「더 보기」로 펼친다 */
-  function foldUI() {
-    const on = !!SET.fold,
-      o = G ? overN() : 0;
-    $('cFold').hidden = !on;
-    $('cFoldB').setAttribute('aria-expanded', on);
-    $('cFoldB').innerHTML = on ? 'Less ▴' : `More ▾${o ? ' <b style="color:#ff9a8a">⚠</b>' : ''}`;
-  }
-  $('cFoldB').onclick = () => {
-    SET.fold = SET.fold ? 0 : 1;
-    saveSet();
-    foldUI();
-  };
+  $('cMoreI').innerHTML = pxIcon(
+    [
+      '.......a........',
+      '......aba.......',
+      '.....abbca......',
+      '.....abbca..a...',
+      '..a..abbca.aea..',
+      '.ada.abbcaaeefa.',
+      'addgaabbcaaeefa.',
+      'addgaabbcaaeefa.',
+      'addgaabbcaaeefa.',
+      'addgaabbccaeefa.',
+      'aaaaaaaaaaaaaaa.',
+      '.ahihhihhhihha..',
+      '..ahhhihhihha...',
+      '...aaaaaaaaa....',
+      '................',
+      '................',
+    ],
+    { a: '#1a1028', b: '#ead8ff', c: '#9a5ae8', d: '#fff8ec', g: '#e0a878', e: '#ffb0e0', f: '#d84a9a', h: '#6a5a80', i: '#9a8ab0' },
+    24,
+  );
   $('cMats').addEventListener('click', e => {
     const b = e.target.closest('[data-res]');
     if (b) resTip(b.dataset.res);
+  });
+  $('cMore').onclick = e => {
+    e.stopPropagation();
+    const m = $('cMats'),
+      on = m.style.display === 'none';
+    if (on) {
+      const r = $('cMore').getBoundingClientRect();
+      Object.assign(m.style, {
+        position: 'fixed',
+        zIndex: 55,
+        top: r.bottom + 6 + 'px',
+        left: '0px',
+        display: 'flex',
+        padding: '7px 12px',
+        fontSize: '14px',
+        boxShadow: '3px 3px 0 #0a0614',
+        background: '#241a3a',
+        border: '2px solid #6a5a9a',
+      });
+      const w = m.offsetWidth;
+      m.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px';
+    } else m.style.display = 'none';
+    $('cMoreS').textContent = on ? '−' : '+';
+    try {
+      SFX.ui();
+    } catch (_) {}
+  };
+  document.addEventListener('click', e => {
+    const m = $('cMats');
+    if (m && m.style.display !== 'none' && !m.contains(e.target) && !$('cMore').contains(e.target)) {
+      m.style.display = 'none';
+      $('cMoreS').textContent = '+';
+    }
+  });
+  addEventListener('resize', () => {
+    const m = $('cMats');
+    if (m && m.style.display !== 'none') {
+      m.style.display = 'none';
+      $('cMoreS').textContent = '+';
+    }
   });
   $('btnSet').onclick = () => {
     let el = $('setModal');
@@ -74512,7 +74585,40 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   }
 
   /* ---------- 영지 배경 (3/4 시점) ---------- */
+  /* 같은 씨앗의 노이즈 표는 한 번만 만든다 */
+  const VN = new Map();
   function vnoise(seed) {
+    let f = VN.get(seed);
+    if (!f) {
+      if (VN.size > 400) VN.clear();
+      VN.set(seed, (f = vnoise0(seed)));
+    }
+    return f;
+  }
+  /* 움직이지 않는 그림은 한 번만 그려 두고 다시 쓴다. (x, y, w, h)는 그림이 들어가는 넉넉한 칸 */
+  const BAKED = new Map();
+  function baked(key, x, y, w, h, draw) {
+    let c = BAKED.get(key);
+    if (!c) {
+      c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const g = c.getContext('2d'),
+        q0 = qc,
+        e0 = ec;
+      g.translate(-x, -y);
+      qc = ec = g;
+      try {
+        draw();
+      } finally {
+        qc = q0;
+        ec = e0;
+      }
+      BAKED.set(key, c);
+    }
+    ec.drawImage(c, x, y);
+  }
+  function vnoise0(seed) {
     const g = [];
     let s = seed;
     for (let i = 0; i < 256; i++) {
@@ -74723,6 +74829,9 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   function castleOnRidge(id) {
     const [x, b] = castlePos()[id];
     castleE(x, b, id);
+    baked('ridge:' + id, x - 25, 0, 51, 120, () => ridgeRock(x, b));
+  }
+  function ridgeRock(x, b) {
     const C = ['#5a5c96', '#484a84', '#383a6e'];
     for (let xx = x - 24; xx <= x + 24; xx++) {
       const dx = (xx - x) / 24,
@@ -74818,7 +74927,12 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     const done = T - r;
     return done <= 0 ? 1 : r === 1 ? 3 : 2;
   }
+  /* 폐허는 움직이지 않으므로 한 번만 그린다. 공사 중에는 일꾼과 기중기가 움직여서 매번 그린다 */
   function ruinE(x, B, w, h, rh, o, k) {
+    if (siteStage(k)) ruinE0(x, B, w, h, rh, o, k);
+    else baked('ruin:' + k, x - 90, B - 110, 180, 140, () => ruinE0(x, B, w, h, rh, o, k));
+  }
+  function ruinE0(x, B, w, h, rh, o, k) {
     const st = siteStage(k),
       l = Math.round(x - w / 2),
       r = l + w,
@@ -75522,10 +75636,10 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     castleOnRidge('emerald');
     castleOnRidge('ruby');
     ec.drawImage(nearRidgeE, 0, 0);
-    wallTop(80, 14);
-    for (const tx of [120, 240, 360]) {
-      roundTower(tx, 62, 94, 16);
-    }
+    baked('backwall', 0, 30, EW, 80, () => {
+      wallTop(80, 14);
+      for (const tx of [120, 240, 360]) roundTower(tx, 62, 94, 16);
+    });
     const D3 = [];
     const add = (y, f) => D3.push({ y, f });
     // 집
@@ -75983,7 +76097,9 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       [150, 100, 22],
       [206, 218, 20],
     ].forEach(([x, y, h], i) =>
-      add(y - 70, () => withS(x, y, BS, () => treeE3(x, y, h, i % 2 ? '#a8c8ff' : '#d4b4ff', i % 2 ? '#5a6ac8' : '#7a48c0'))),
+      add(y - 70, () => withS(x, y, BS, () =>
+          baked('tree:' + i, x - 40, y - 60, 80, 80, () => treeE3(x, y, h, i % 2 ? '#a8c8ff' : '#d4b4ff', i % 2 ? '#5a6ac8' : '#7a48c0')),
+        )),
     );
     [
       [214, 176],
@@ -76091,8 +76207,10 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       }
       lvDeco(x, 220, Math.min(b.cannon, b.wall + 1), 'cannon');
     }
-    roundTower(10, 96, 270, 22);
-    roundTower(470, 96, 270, 22);
+    baked('sidetower', 0, 60, EW, EH - 60, () => {
+      roundTower(10, 96, 270, 22);
+      roundTower(470, 96, 270, 22);
+    });
     for (let i = 0; i < 16; i++) {
       const a = t * 0.4 + i * 2.1;
       Q(
@@ -81841,6 +81959,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   sgBind();
   let last = performance.now();
   function loop(now) {
+    if (G.mode === 'hamlet' && now - last < 12) return void requestAnimationFrame(loop);
     fitCv();
     if (D && G.mode === 'defense') {
       const dts = Math.min(0.05, (now - last) / 1000),
@@ -81962,6 +82081,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     else if (inn) drawInnAll();
     else if (wait) drawWaitAll();
     else drawHamletE();
+    if (TITLE.on) return void requestAnimationFrame(loop);
     ctx.imageSmoothingEnabled = false;
     {
       const z = def && D && D.zoom > 1.001 ? D.zoom : 1;
