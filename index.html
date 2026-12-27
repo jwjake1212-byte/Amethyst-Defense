@@ -2104,7 +2104,7 @@ KIT.alex = {
     join: [
       '콜! 어디야, 적? 짐? 칼만 있으면 돼!',
       '좋아, 오늘부터 우리 한 식구다! 한 명도 안 잃을 거야. 알았지? 한 명도!',
-      '계약서는 안 읽었어! 도장은 찍었어! 가자!',
+      '계약서 읽고 도장 찍으라고? 이미 찍었는데? 자, 가자!',
     ],
     no: ['에이, 김빠져! 방금까지 들떴는데!', '음, 아니! 감이 안 와! 난 감으로 살거든!', '야, 더 화끈하게 불러 봐! 화끈하게!'],
   },
@@ -10250,7 +10250,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     aegis: ['금강 방패', 'rh', 'tank', 4, { atk: 0.16, def: 0.19, hp: 0.32 }, 'tower', ['#f0faff', '#8ac0e8', '#3a5a8a', '#ffd36a', '#4a88ff'], { g: 180, ore: 8, ess: 1 }, 1],
     lantern: ['영혼 등불', 'lh', 'mage', 3, { atk: 0.06, hp: 0.12, res: 0.06 }, 'lantern', ['#ffb04a', '#c06a20', '#3a2a3a', '#c8a050', '#ffe27a', '#fffbe0'], { g: 150, ess: 3, mob: { coal: 6 } }, 2],
     /* ---- 머리: 대장간 ---- */
-    band: ['붉은 머리띠', 'head', 'dps', 1, { crit: 0.02, atk: 0.02 }, 'band', ['#f05a5a', '#a02838', '#5a1420', '#ffd36a'], { g: 45, ore: 1 }, 0],
+    band: ['붉은 머리띠', 'head', 'dps', 1, { crit: 0.02, atk: 0.02 }, 'band', ['#f05a5a', '#a02838', '#5a1420', '#ffd36a'], { g: 45, ore: 3 }, 0],
     lhood: ['가죽 두건', 'head', 'any', 1, { hp: 0.04 }, 'hood', ['#b07a4a', '#7a5030', '#3a2418', '#e0b070'], { g: 40, ore: 1 }, 0],
     ihelm: ['강철 투구', 'head', 'tank', 2, { def: 0.03, hp: 0.05 }, 'helm', ['#e4e8f4', '#8c96b0', '#3a3048', '#c8a050', '#8ad8ff'], { g: 90, ore: 4 }, 1],
     what: ['별빛 마법모자', 'head', 'mage', 2, { atk: 0.05, res: 0.03 }, 'hat', ['#6a5ad8', '#3a2e90', '#2a2060', '#ffd36a', '#fff6c0'], { g: 90, ess: 2 }, 1],
@@ -10346,11 +10346,13 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     dialance: ['금강 랜스', 'rh', 'tank', 5, { atk: 0.34, def: 0.08 }, 'lance', ['#ffffff', '#a8d8ff', '#3a4a78', '#ffd36a', '#4a88ff']],
     sapboots: ['바람걸음 구두', 'feet', 'any', 5, { mv: 0.2, as: 0.08 }, 'shoes', ['#8ab8ff', '#2444a0', '#142460', '#ffd36a', '#ffffff']],
   };
-  const PCTN = { atk: '공격', hp: '체력', def: '방어', crit: '치명타', as: '공격 속도', mv: '이동 속도', res: '스트레스 저항' };
-  const gearTxt = s =>
+  /* 장비에 적히는 이름. 숫자 1 = 1%. 공격은 무기 생김새에 따라 다르게 부른다 */
+  const PCTN = { atk: '공격력', hp: '생명력', def: '경도', crit: '예리함', as: '날램', mv: '발놀림', res: '정신력' },
+    ATKN = { os: '절삭력', gs: '절삭력', dd: '절삭력', ds: '절삭력', kt: '절삭력', hv: '절삭력', bl: '타격력', gl: '타격력', ls: '타격력', ss: '타격력', pl: '관통력', bow: '관통력', gun: '관통력', qv: '관통력', st: '마력', mg: '마력', bk: '마력' };
+  const gearTxt = (s, ty) =>
     Object.keys(PCTN)
       .filter(k => s[k])
-      .map(k => `${PCTN[k]} ${s[k] > 0 ? '+' : '−'}${Math.round(Math.abs(s[k]) * 100)}%`)
+      .map(k => `${k === 'atk' && ATKN[ty] ? ATKN[ty] : PCTN[k]} ${s[k] > 0 ? '+' : '−'}${Math.round(Math.abs(s[k]) * 1000) / 10}`)
       .join(' · ');
   const ITEMS = {};
   for (const k in GEAR) {
@@ -10651,12 +10653,43 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   ITEMS.qmulti.ar = 'multi';
   for (const k in ITEMS) {
     const it = ITEMS[k];
+    /* 좋은 장비일수록 재료가 많이 든다 (신화와 아다만티움은 따로 정한 값) */
+    if (it.cost && !it.set && !it.adam) {
+      const f = [1, 1, 1.3, 1.8, 2.5, 3.2][it.rr],
+        c = it.cost;
+      c.g = Math.round((c.g * [1, 1, 1.2, 1.5, 2, 2.5][it.rr]) / 5) * 5;
+      for (const m of ['ore', 'ess', 'relic']) if (c[m]) c[m] = Math.round(c[m] * f);
+      if (c.mob) c.mob = Object.fromEntries(Object.entries(c.mob).map(([a, n]) => [a, Math.round(n * [1, 1, 1, 1.2, 1.4, 1.6][it.rr])]));
+    }
     if (!it.ty) continue;
+    {
+      const a = gearTxt(it);
+      if (it.t.startsWith(a)) it.t = gearTxt(it, it.ty) + it.t.slice(a.length);
+    }
     it.two = WTY[it.ty][1];
     it.dual = WTY[it.ty][2];
     if (it.ar) it.t += ' · ' + ARN[it.ar];
     if (it.sp) it.t += ' · ' + SPN[it.sp];
   }
+  /* 재료를 더 바쳐 만든 장비: 이름 뒤에 +1~+5 가 붙고 능력치가 3%씩 오른다. 'sword+2' 같은 이름을 처음 찾을 때 만들어 둔다 */
+  const gBase = k => k.replace(/\+\d$/, ''),
+    GQ = 0.03;
+  Object.setPrototypeOf(
+    ITEMS,
+    new Proxy(Object.prototype, {
+      get(t, k) {
+        const m = typeof k === 'string' && /^(.+)\+([1-5])$/.exec(k);
+        if (!m || !Object.hasOwn(ITEMS, m[1])) return t[k];
+        const a = ITEMS[m[1]],
+          v = 1 + GQ * m[2],
+          it = { ...a, n: `${a.n} +${m[2]}`, q: +m[2] };
+        for (const s in PCTN) if (a[s]) it[s] = Math.round(a[s] * v * 1000) / 1000;
+        it.t = gearTxt(it, it.ty) + a.t.slice(gearTxt(a, a.ty).length);
+        Object.defineProperty(ITEMS, k, { value: it, enumerable: false });
+        return it;
+      },
+    }),
+  );
   const tyTxt = k => (ITEMS[k].ty ? WTY[ITEMS[k].ty][0] + (ITEMS[k].two && !/양손|쌍수/.test(WTY[ITEMS[k].ty][0]) ? '(양손)' : '') : SLOTN[ITEMS[k].slot]);
   /* 오른손 r 과 왼손 l 을 함께 들 수 있는지 */
   const handOk = (r, l) => !r || !l || (!ITEMS[r].two && (ITEMS[r].ty === 'bow') === (ITEMS[l].ty === 'qv'));
@@ -10820,7 +10853,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     }
   }
   ITEMS.holy.adam = 5;
-  ITEMS.holy.t = '공격 +30% · 체력 +15% · 4번째 공격마다 빛의 검기 (앞쪽 일직선 적 모두 · 비행 적 포함 · 공격력 150%) · 검기가 적중하면 체력 회복';
+  ITEMS.holy.t = '절삭력 +30 · 생명력 +15 · 4번째 공격마다 빛의 검기 (앞쪽 일직선 적 모두 · 비행 적 포함 · 공격력 150%) · 검기가 적중하면 체력 회복';
 
   /* 용병이 낀 장비 */
   const gearOf = o => o.gear || (o.gear = {}),
@@ -12752,7 +12785,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       no: '고통 없음',
     },
     { k: 'inj', n: '치료실', d: '부상을 고친다 · 다음 습격 체력 100%', c: 30, col: '#ffb070', ok: o => o.inj > 0, no: '부상 없음' },
-    { k: 'rest', n: '안식의 방', d: '깊이 쉰다 · 스트레스 −60', c: 50, col: '#9df0c8', ok: o => o.stress >= 20, no: '스트레스 20 미만' },
+    { k: 'rest', n: '안식의 방', d: '깊이 쉰다 · 스트레스 −60 · 지난 출전이 풀린다', c: 50, col: '#9df0c8', ok: o => o.stress >= 20 || o.run > 0, no: '지치지 않음' },
   ];
   /* 소모용 값: 달이 갈수록 처음 값의 5%씩 오른다 */
   const conMul = () => 1 + 0.05 * (((G && G.month) || 1) - 1),
@@ -12798,7 +12831,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       X.spick && X.spick.startsWith(r.k + ':')
         ? (() => {
             const el = ids.filter(id => r.ok(G.heroes[id]) && (!sWhere(id) || sWhere(id)[0].k !== r.k));
-            return `<div style="margin-top:8px;border-top:1px solid #3a2a1a;padding-top:6px"><div style="font-size:11px;color:#c8b890;margin-bottom:4px">누구를 맡길까?</div>${el.length ? `<div style="display:flex;gap:4px;flex-wrap:wrap">${el.map(id => `<button data-spickh="${id}" ${G.gold >= sCost(r) ? '' : 'disabled'} title="${HEROES.find(x => x.id === id).n}" style="width:40px;height:44px;background:#1a120c;border:1px solid #6a5034;cursor:pointer;padding:0"><img src="${heroImg(id)}" alt="" style="width:32px;height:36px;image-rendering:pixelated"></button>`).join('')}</div>` : `<div style="font-size:11px;color:#7a6a5a">${{ aff: '고통에 빠진 용병이 없습니다', inj: '부상당한 용병이 없습니다 (습격에서 기절하면 부상)', rest: '스트레스 20 이상인 용병이 없습니다' }[r.k]}</div>`}</div>`;
+            return `<div style="margin-top:8px;border-top:1px solid #3a2a1a;padding-top:6px"><div style="font-size:11px;color:#c8b890;margin-bottom:4px">누구를 맡길까?</div>${el.length ? `<div style="display:flex;gap:4px;flex-wrap:wrap">${el.map(id => `<button data-spickh="${id}" ${G.gold >= sCost(r) ? '' : 'disabled'} title="${HEROES.find(x => x.id === id).n}" style="width:40px;height:44px;background:#1a120c;border:1px solid #6a5034;cursor:pointer;padding:0"><img src="${heroImg(id)}" alt="" style="width:32px;height:36px;image-rendering:pixelated"></button>`).join('')}</div>` : `<div style="font-size:11px;color:#7a6a5a">${{ aff: '고통에 빠진 용병이 없습니다', inj: '부상당한 용병이 없습니다 (습격에서 기절하면 부상)', rest: '스트레스 20 이상이거나 지난 습격에 나간 용병이 없습니다' }[r.k]}</div>`}</div>`;
           })()
         : so
           ? `<div style="font-size:11px;margin-top:6px;color:${r.ok(so) ? '#c8b890' : '#7a6a5a'}">${r.ok(so) ? (G.gold >= sCost(r) ? '빈 자리를 눌러 맡기기' : '금화 부족') : r.no}</div>`
@@ -12814,11 +12847,15 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
             return `<button data-shero="${id}" style="display:flex;gap:8px;align-items:center;text-align:left;padding:6px 8px;background:${on ? '#3a2a14' : '#150e0a'};border:2px solid ${on ? '#ffd36a' : '#3a2a1a'};color:#e8dcc0;cursor:pointer;min-width:220px;flex:1">
       <img src="${heroImg(id)}" alt="" style="width:34px;height:38px;image-rendering:pixelated;${w ? 'opacity:.45' : ''}"><span style="display:flex;flex-direction:column;gap:3px;min-width:0">
       <b style="font-size:13px;color:${RC[h.r].col}">${h.n}</b><span style="font-size:11px;color:#a89878">스트레스 ${o.stress} ${sPips(o.stress)}</span>
-      <span style="font-size:11px">${o.aff ? `<b style="color:#ff6a6a">${o.aff}</b> ` : ''}${(o.scar || []).map(k => `<b style="color:#b8a8ff">${k}</b> `).join('')}${o.inj ? `<b style="color:#ffb070">부상 ${o.inj}주</b> ` : ''}${w ? `<span style="color:${w[0].col}">· ${w[0].n}에 맡김</span>` : ''}${!o.aff && !o.inj && !w ? '<span style="color:#6a5a4a">이상 없음</span>' : ''}</span></span></button>`;
+      <span style="font-size:11px">${o.aff ? `<b style="color:#ff6a6a">${o.aff}</b> ` : ''}${(o.scar || []).map(k => `<b style="color:#b8a8ff">${k}${k === '혼돈' ? ` 치료 ${o.scarP || 0}/${SCAR_N}` : ''}</b> `).join('')}${o.run > 0 ? '<b style="color:#ff9a5a">지난 출전</b> ' : ''}${o.inj ? `<b style="color:#ffb070">부상 ${o.inj}주</b> ` : ''}${w ? `<span style="color:${w[0].col}">· ${w[0].n}에 맡김</span>` : ''}${!o.aff && !o.inj && !w ? '<span style="color:#6a5a4a">이상 없음</span>' : ''}</span></span></button>`;
           })
           .join('')
       : '<p class="hint">용병이 없습니다.</p>';
     return `<div style="background:#0e0906;border:2px solid #3a2a1a;padding:10px;margin-top:6px">
+    ${ids
+      .filter(id => (G.heroes[id].scar || []).includes('혼돈'))
+      .map(id => `<div style="font-size:13px;line-height:1.5;color:#d8c8ff;margin-bottom:8px;word-break:keep-all"><b>${HEROES.find(x => x.id === id).n}의 혼돈</b> · 정화의 제단에 ${SCAR_N}번 맡기면 사라져요 <span style="letter-spacing:3px;color:#c9a3ff">${'◆'.repeat(G.heroes[id].scarP || 0)}<span style="color:#5a4a78">${'◇'.repeat(Math.max(0, SCAR_N - (G.heroes[id].scarP || 0)))}</span></span> ${G.heroes[id].scarP || 0}/${SCAR_N}</div>`)
+      .join('')}
     ${ids.some(id => (G.heroes[id].scar || []).includes('트라우마')) ? '<div style="font-size:13px;line-height:1.5;color:#b8a8ff;margin-bottom:8px;word-break:keep-all"><b>트라우마</b>는 성소에서 지울 수 없어요. 전투 기지소에서 대화하며 마음을 열어 주세요.</div>' : ''}
     <div style="display:flex;gap:8px;flex-wrap:wrap">${SROOM.map(room).join('')}</div>
     <div style="font-size:13px;color:#c8a870;margin:12px 0 6px;letter-spacing:1px">용병</div><div style="display:flex;gap:6px;flex-wrap:wrap">${roster}</div></div>`;
@@ -12853,7 +12890,8 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
         }
         if (r.k === 'rest') {
           o.stress = Math.max(0, o.stress - 60);
-          news(`성소: ${n}이(가) 깊이 쉬었습니다 (스트레스 −60)`, 'good');
+          o.run = 0;
+          news(`성소: ${n}이(가) 깊이 쉬고 쌩쌩해졌습니다 (스트레스 −60)`, 'good');
         }
       });
   }
@@ -13053,7 +13091,8 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       if (kind === 'rest') {
         G.gold -= sCost(SROOM.find(q => q.k === 'rest'));
         o.stress = Math.max(0, o.stress - 60);
-        news(`${n}이(가) 성소에서 깊이 쉬었습니다`, 'good');
+        o.run = 0;
+        news(`${n}이(가) 성소에서 깊이 쉬고 쌩쌩해졌습니다`, 'good');
       }
     } else if (d.stuff != null) {
       const s = X.shards.splice(+d.stuff, 1)[0],
@@ -13740,6 +13779,18 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   }
   function trapPickClick(e) {
     return e.target && (e.target.id === 'tpick' || e.target.id === 'tplace');
+  }
+  /* 새로 만든 바리케이드는 다른 창이 모두 닫히면 바로 배치 화면을 띄운다 */
+  let trapT = 0;
+  function trapAsk() {
+    clearInterval(trapT);
+    let n = 0;
+    trapT = setInterval(() => {
+      if (++n > 240 || !G || G.over || G.tut) return clearInterval(trapT);
+      if (MODAL || TB || svBusyN || G.mode !== 'hamlet' || G.view === 'inn' || document.getElementById('marchModal') || (VNS && VNS.el)) return;
+      clearInterval(trapT);
+      openTrapPlace();
+    }, 250);
   }
   function openTrapPlace() {
     const X = exInit();
@@ -15164,7 +15215,11 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     let n = Math.min(5, 2 + G.bld.inn),
       n3 = 0; // 이번 주에 새로 온 3성
     G.met = G.met || {};
-    for (const c of G.cands) if (!c.env && c.id !== 'rubp') G.met[c.id] = { l: c.like, k: !!c.known };
+    if (!G.metV) {
+      G.metV = 1; // 예전 저장: 얼굴만 스친 사람은 지운다
+      for (const k in G.met) if (!G.met[k].k) delete G.met[k];
+    }
+    for (const c of G.cands) if (!c.env && c.id !== 'rubp' && (c.known || G.met[c.id])) G.met[c.id] = { l: c.like, k: !!c.known };
     rubJoin();
     G.cands = G.cands.filter(c => c.id === 'rubp' || (!c.env && c.like >= 20 && Math.random() < 0.6 && !G.heroes[c.id]));
     for (const c of G.cands) {
@@ -15315,11 +15370,13 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   async function offer(ci, ratio) {
     const c = G.cands[ci];
     if (!c || c.blocked) return;
+    const sure = ratio === 'ask' && c.like >= 100;
+    if (ratio === 'ask') ratio = 1;
     const sal = Math.round((c.ask * ratio) / 5) * 5,
       h = HEROES.find(x => x.id === c.id);
     const ocP0 = offerChance(c, ratio),
       ocP = ocP0 > 0.65 ? Math.max(0.9, ocP0) : ocP0;
-    if (Math.random() < ocP) {
+    if (sure || Math.random() < ocP) {
       const adO = c.adm && G.heroes[c.id];
       G.heroes[c.id] = adO || { ...hInit(), tr: c.tr, sal, like: Math.min(100, c.like + (ratio > 1 ? Math.round((ratio - 1) * 40) : 0)) };
       if (G.squad.length < 4 && !G.squad.includes(c.id)) G.squad.push(c.id);
@@ -17295,6 +17352,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     G.inv = [];
     G.mob = {}; // 몬스터 재료
     G.seenG = {}; // 한 번이라도 얻은 장비
+    G.seenR = {}; // 한 번이라도 만들어 본 장비 (재료 개수를 안다)
     G.craft = []; // 만드는 중인 장비 { k 장비, w 남은 주, m 전체 주 }
     G.met = {}; // 여관에서 만났던 용병 { l 호감, k 성격을 아는지 }
     G.dropDry = 0;
@@ -18312,6 +18370,15 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     } catch (_) {}
     render();
   }
+  /* 왕국에 할 수 있는 일: 왕국 창과 진군 지도에서 함께 쓴다 */
+  const kBtns = id => {
+    const k = G.K[id];
+    return `<div class="row">${k.st === 'peace' ? `<button class="btn" data-ka="ally" ${k.cd <= 0 ? '' : 'disabled'}>동맹 제안${k.cd > 0 ? ` (${k.cd}주 뒤)` : ''}</button>` : ''}
+      ${k.st === 'peace' && FAR.includes(id) && !k.tr ? `<button class="btn" data-ka="tr" ${k.rel >= 40 ? '' : 'disabled'}>교역 맺기${k.rel >= 40 ? '' : ' (관계 40부터)'}</button>` : ''}
+      ${k.st === 'war' ? `<button class="btn" data-ka="peace" ${G.gold >= 100 + 20 * G.month && k.cd <= 0 ? '' : 'disabled'}>평화 협상 <span class="ic gold"></span>${100 + 20 * G.month}</button>` : ''}
+      ${k.st === 'ally' ? `<button class="btn" data-ka="break">동맹 끊기</button>` : ''}
+      ${k.st === 'peace' || k.st === 'ally' ? `<button class="btn" data-ka="war" style="border-color:#c8505a;color:#ffb0a8">전쟁 선포</button>` : ''}</div>`;
+  };
   function kGiftUI(id) {
     const k = G.K[id];
     if (k.st === 'war' || k.st === 'vassal') return '';
@@ -18656,7 +18723,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       }
       {
         let cr = 0;
-        for (let i = 0; i < n; i++) if (Math.random() < 0.005) cr++;
+        for (let i = 0; i < n; i++) if (Math.random() < 0.0015) cr++;
         if (cr) {
           G.core = (G.core || 0) + cr;
           news(`원정대가 보스 영핵 ${cr}개를 찾아 왔습니다!`, 'good');
@@ -19221,7 +19288,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     await dialog(
       '에메랄드의 왕이 떠났다',
       o
-        ? `${emqPic(3)}<p>새벽에 검은 리본을 맨 새가 창가에 앉았습니다. 왕녀는 편지를 끝까지 읽고, 접고, 다시 펼쳤습니다.</p><p>"…알고 있었어요. 계단을 못 오르시게 됐을 때부터요. 그런데 아는 거랑 듣는 거는 다르네요."</p>${late || (v.ek || 0) >= 3 ? '' : '<p>편지 안에는 봉투가 하나 더 있었습니다. 받는 사람은 "모두"였습니다. 왕녀가 그것을 당신에게 맡겼습니다.</p>'}<p class="dim">왕녀 스트레스 +20</p>`
+        ? `${emqPic(3)}<p><b>에메랄드의 왕, 왕녀의 아버지가 세상을 떠났습니다.</b></p><p>왕녀는 부고를 끝까지 읽고도 한동안 편지를 놓지 못했습니다.</p><p>"…알고 있었어요. 계단을 못 오르시게 됐을 때부터요. 그런데 아는 거랑 듣는 거는 다르네요."</p>${late || (v.ek || 0) >= 3 ? '' : '<p>왕이 백성 모두에게 남긴 마지막 편지도 함께 왔습니다. 왕녀는 그 편지를 당신에게 맡겼습니다.</p>'}<p class="dim">왕녀 스트레스 +20</p>`
         : `<img class="evpic" src="${evPic('protest', 'emerald')}" alt=""><p>에메랄드에서 온 편지에 검은 리본이 묶여 있었습니다. 늙은 왕이 잠든 채로 세상을 떠났다고 합니다.</p><p class="dim">삼십 년 만에 왕좌가 비었습니다.</p>`,
       [o ? '곁에 앉아 있는다' : '편지를 접는다'],
       'em',
@@ -19558,23 +19625,25 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       const k = G.K[s];
       h =
         head(`${MKD[s].no}. ${KD[s].name}`, LORE[s]() + '.', MKD[s].c) +
-        `${STN[k.st]} · 관계 ${k.rel > 0 ? '+' : ''}${k.rel}${k.st === 'war' ? `<br>수도를 함락하면 속국이 됨 · <b style="color:#ffd36a">금화 ${WARG[s]} · 보스 영핵 +${WARC[s]}</b>` : ''}<div class="row" style="margin-top:8px">${VLAND[s] ? b(`${VLAND[s].n} 방문하기${vWhy(s) ? ` · ${vWhy(s)}` : ` <span class="ic gold"></span>${VCOST}`}`, 'vis', { main: 1, off: !!vWhy(s), st: 'width:100%;justify-content:center' }) : ''}${b('외교하기', 'dip')}${k.st === 'peace' || k.st === 'ally' ? b('전쟁 선포', 'war', { st: 'border-color:#c8505a;color:#ffb0a8' }) : ''}</div>`;
+        `${STN[k.st]} · 관계 ${k.rel > 0 ? '+' : ''}${k.rel}${k.st === 'war' ? `<br>수도를 함락하면 속국이 됨 · <b style="color:#ffd36a">금화 ${WARG[s]} · 보스 영핵 +${WARC[s]}</b>` : ''}<div class="row" style="margin-top:8px">${VLAND[s] ? b(`${VLAND[s].n} 방문하기${vWhy(s) ? ` · ${vWhy(s)}` : ` <span class="ic gold"></span>${VCOST} · 1주`}`, 'vis', { main: 1, off: !!vWhy(s), st: 'width:100%;justify-content:center' }) : ''}</div>${k.st === 'vassal' ? `<p style="margin:8px 0 0;font-size:13px">매주 금화 +${empTax(s)} · ${exTxt(kGive(s, 2))}</p>` : `<p style="margin:8px 0 0;font-size:13px;color:#b8aed0;word-break:keep-all">${KP[s].trait}${k.st === 'ally' ? `<br>${KD[s].ally}` : k.st === 'peace' && k.rel > 70 ? `<br>동맹 가능성: <b>${chanceWord(allyChance(s))}</b>` : ''}</p>${kBtns(s)}${kGiftUI(s)}`}`;
     }
     if (s === 'o2' && i < M.obs) h += capUI();
     else if (G.cap && capN() < 5) h += `<div style="margin-top:10px">${b(G.cap.j ? `수도 재건 중 · ${CAPJ[G.cap.j.k].n} ${G.cap.j.w}주` : `수도 재건하기 ${capN()}/5`, '@o2', { st: 'width:100%;justify-content:center;border-color:#c9a3ff' })}</div>`;
     if (s === 'o9' && i === M.obs) h += finStars();
     if (s === 'o0')
       h += `<div style="margin-top:10px;border:1px solid #6a5ab0;background:#241b40;padding:8px 10px;font-size:13px;line-height:1.5;word-break:keep-all"><b style="color:#ffd36a">카드 전투</b> · 카드를 골라 싸우고, 병사는 화살 다발 같은 아이템을 날라 줘요.<div style="margin-top:6px">${b('카드 전투 연습', 'prac', { off: !marchHeroes().length, st: 'border-color:#ffd36a' })}</div></div>`;
+    if (MCL[s] && !marchCan(s))
+      h += `<div style="margin-top:10px;border:1px solid #8a6a3a;background:#2a2030;padding:8px 10px;font-size:13px;line-height:1.5;word-break:keep-all"><b style="color:#ffb060">공성추와 함께</b> · 카드로 싸우며 공성추를 성문까지 밀고, 성 안의 우두머리와 싸워요.</div>`;
     const why = marchCan(s);
     if (why) {
       if (KD[s] || (M.wi === wkI() && s !== 'ame' && !(ob && obsHas(i))) || (ob && i > M.obs))
         h += `<p style="color:#a89cc0;font-size:13px;margin:10px 0 0">${why}</p>`;
       return h;
     }
-    need = s === 'o0' ? TB_NEED : marchNeed(s);
+    need = s === 'o0' ? TB_NEED : MCL[s] ? MCL[s].need : marchNeed(s);
     const fa = s === 'o9' && finAw(),
       hs = fa ? FIN11.filter(id => G.heroes[id]) : marchHeroes(),
-      pw = s === 'o0' ? tbPow(M.n, M.sq) : fa ? marchPow(M.n, 1, hs) : marchPow(M.n, M.sq),
+      pw = s === 'o0' || MCL[s] ? tbPow(M.n, M.sq) : fa ? marchPow(M.n, 1, hs) : marchPow(M.n, M.sq),
       [dt, cc] = marchDiff(pw, need),
       c = clamp(pw / need / 2, 0.04, 1);
     h += `<div style="margin-top:12px;border-top:1px solid #4a3f7a;padding-top:10px"><div class="row" style="margin:0;justify-content:space-between"><span>병사 <small style="color:#b8aed0">(쉬는 병사 ${free} · 나머지는 예비로)</small></span><span style="display:inline-flex;gap:6px;align-items:center">${b('−', 'n-', { off: M.n <= 0 })}<b style="min-width:30px;text-align:center">${M.n}</b>${b('+', 'n+', { off: M.n >= free })}${b('전부', 'n*', { off: M.n >= free })}</span></div>
@@ -19750,7 +19819,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     news('이제 성문에서 <b>진군</b>할 수 있습니다! 성문을 눌러 보세요', 'good');
     render();
   }
-  function openMarch() {
+  function openMarch(to) {
     if (!marchOn() || G.mode !== 'hamlet' || MODAL) return;
     let el = document.getElementById('marchModal');
     if (!el) {
@@ -19771,6 +19840,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       delete G.capJump;
       M.sel = 'o2'; // 되찾은 직후에는 수도 재건을 먼저 보여 준다
     }
+    if (KD[to]) M.sel = MRV = to;
     if (!M.n) M.n = Math.max(0, idleS());
     try {
       SFX.ui();
@@ -19792,6 +19862,16 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     }
     if (e.target.id === 'marchModal') {
       closeMarch();
+      return;
+    }
+    const ka = e.target.closest('[data-ka]'),
+      kg = e.target.closest('[data-kg]');
+    if (ka || kg) {
+      const id = marchS().sel;
+      if ((ka || kg).disabled || MODAL || !KD[id]) return;
+      if (ka) await kAct(id, ka.dataset.ka);
+      else kGift(id, kg.dataset.kg);
+      if (document.getElementById('marchModal')) drawMarch();
       return;
     }
     const b = e.target.closest('[data-mr]');
@@ -19827,12 +19907,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     else if (a === 'n+') M.n++;
     else if (a === 'n*') M.n = idleS();
     else if (a === 'sq') M.sq = !M.sq;
-    else if (a === 'dip') {
-      closeMarch();
-      sel = s;
-      render();
-      return;
-    } else if (a === 'vis') {
+    else if (a === 'vis') {
       closeMarch();
       return void visit(s);
     } else if (a === 'war') {
@@ -19847,7 +19922,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       M.wi = wkI();
       if (el) el.remove();
       await obsIn(s);
-      const r = s === 'o0' ? await tbRun(n, h) : s === 'o9' ? await finGo(n, h) : await sgRun(s, n, h);
+      const r = s === 'o0' ? await tbRun(n, h) : s === 'o9' ? await finGo(n, h) : await tbRun(n, h, { mch: s });
       if (r.tb) {
         for (const id in r.str) if (G.heroes[id]) G.heroes[id].stress = r.str[id];
         for (const id of r.dead) await tbBury(id);
@@ -24624,7 +24699,9 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       q = s => el.querySelector(s),
       L = VLAND[VNS.map || VNS.id];
     q('.vnt b').textContent = /^home/.test(VNS.sc) ? '우리 영지' : L.n;
-    q('.vnt span').innerHTML = VNS.step ? `남은 발걸음 ${VNS.step}` : '';
+    q('.vnt span').innerHTML =
+      (VNS.who && VPPL[VNS.who] && VNS.id && KHERO[VNS.who] === VNS.id && !G.heroes[VNS.who] && !vHid(VNS.who) ? `<em style="font-style:normal;color:#ff9ad8">${vNm(VNS.who)} 호감 ${vP(VNS.who).t}/100</em> &nbsp; ` : '') +
+      (VNS.step ? `남은 발걸음 ${VNS.step}` : '');
     const im = q('.vns img');
     im.hidden = !img;
     const sl = img && VSIL && HART.sapas.includes(img) && vHid('sapas');
@@ -24682,7 +24759,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
           if (VNS.who && c[1]) vGive(VNS.who, c[1]);
           if (x.join) out.join = 1;
           if (x.stop) out.stop = 1;
-          const g = [c[1] && VNS.who ? `${vNm(VNS.who)} 신뢰 ${c[1] > 0 ? '+' : ''}${c[1]}` : '', x.rel ? `관계 +${x.rel}` : '', x.stress ? `주민 스트레스 ${x.stress}` : '', ...Object.entries(x.mat || {}).map(([m, n]) => `${EXN[m] || '고대 유물'} +${n}`), x.get ? `금화 +${x.get}` : '', x.lose ? `금화 −${x.lose}` : ''].filter(Boolean);
+          const g = [c[1] && VNS.who ? `${vNm(VNS.who)} 호감 ${c[1] > 0 ? '+' : ''}${c[1]}` : '', x.rel ? `관계 +${x.rel}` : '', x.stress ? `주민 스트레스 ${x.stress}` : '', ...Object.entries(x.mat || {}).map(([m, n]) => `${EXN[m] || '고대 유물'} +${n}`), x.get ? `금화 +${x.get}` : '', x.lose ? `금화 −${x.lose}` : ''].filter(Boolean);
           if (g.length) toast(g.join(' · '), '#d8f0ff');
           await run(c[2] || []);
           if (out.stop) return;
@@ -24771,6 +24848,17 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     news(`${H.n}이(가) 합류했습니다!`, 'good');
     return H;
   }
+  /* 호감 100일 때의 대답: [동료가 되어 줘, 놀러 와] */
+  const VASK = {
+    diamond: ['…그 말을 기다렸는지도 모르겠다. 방패를 챙기겠다.', '놀러 오라는 말은 처음 들었다. …가겠다. 오래 머물러도 되는가.'],
+    opals: ['정말요? 셋이서 가도 돼요? 농담이에요. 하나만 갈게요. 아마도요!', '놀러 갔다가 눌러앉아도 되죠? 그럼 지금 출발!'],
+    aqua: ['하, 선장을 태우겠다고? 좋아. 대신 바다가 보고 싶어지면 데려다줘.', '놀러만 갈 것 같아? 짐은 벌써 싸 뒀어.'],
+    sapas: ['…그래. 네 옆이면 조용할 것 같아.', '놀러 가는 건 안 해 봤어. 가서 뭘 하면 돼? …그냥 있으면 된다고? 그럼 갈게.'],
+    rubp: ['당연하지! 그 말을 왜 이제야 해? 형한테는 내가 말할게!', '놀러 가면 대련도 있어? 있다고? 그럼 평생 놀러 간다!'],
+    garnetk: ['하하하! 식구가 되자는 말이구나! 좋다, 네 밥상에 내 자리도 놓아라!', '놀러 오라니 가야지! 술은 내가 지고 간다!'],
+    emq: ['저 이번엔 사절 말고, 그냥 저로 가도 되는 거죠? …네. 갈게요.', '놀러 가면 며칠이나 있어도 돼요? 아주 오래라고 해 줘요. 얼른요.'],
+    perid: ['그 말씀, 별에 적혀 있지 않아서 더 기쁩니다. 함께 가겠습니다.', '영지에서는 별이 잘 보입니까? …그렇다면 망원경을 챙기겠습니다.'],
+  };
   /* 한 사람을 찾아간다 (발걸음 하나) */
   async function vMeet(h) {
     const P = VPPL[h],
@@ -24816,7 +24904,17 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     }
     /* 이야기가 나아가지 않을 때: 가벼운 대화 */
     const note = { t: '조금 더 가까워지면 다른 이야기를 들을 수 있을 것 같다.', r: '교황청은 아직 우리를 낯설어한다. 나라 사이가 더 가까워져야 문이 열릴 것 같다. (관계 20)', a: '그는 무언가 결심한 얼굴이다. 두 나라가 동맹을 맺으면 달라질 것 같다.', h: '아직 때가 아닌 것 같다.', x: '' }[why] && ((P.note || {})[why] || { t: '조금 더 가까워지면 다른 이야기를 들을 수 있을 것 같다.', r: '교황청은 아직 우리를 낯설어한다. 나라 사이가 더 가까워져야 문이 열릴 것 같다. (관계 20)', a: '그는 무언가 결심한 얼굴이다. 두 나라가 동맹을 맺으면 달라질 것 같다.' }[why]);
-    if (note) await vnShow('', '', note, HART[h][0]);
+    if (p.t >= 100 && k.st !== 'war') {
+      const A = VASK[h];
+      VNS.plain = 1;
+      const z = await vnShow('', '', `${vNm(h)}의 마음이 활짝 열렸다. 무슨 말을 할까?`, HART[h][0], [{ t: '내 동료가 되어 줘' }, { t: '우리 영지에 놀러 와' }, { t: '오늘은 그냥 이야기만 한다' }]);
+      VNS.plain = 0;
+      if (z < 2) {
+        await vnShow(vNm(h), FINC[h] || '#ffd36a', A[z], HART[h][Math.min(2, HART[h].length - 1)]);
+        await joinEnd();
+        return;
+      }
+    } else if (note) await vnShow('', '', note, HART[h][0]);
     const T = shuffled(P.talk.map((_, i) => i).filter(i => (p.lt || []).indexOf(i) < 0)).slice(0, 3);
     VNS.plain = 1;
     const i = await vnShow('', '', `${vNm(h)}에게 무엇을 할까?`, HART[h][0], T.map(j => ({ t: P.talk[j][0], s: vCostT(P.talk[j][3]), off: !vCan(P.talk[j][3]) }))),
@@ -24828,7 +24926,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     if (x.rel && k.st !== 'vassal') k.rel = clamp(k.rel + x.rel, -100, 100);
     if (x.stress) G.stress = Math.max(0, G.stress + x.stress);
     vGive(h, q[1]);
-    toast(`${vNm(h)} 신뢰 +${q[1]}`, '#d8f0ff');
+    toast(`${vNm(h)} 호감 +${q[1]} (${p.t}/100)`, '#d8f0ff');
     await vnPlay(q[2]);
   }
   const vBar = h => {
@@ -24836,12 +24934,11 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       n = VPPL[h].ch.length;
     if (G.heroes[h]) return VPPL[h].roam ? '' : '함께하는 중';
     if (G.flags['dead_' + h]) return '';
-    return p.s ? `이야기 ${Math.min(p.s, n)}/${n} · 신뢰 ${p.t}` : '';
+    return p.s ? `이야기 ${Math.min(p.s, n)}/${n} · 호감 ${p.t}/100` : '';
   };
   const vWhy = id => {
-    const k = G.K[id],
-      v = vS(id);
-    return !VLAND[id] || !marchOn() ? 'x' : k.st === 'war' ? '전쟁 중에는 갈 수 없음' : v.wk === wkI() ? '이번 주에는 다녀옴' : G.gold < VCOST ? '여비 부족' : '';
+    const k = G.K[id];
+    return !VLAND[id] || !marchOn() ? 'x' : k.st === 'war' ? '전쟁 중에는 갈 수 없음' : G.week >= WK ? '이번 주는 습격이라 자리를 비울 수 없음' : G.gold < VCOST ? '여비 부족' : '';
   };
   /* ---------- 도시 지도: 건물을 눌러 들어간다 ---------- */
   function vnMap(L, at) {
@@ -25077,6 +25174,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       vnClose();
       render();
     }
+    await exWeekPass(); // 다녀오는 데 한 주가 걸린다
   }
   /* ============ 사파이어 무법항: 사람들과 이야기 ============
      누가: a 아쿠아마린 · s 사파이어 · f 항해사 · g 경비 · l 등대지기
@@ -27952,6 +28050,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       o.push(
         `${all ? `적 모두에게` : `적 하나에게`} ${k.hits ? `${dm(k.d)}씩 ${k.hits}${`번`}` : `약 ${dm(k.d)}`}`,
       );
+    if (k.hits > 1) o.push(`약점이면 금도 ${k.hits}칸${k.hits > 3 ? '(우두머리는 3칸)' : ''}`);
     if (k.half) o.push(`적 모두의 남은 체력을 절반으로 · 우두머리에게는 약 ${dm(3)}`);
     if (k.stun) o.push(`기절 1턴`);
     if (k.stun1) o.push(`가장 센 적 하나 기절`);
@@ -28124,6 +28223,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     return S.map[S.at.r + 1].filter(n => S.at.nx.has(n.l));
   };
   async function tbNext() {
+    if (TB && TB.mch) return mcNext();
     const S = TB,
       W = tbWays();
     let n;
@@ -28712,9 +28812,12 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       s = hStats(id),
       B = TBR[h.role],
       mx = Math.round(B.hp * Math.pow(s.hp / (ROLE[h.role].hp * 1.1), TB_E)),
-      hp = Math.round(mx * (o.inj ? 0.7 : 1));
+      hp = Math.round(mx * (o.inj ? 0.7 : 1)),
+      gs = gearSum(o),
+      s4 = Object.values(setCnt(o)).some(n => n >= 4) ? 1.15 : 1;
     return {
-      side: 1, tr: {}, trL: [], id, k: id, n: h.n, r: h.r, role: h.role, hp, max: mx, atk: B.at * Math.pow(s.atk / ROLE[h.role].atk, TB_E), def: s.def * 0.6, crit: s.crit, critD: s.critD || 2,
+      as: Math.min(0.5, gs.as * 1.5), mv: Math.min(0.3, gs.mv * 0.6), res: s.res || 0, // 날램: 한 번 더 때릴 확률 · 발놀림: 피할 확률 · 정신력: 덜 받는 스트레스
+      side: 1, tr: {}, trL: [], id, k: id, n: h.n, r: h.r, role: h.role, hp, max: mx, atk: B.at * Math.pow(s.atk / ROLE[h.role].atk, TB_E) * s4, def: s.def * 0.6, crit: s.crit, critD: s.critD || 2,
       str: TB.prac ? Math.min(40, o.stress || 0) : o.stress || 0, str0: o.stress || 0, tired: !TB.prac && tiredOf(id), row: h.role === 'tank' ? 0 : h.role === 'dps' ? 0.5 : 1, col: h.a,
     };
   }
@@ -28738,12 +28841,15 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   function tbFoe(k) {
     const E = TBE[k],
       S = TB,
-      ex = S.exp || S.fin ? 1 : 1 + 0.03 * Math.max(0, G.month - 15),
+      ex = S.exp || S.fin || S.mch ? 1 : 1 + 0.03 * Math.max(0, G.month - 15),
       hp = Math.round(TB_H0 * E.hp * S.hm * ex * RF(0.95, 1.05));
     return {
       side: -1, k, n: E.n || (E.boss ? `초소의 용광로` : MON[k].n), hp, max: hp, atk: TB_A0 * E.at * S.am * ex, def: 0, row: E.row, E, boss: E.boss, pat: 0,
     };
   }
+  /* 진군 구간마다 적의 체력 · 공격 */
+  const MCB_H = [0.5, 0.56, 0.6, 0.62],
+    MCB_A = [0.5, 0.54, 0.54, 0.6];
   function tbSpawn(ty) {
     const S = TB,
       r = S.room,
@@ -28765,9 +28871,24 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       }[ty];
     S.hm = (r === 1 ? 0.75 : 0.85 + 0.055 * r) * (ty === 'elite' ? 1.15 : 1);
     S.am = r === 1 ? 0.8 : 0.88 + 0.045 * r;
+    if (S.mch) {
+      const X = MCL[S.mch],
+        i = S.stg,
+        q = Math.pow(X.need / TB_NEED, 0.6) * tbPSc();
+      S.hm = MCB_H[i] * q;
+      S.am = MCB_A[i] * q;
+      const P = MCF[X.f],
+        c = S.carry || [],
+        L = ty === 'boss' ? [mcBoss(), mcMin()] : ty === 'gate' ? ['gate', ...pick(P).slice(-2)] : ty === 'elite' ? [...pick(P), mcMin()].slice(0, c.length ? 3 : 4) : pick(P);
+      S.u = S.u.filter(u => u.side > 0).concat([...L, ...(ty === 'boss' ? [] : c)].slice(0, 5).map(tbFoe));
+      if (ty === 'boss') tbLog('성문이 무너졌습니다. 성 안으로 들어갑니다!');
+      else if (c.length) tbLog('남은 적이 뒤쫓아왔습니다!');
+      S.carry = [];
+      return tbPlace();
+    }
     /* 쓰고 싶은 기술이 늘 손에 있지는 않으므로 적을 조금 약하게 */
-    S.hm *= 0.75;
-    S.am *= 0.65;
+    S.hm *= 0.6;
+    S.am *= 0.53;
     if (S.u.some(u => u.cap)) ((S.hm *= 0.86), (S.am *= 0.88)); // 대장이 빈자리를 채운 부대
     if (S.exp) {
       /* 직접 원정: 3월부터 가므로 초소보다 약하고, 달이 갈수록·곳마다·부대 수에 맞춰 달라진다 */
@@ -28800,6 +28921,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   }
   /* 화면 자리 (960 × S.H) */
   function tbXY(u) {
+    if (u === MCU) return [212, TB.H * 0.72];
     const H = TB.H,
       g = H - 62,
       b = H * 0.52,
@@ -28808,10 +28930,11 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       const f = u.row === 0;
       return [(f ? 320 : 130) + (u.sl ? (f ? 45 : 40) : 0), u.sl ? g : b + (tall ? 10 : 18)];
     }
+    if (u.k === 'gate') return [742, b + 34];
     if (u.boss) return [640, g - 6];
     const f = u.row === 0,
       n = [b + 10, (b + g) / 2 + 8, g + 6][Math.min(2, u.sl)];
-    return [(f ? 590 : 820) + (u.sl === 1 ? (tall ? 62 : 90) : 0) + (f && TB.u.some(x => x.boss && !x.dead) ? (u.sl ? 170 : 0) : 0), n];
+    return [(f ? 590 : 820) + (u.sl === 1 ? (tall ? 62 : 90) : 0) + (f && TB.u.some(x => x.boss && !x.dead && x.k !== 'gate') ? (u.sl ? 170 : 0) : 0), n];
   }
 
   /* --- 적의 다음 행동 정하기 --- */
@@ -28868,6 +28991,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     else if (E.sh && Math.random() < 0.4) u.it = { k: 'sh', v: 0.18 };
     else if (E.howl && Math.random() < 0.6) u.it = { k: 'howl', v: TB.exp ? 7 : E.howl };
     else u.it = atk;
+    if (TB.mch && u.it === atk && TB.rt !== 'boss' && TB.ram.f > 0 && !tbLive(1).some(x => x.taunt) && Math.random() < 0.3 && !tbLive(-1).some(x => x !== u && x.it && x.it.k === 'ram')) u.it = { k: 'ram' };
   }
   /* 한 방에서 6턴을 넘기면 적이 매 턴 15%씩 거세진다 */
   const tbRaw = (u, it) => u.atk * it.m * (u.weak > 0 ? 0.7 : 1) * (1 + 0.15 * Math.max(0, TB.turn - 6));
@@ -28880,7 +29004,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       n = TB.fx.filter(f => f.u === u && performance.now() - f.t0 < 420).length;
     TB.fx.push({ u, x: x + RF(-12, 12), y: y - tbTall(u) - 6 - n * 26, t, c, z, t0: performance.now() });
   };
-  const tbTall = u => ((TB && TB.Z) || 1) * (XBOSS[u.k] ? tbSprite(u)[0].h * 4 - 6 : u.boss ? 232 : u.side > 0 ? 122 : { basalt: 178, snow: 166, shard: 160, spider: 102, peat: 82, anthr: 148, grunt: 130 }[u.k] || 130);
+  const tbTall = u => ((TB && TB.Z) || 1) * (XBOSS[u.k] ? tbSprite(u)[0].h * 4 - 6 : u.boss ? 232 : u.side > 0 ? 122 : { basalt: 178, snow: 166, shard: 160, spider: 102, peat: 82, anthr: 148, grunt: 130 }[u.k] || (u.k in MON && !HE[u.k] ? tbSprite(u)[0].h * 4 - 6 : 130));
   function tbBurst(u, cs, n = 14) {
     if (TB.sim) return;
     const [x, y] = tbXY(u);
@@ -28889,7 +29013,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   }
   function tbStr(u, v) {
     if (u.cap || u.ko || u.dead) return;
-    if (v > 0) v *= (u.tired ? 1.4 : 1) * (TB.boon.calm ? 0.6 : 1);
+    if (v > 0) v *= (u.tired ? 1.4 : 1) * (TB.boon.calm ? 0.6 : 1) * (1 - (u.res || 0));
     v = Math.round(v);
     if (!v) return;
     const b = u.str;
@@ -28979,7 +29103,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     TB.log = t;
     TB.logT = performance.now();
   };
-  const tbHitV = (a, t, m) => a.atk * m * tbWx(a, t) * (1 + (a.up > 0 ? a.upV : 0)) * (TB.boon.atk ? 1.2 : 1) * finDim() * (1 + (TB.boon.chain ? 0.3 : 0.15) * Math.min(5, t.cmb || 0)) * (TB.boon.rage && a.hp < a.max / 2 ? 1.4 : 1) * (TB.boon.trip && TB.nAtk === 2 ? 2 : 1) * (a.str >= 100 ? 0.85 : 1) * (t.mark > 0 ? 1.3 : 1) * (1 - t.def);
+  const tbHitV = (a, t, m) => a.atk * m * (t.k === 'gate' ? 0.4 : 1) * tbWx(a, t) * (1 + (a.up > 0 ? a.upV : 0)) * (TB.boon.atk ? 1.2 : 1) * finDim() * (1 + (TB.boon.chain ? 0.3 : 0.15) * Math.min(5, t.cmb || 0)) * (TB.boon.rage && a.hp < a.max / 2 ? 1.4 : 1) * (TB.boon.trip && TB.nAtk === 2 ? 2 : 1) * (a.str >= 100 ? 0.85 : 1) * (t.mark > 0 ? 1.3 : 1) * (1 - t.def);
 
   /* --- 아군 행동 --- */
   function tbValid(k, u) {
@@ -28993,7 +29117,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     return tbLive(1);
   }
   /* 지금 이 카드를 쓸 수 있나 */
-  const tbCan = (u, k) => !u.acted && !u.ko && !u.dead && k.c <= TB.en && tbValid(k, u).length > 0;
+  const tbCan = (u, k) => !(k.ram && TB.ram.f <= 0) && !(k.fix && TB.ram.f >= 1) && !u.acted && !u.ko && !u.dead && k.c <= TB.en && tbValid(k, u).length > 0;
   async function tbUse(u, i, t, k) {
     const S = TB,
       V = tbValid(k, u);
@@ -29043,6 +29167,17 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
         S.shk = performance.now();
         if (k.hits) await tbW(110);
       }
+    /* 날램이 높은 장비: 가끔 한 번 더 때린다 */
+    if (k.d && u.as > 0 && Math.random() < u.as) {
+      const x = T.find(q => !q.dead);
+      if (x) {
+        await tbW(110);
+        tbFx(u, `한 번 더!`, '#ffe07a', 22);
+        if (!far) S.sl.push({ u: x, t0: performance.now(), c: u.col, f: 1 });
+        tbHurt(x, tbHitV(u, x, 0.4 * k.d * (k.hits || 1)));
+        tbS('hit');
+      }
+    }
     /* 연타: 같은 적을 한 턴에 이어 때릴수록 아프다 */
     if (k.d || k.half) {
       S.nAtk++;
@@ -29051,7 +29186,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
         if (x.cmb > 1 && k.tg === 'foe') tbFx(x, `${x.cmb}연타!`, '#ffb040', 24 + 4 * Math.min(4, x.cmb));
       }
     }
-    if (S.act.el) for (const x of T) if (tbWeak(S.act.el, x)) tbCrack(x);
+    if (S.act.el) for (const x of T) if (tbWeak(S.act.el, x)) tbCrack(x, x.boss ? Math.min(3, k.hits || 1) : k.hits || 1); // 여러 번 때리는 카드는 때린 만큼 금이 간다 (우두머리는 한 장에 3칸까지)
     for (const x of T) {
       if (x.dead || x.ko) continue;
       if (k.stun) tbStun(x);
@@ -29096,7 +29231,9 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       for (const x of tbLive(1)) x.taunt = 0;
       u.taunt = 1;
       tbFx(u, `나를 봐!`, '#ffb06a', 24);
-      for (const e of tbLive(-1)) if (e.it && e.it.t) e.it.t = u;
+      for (const e of tbLive(-1))
+        if (e.it && e.it.k === 'ram') e.it = { k: 'atk', t: u, m: 1, h: e.E.hits || 1 };
+        else if (e.it && e.it.t) e.it.t = u;
     }
     if (!foeT) tbS(k.sh || k.grd ? 'clang' : 'heal');
     await tbW(foeT ? 330 : 260);
@@ -29167,7 +29304,17 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   async function tbCheck() {
     const S = TB;
     if (!S || S.over) return;
-    if (!tbLive(-1).length) return tbClear();
+    {
+      const z = mcState();
+      if (z === 'clear') return tbClear();
+      if (z === 'wave' && tbLive(1).length) {
+        S.busy = 1;
+        await mcWave();
+        if (TB !== S || S.over) return;
+        S.busy = 0;
+        if (mcState() === 'clear') return tbClear();
+      } else if (z == null && !tbLive(-1).length) return tbClear();
+    }
     if (S.fin && finHalf()) return tbEnd('win');
     if (!tbLive(1).length && !(S.fin && finNextTeam())) return tbEnd('lose');
     S.cs = -1;
@@ -29216,6 +29363,11 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
         await tbW(e.E.far ? 310 : 215);
         for (let h = 0; h < it.h && !t.ko && !t.dead && !e.dead; h++) {
           if (!e.E.far) S.sl.push({ u: t, t0: performance.now(), c: '#ff9aa8', f: h % 2 });
+          if (t.mv > 0 && Math.random() < t.mv) {
+            tbFx(t, `피했다!`, '#9ff0ff', 24);
+            if (it.h > 1) await tbW(170);
+            continue;
+          }
           tbHurt(t, tbTake(t, tbRaw(e, it) * RF(0.94, 1.06)));
           if (S.boon.thorn && !e.dead) tbHurt(e, 50);
           tbBurst(t, ['#ff8a8a', '#ffffff'], it.k === 'smash' ? 18 : 6);
@@ -29223,6 +29375,14 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
           S.shk = performance.now() + (it.k === 'smash' ? 160 : 0);
           if (it.h > 1) await tbW(170);
         }
+      } else if (it.k === 'ram') {
+        e.an = e.E.far ? { k: 'cast', t0: performance.now(), d: 420 } : { k: 'dash', to: MCU, t0: performance.now(), d: 520 };
+        await tbW(300);
+        const d = 0.17 * e.E.at * (e.weak > 0 ? 0.7 : 1) * (S.wall ? 0.6 : 1);
+        S.ram.f = S.ram.f - d < 0.02 ? 0 : S.ram.f - d;
+        S.shk = performance.now();
+        tbFx(MCU, S.ram.f <= 0 ? `공성추가 부서졌다!` : `공성추 −${Math.round(d * 100)}%`, '#ff9a8a', 26);
+        tbS(S.ram.f <= 0 ? 'boom' : 'hit');
       } else if (it.k === 'all') {
         e.an = { k: 'cast', t0: performance.now(), d: 420 };
         S.wave = { t0: performance.now(), c: '#ff7a3d' };
@@ -29249,9 +29409,9 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
           tbStr(t, it.v);
         }
       } else if (it.k === 'sum') {
-        for (let i = 0; i < 2 && S.u.filter(x => x.side < 0 && !x.dead).length < 4; i++) S.u.push(tbFoe(S.fin ? 'oseer' : S.exp ? XP[S.exp].min : 'peat'));
+        for (let i = 0; i < 2 && S.u.filter(x => x.side < 0 && !x.dead).length < 4; i++) S.u.push(tbFoe(S.mch ? mcMin() : S.fin ? 'oseer' : S.exp ? XP[S.exp].min : 'peat'));
         tbPlace();
-        tbFx(e, S.exp || S.fin ? `부하를 불렀다` : `석탄 부하를 불렀다`, '#ff8a5a', 24);
+        tbFx(e, S.exp || S.fin || S.mch ? `부하를 불렀다` : `석탄 부하를 불렀다`, '#ff8a5a', 24);
         tbS('raid');
       }
       await tbW(430);
@@ -29260,7 +29420,11 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     S.cur = null;
     if (S.fin && finHalf()) return tbEnd('win');
     if (!tbLive(1).length && !(S.fin && finNextTeam())) return tbEnd('lose');
-    if (!tbLive(-1).length) return tbClear();
+    if (S.mch && mcState() != null) {
+      if (mcState() === 'wave') await mcWave();
+      if (TB !== S || S.over) return;
+      if (mcState() === 'clear') return tbClear();
+    } else if (!tbLive(-1).length) return tbClear();
     await tbRound();
   }
   async function tbRound() {
@@ -29299,6 +29463,11 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       }
     }
     if (!S.xk) for (const e of tbLive(-1)) tbPlan(e);
+    if (S.mch && S.rt !== 'boss' && S.turn > 1 && S.ram.f > 0 && !tbLive(-1).some(e => e.row === 0 && e.k !== 'gate')) {
+      tbLog(S.rt === 'gate' ? '앞을 막는 적이 없어 공성추가 성문을 들이받습니다' : '앞을 막는 적이 없어 공성추가 나아갑니다');
+      await mcPush(S.rt === 'gate' ? 0.6 : 1);
+      if (TB !== S || S.over) return;
+    }
     if (S.boon.sand) for (const e of tbLive(-1)) tbHurt(e, 35);
     if (S.turn > 1 || S.xk) tbBan(S.xk ? `한 턴 더!` : `내 차례`, '#ffd36a');
     if (S.turn === 7) tbLog(`싸움이 길어져 적이 점점 거세집니다!`);
@@ -29342,14 +29511,15 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     tbSpawn(ty);
     tbDeckNew();
     S.tab = 'fight';
-    tbBan(ty === 'boss' ? (S.exp ? XBOSS[XP[S.exp].boss].n : `초소의 용광로`) : TB_RT[ty][0], ty === 'boss' || ty === 'elite' ? '#ff6a6a' : '#ffd36a', ty === 'boss' ? `우두머리` : ty === 'elite' ? `이기면 유물을 얻는다` : '');
+    tbBan(S.mch ? (ty === 'boss' ? XBOSS[mcBoss()].n : MCST[S.stg].n) : ty === 'boss' ? (S.exp ? XBOSS[XP[S.exp].boss].n : `초소의 용광로`) : TB_RT[ty][0], ty === 'boss' || ty === 'elite' ? '#ff6a6a' : '#ffd36a', ty === 'boss' ? `우두머리` : ty === 'elite' ? `이기면 유물을 얻는다` : '');
     if (ty === 'boss') tbS('big');
     await tbRound();
   }
   async function tbClear() {
     const S = TB;
-    if (S.clr === S.room || !['fight', 'elite', 'jail', 'boss'].includes(S.rt)) return;
+    if (S.clr === S.room || !['fight', 'elite', 'jail', 'boss', 'gate'].includes(S.rt)) return;
     S.clr = S.room;
+    if (S.mch) S.carry = S.rt === 'boss' ? [] : tbLive(-1).filter(u => !u.boss).slice(0, 2).map(u => u.k); // 남은 적은 다음 구간까지 쫓아온다
     S.ph = 'clear';
     S.sel = null;
     tbUI();
@@ -29376,6 +29546,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       S.back += 4;
       tbLog(`병사 4명을 구했습니다`);
     }
+    if (S.mch) tbStrAll(-8); // 한 구간을 넘겼다는 안도
     if (S.rt === 'elite') await tbBoon();
     if (TB !== S) return;
     await tbNewCard();
@@ -29489,6 +29660,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       atk: `${it.t ? it.t.n : ''}: ${`공격, 피해 약`} ${hit}`,
       smash: `${it.t ? it.t.n : ''}: ${`아주 센 공격, 피해 약`} ${hit}`,
       all: `모두에게 공격, 피해 약 ${v}`,
+      ram: `공성추를 때린다`,
       charge: `힘을 모은다. 다음 턴에 아주 세게 때린다`,
       sh: `적 모두에게 보호막을 준다`,
       howl: it.dark ? `어둠이 빛을 삼킨다. 모두 방어도와 좋은 효과가 사라지고 스트레스 +${it.v}` : `울부짖는다. 모두 스트레스 +${it.v}`,
@@ -29850,6 +30022,10 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     const k = u.side > 0 ? (u.cap ? u.k : u.id) : u.k;
     if (u.side > 0 && !u.cap && HE[k]) return eqSpr(k);
     if (TBSP[k]) return TBSP[k];
+    if (k === 'gate') {
+      const s = tbWrap(mcGate());
+      return (TBSP[k] = [s, s]);
+    }
     const kf = XBOSS[k] ? XBOSS[k].as : k,
       zf = XBOSS[k] ? (kf === 'peat' ? 1.15 : 0.85) : 0.52;
     if (TBFOE[kf]) {
@@ -29878,13 +30054,18 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       const s = tbWrap(m);
       return (TBSP[k] = [s, s]);
     }
-    const S = u.boss || u.cap ? sgSpr(k) : HE[k];
+    const S = u.boss || u.cap ? sgSpr(kf) : HE[k] || sgSpr(k);
+    /* 왕국 병사는 작은 도트라서 두 배로 키운다 */
+    if (u.side < 0 && S[0].h < 40 && !HE[k]) {
+      const B = [S[0], S[1] || S[0]].map(s => tbWrap(mbBig(s.c)));
+      return (TBSP[k] = B);
+    }
     return (TBSP[k] = [S[0], S[1] || S[0]]);
   }
   /* --- 배경: 하늘 · 먼 산 · 장소 하나 · 눈밭. 평평한 색 몇 가지로만 칠한다 --- */
   function tbBg(W, H) {
     if (TB.fin) return finBg(W, H);
-    if (TB.exp) return tbBgX(W, H);
+    if (TB.exp || TB.mch) return tbBgX(W, H);
     const S = TB,
       c = tbMk(W, H),
       g = c.getContext('2d'),
@@ -29965,7 +30146,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     const tall = window.innerHeight > window.innerWidth,
       low = !tall && window.innerHeight <= 520;
     /* PC: 위 막대와 아래 조작 칸을 뺀 높이를 모두 전장으로 쓴다 */
-    if (!tall && !low) return clamp(Math.floor(((window.innerHeight - (TB && (TB.aw || TB.emp) ? 388 : 334)) / cw) * 96) * 10, TB && (TB.aw || TB.emp) ? 250 : 300, 560);
+    if (!tall && !low) return clamp(Math.floor(((window.innerHeight - (TB && (TB.aw || TB.emp) ? 388 : TB && TB.mch ? 374 : 334)) / cw) * 96) * 10, TB && (TB.aw || TB.emp || TB.mch) ? 250 : 300, 560);
     const S = TB,
       M = cv.parentNode,
       U = document.getElementById('tbUi'),
@@ -30189,7 +30370,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       cv.height = HL * K;
     }
     if (!S.bg) {
-      const bk = [S.fin ? 'f' + S.st : S.rt === 'boss' ? 3 : S.room <= 2 ? 0 : S.room <= 4 ? 1 : 2, S.rt === 'rest', H, W].join();
+      const bk = [S.mch ? 'm' + S.stg : S.fin ? 'f' + S.st : S.rt === 'boss' ? 3 : S.room <= 2 ? 0 : S.room <= 4 ? 1 : 2, S.rt === 'rest', H, W].join();
       if (!S.bgC[bk]) {
         const c = tbBg(W, HL),
           M = document.getElementById('tbModal');
@@ -30265,13 +30446,27 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       bl = Math.floor(now / 260) % 2, // 깜빡임
       L = [...S.u].sort((a, b) => tbXY(a)[1] - tbXY(b)[1]);
     S.box = [];
+    /* 공성추 */
+    if (S.mch && S.ram && S.rt !== 'boss') {
+      const c = MCRAM(),
+        q = clamp((now - (S.ramT || -9e9)) / 460, 0, 1),
+        dx = Math.sin(q * Math.PI) * (S.rt === 'gate' ? 330 : 36),
+        [rx, ry] = tbXY(MCU),
+        x = U(rx + dx) - (c.width >> 1),
+        y = U(ry) - c.height + (q < 1 && bl ? 1 : 0);
+      g.globalAlpha = 0.3;
+      R1(x + 3, y + c.height - 1, c.width - 6, 2, '#080616');
+      g.globalAlpha = 1;
+      g.drawImage(c, x, y);
+      if (S.ram.f <= 0) tx('부서짐', x + (c.width >> 1), y - 4, 18 * F ** 0.6, '#ff8a8a');
+    }
     const cin = clamp((now - S.arr) / 500, 0, 1);
     for (const u of L) {
       if (u.side < 0 && u.dead && now - u.dead > 520) continue;
       let [x, y] = tbXY(u);
       x += (u.side < 0 ? 260 : -200) * (1 - (u.side > 0 && S.arrH > S.arr ? clamp((now - S.arrH) / 420, 0, 1) : cin)) ** 2;
       const SP = tbSprite(u),
-        A = u.an,
+        A = u.k === 'gate' ? null : u.an,
         q = A ? clamp((now - A.t0) / (A.d / (S.fast ? 2 : 1)), 0, 1) : 1;
       let fr = 0,
         ox = 0,
@@ -30440,7 +30635,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       /* 적의 다음 행동 */
       if (u.side < 0 && u.it && S.ph !== 'clear') {
         const it = u.it,
-          C = { atk: '#ff9a8a', smash: '#ff5a5a', all: '#ff9a5a', sh: '#9fd8ff', charge: '#ffb06a', howl: '#c89aff', sum: '#ff9a5a', stun: '#c8c8d8' }[it.k],
+          C = { atk: '#ff9a8a', smash: '#ff5a5a', all: '#ff9a5a', sh: '#9fd8ff', charge: '#ffb06a', howl: '#c89aff', sum: '#ff9a5a', stun: '#c8c8d8', ram: '#ffb060' }[it.k],
           v = it.m ? Math.round(it.t ? tbTake(it.t, tbRaw(u, it)) : tbRaw(u, it) * 0.65) : it.k === 'howl' ? it.v : 0,
           t = v ? v + (it.h > 1 ? '×' + it.h : '') : '',
           tw = t ? t.length * 6 + 2 : 0,
@@ -30651,7 +30846,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     }
     if (S.over && S.over !== 'run') {
       R1(0, 0, W, HL, 'rgba(10,4,24,.6)');
-      tx(S.over === 'win' ? (S.exp ? `원정 성공!` : `초소 점령!`) : `부대가 쓰러졌다…`, mx, HL >> 1, 50 * F ** 0.3, S.over === 'win' ? '#ffd36a' : '#ff8a8a');
+      tx(S.over === 'win' ? (S.mch ? `${mcNm(S.mch)} ${S.mch[0] === 'o' ? '점령' : '함락'}!` : S.exp ? `원정 성공!` : `초소 점령!`) : `부대가 쓰러졌다…`, mx, HL >> 1, 50 * F ** 0.3, S.over === 'win' ? '#ffd36a' : '#ff8a8a');
     }
   }
   async function tbCut(u, t) {
@@ -30668,7 +30863,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       el = document.getElementById('tbUi'),
       hd = document.getElementById('tbTop');
     if (!S || !el || S.sim) return;
-    hd.innerHTML = `<b class="tbnm">${S.fin ? OBST[9].n : S.exp ? EXD[S.exp].n : OBST[0].n}${S.prac ? ` · 연습` : ''}</b>${S.fin ? `<span class="tbg">${(FIN_ST[S.st] || FIN_ST[0]).n} ${Math.max(1, S.st + 1)}/6</span>` : `<button class="btn" data-tb="map">${tbSvg(TBN.event)}지도 ${S.room}/${tbFL() + 1}</button><span class="tbg">${tbSvg(TBN.shop)}<b>${S.gold}</b></span>`}<span class="tbt">${S.turn && S.ph !== 'map' ? `{n}턴`.replace('{n}', S.turn) : ''}</span><span style="flex:1"></span><button class="btn" data-tb="run">나가기</button><button class="btn" data-tb="fast"${S.fast ? ' style="border-color:#ffd36a;color:#ffd36a"' : ''}>${S.fast ? '×2' : '×1'}</button><button class="btn" data-tb="help">?</button><button class="btn" data-tb="set" title="설정" aria-label="설정">⚙</button>`;
+    hd.innerHTML = `<b class="tbnm">${S.mch ? mcNm(S.mch) : S.fin ? OBST[9].n : S.exp ? EXD[S.exp].n : OBST[0].n}${S.prac ? ` · 연습` : ''}</b>${S.fin ? `<span class="tbg">${(FIN_ST[S.st] || FIN_ST[0]).n} ${Math.max(1, S.st + 1)}/6</span>` : S.mch ? `<span class="tbg">구간 ${Math.max(1, (S.stg ?? 0) + 1)}/4</span><span class="tbg">${tbSvg(TBN.shop)}<b>${S.gold}</b></span>` : `<button class="btn" data-tb="map">${tbSvg(TBN.event)}지도 ${S.room}/${tbFL() + 1}</button><span class="tbg">${tbSvg(TBN.shop)}<b>${S.gold}</b></span>`}<span class="tbt">${S.turn && S.ph !== 'map' ? `{n}턴`.replace('{n}', S.turn) : ''}</span><span style="flex:1"></span><button class="btn" data-tb="run">나가기</button><button class="btn" data-tb="fast"${S.fast ? ' style="border-color:#ffd36a;color:#ffd36a"' : ''}>${S.fast ? '×2' : '×1'}</button><button class="btn" data-tb="help">?</button><button class="btn" data-tb="set" title="설정" aria-label="설정">⚙</button>`;
     const bn = Object.keys(S.boon),
       rel = bn.length ? `<button class="tbbn" data-tb="rel" aria-label="유물 보기">${bn.map(k => tbSvg(TBR_[k][4], 'rl')).join('')}</button>` : '';
     if (window.innerWidth > 900) hd.querySelector('.tbt').insertAdjacentHTML('afterend', rel);
@@ -30711,7 +30906,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       tbS('ui');
       return f(w);
     } else if (a === 'set') return void $('btnSet').onclick();
-    else if (a === 'map') S.look = !S.pick && !S.ask && !S.way ? 1 : 0;
+    else if (a === 'map') S.look = !S.mch && !S.pick && !S.ask && !S.way ? 1 : 0;
     else if (a === 'rel') S.rel = !S.pick && !S.ask && !S.way ? 1 : 0;
     else if (a === 'run') {
       if (!S.over) S.ask = 1;
@@ -30789,12 +30984,12 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   }
   const tbWeak = (el, x) => !!el && x.side < 0 && TBWK[x.k] && TBWK[x.k][0] === el;
   const tbWx = (a, t) => (t.side < 0 ? (tbWeak(tbElNow(a), t) ? 1.5 : 1) * (t.broke ? 1.5 : 1) : 1);
-  function tbCrack(x) {
+  function tbCrack(x, n = 1) {
     const S = TB,
       W = TBWK[x.k];
     if (x.dead || x.broke) return;
     if (x.imm) return tbFx(x, `약점!`, TBEL[W[0]].c, 22);
-    x.ck = (x.ck || 0) + 1;
+    x.ck = (x.ck || 0) + n;
     S.fx = S.fx.filter(f => f.u !== x || !/연타/.test(f.t)); // 약점 글씨와 겹치지 않게
     if (x.ck < W[1]) {
       tbFx(x, `약점! 금 ${x.ck}/${W[1]}`, TBEL[W[0]].c, 24);
@@ -30840,7 +31035,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     let k;
     if (c.x) {
       k = { ...TBX[c.x] };
-      k.t = tbDesc(k, c.u);
+      k.t = k.ram || k.fix ? mcTx(k) : tbDesc(k, c.u);
     } else {
       k = tbSkills(c.u)[c.s];
       if (k.again) {
@@ -30867,8 +31062,8 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     tbCanC = c => tbCan(c.u, tbCK(c));
   function tbDeckNew() {
     const S = TB;
-    if (!S.deck) S.deck = S.u.filter(u => u.side > 0).flatMap(u => [0, 0, 1, 2].map(s => ({ u, s })));
-    S.draw = tbMix(S.deck.filter(c => !c.u.dead));
+    if (!S.deck) S.deck = S.u.filter(u => u.side > 0).flatMap(u => [0, 0, 1, 2].map(s => ({ u, s }))).concat(S.mch ? ['ram1', 'ram1', 'ram1', 'ram2', 'ram3'].map(x => ({ u: MCU, x })) : []);
+    S.draw = tbMix(S.deck.filter(c => !c.u.dead && !(c.u === MCU && S.rt === 'boss')));
     S.hand = [];
     S.disc = [];
     S.cs = -1;
@@ -30929,9 +31124,10 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       S.xtR = S.room;
       S.xt = 1;
     }
+    if (k.ram || k.fix) return mcRam(k);
     await tbUse(c.u, c.x ? 0 : c.s, t, k);
   }
-  const tbWhy = c => (c.u.ko || c.u.dead ? `${c.u.n}: 쓰러져서 쓸 수 없어요` : c.u.acted ? `${c.u.n}: 겁에 질려 못 움직여요` : tbCK(c).c > TB.en ? `마력이 모자라요` : `쓸 대상이 없어요`);
+  const tbWhy = c => (c.u === MCU && TB.ram.f <= 0 && tbCK(c).ram ? `공성추가 부서졌어요. 먼저 고쳐야 해요` : c.u === MCU && TB.ram.f >= 1 && tbCK(c).fix ? `공성추가 멀쩡해요` : c.u.ko || c.u.dead ? `${c.u.n}: 쓰러져서 쓸 수 없어요` : c.u.acted ? `${c.u.n}: 겁에 질려 못 움직여요` : tbCK(c).c > TB.en ? `마력이 모자라요` : `쓸 대상이 없어요`);
   function tbTapC(i) {
     const S = TB,
       c = S.hand && S.hand[i];
@@ -30955,7 +31151,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     if (!tbSolo(k) || tbValid(k, S.hand[S.cs].u).includes(u)) return void tbPlay(S.cs, u);
     tbLog(k.tg === 'ally' ? `우리 편을 고르세요` : u.side > 0 ? `적을 고르세요` : `앞줄 적이 막고 있어요`);
   }
-  const tbKind = k => (k.d || k.half ? '#ff6a6a' : k.heal || k.regen ? '#5ad08a' : k.sh ? '#6ab0ff' : '#ffd36a');
+  const tbKind = k => (k.ram || k.fix ? '#ffb060' : k.d || k.half ? '#ff6a6a' : k.heal || k.regen ? '#5ad08a' : k.sh ? '#6ab0ff' : '#ffd36a');
   /* 카드 그림: 큰 일러스트를 카드 크기로 줄여 두고 쓴다 (손패를 그릴 때마다 큰 그림을 다시 읽지 않게) */
   const TBART = {};
   /* 병사 대장 셋의 카드 그림. 얼굴은 투구와 두건에 가려져 있다 */
@@ -31061,7 +31257,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
           : H.some(tbCanC)
             ? `카드를 골라 적을 누르거나, 카드를 전장으로 끌어다 놓으세요`
             : `쓸 수 있는 카드가 없어요 · 턴을 넘기세요`;
-    let h = `${S.fin ? finUI() : ''}<div class="cbar"><div class="tben${me && !S.en ? ' z' : ''}" title="마력">${tbSvg(TBN.mana)}<b>${me ? S.en : 0}<small>/${S.enM || TB_EN}</small></b></div><p class="ctip">${tip}</p><button class="btn${it ? ' on' : ''}" data-tb="titem" ${me && !S.busy ? '' : 'disabled'}>${tbGlyph.item}아이템</button><button class="btn main${me && !S.busy && !H.some(tbCanC) ? ' go' : ''}" data-tb="end" ${me && !S.busy ? '' : 'disabled'}>${tbGlyph.end}턴 넘기기</button></div>`;
+    let h = `${S.fin ? finUI() : S.mch ? mcUI() : ''}<div class="cbar"><div class="tben${me && !S.en ? ' z' : ''}" title="마력">${tbSvg(TBN.mana)}<b>${me ? S.en : 0}<small>/${S.enM || TB_EN}</small></b></div><p class="ctip">${tip}</p><button class="btn${it ? ' on' : ''}" data-tb="titem" ${me && !S.busy ? '' : 'disabled'}>${tbGlyph.item}아이템</button><button class="btn main${me && !S.busy && !H.some(tbCanC) ? ' go' : ''}" data-tb="end" ${me && !S.busy ? '' : 'disabled'}>${tbGlyph.end}턴 넘기기</button></div>`;
     if (it)
       h += `<div class="tbsk citem">${tbCmds()
         .map(c => {
@@ -31188,7 +31384,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       U = S.u.filter(u => u.side > 0 && !u.dead),
       L = [0, 1, 2].reduce((a, i) => {
         const u = U[(i + S.room) % U.length],
-          x = pick(Object.keys(TBX).filter(x => tbXFit(x, u) && !a.some(q => q.x === x)));
+          x = pick(Object.keys(TBX).filter(x => !TBX[x].ram && !TBX[x].fix && tbXFit(x, u) && !a.some(q => q.x === x)));
         return x ? [...a, { u, x }] : a;
       }, []),
       c = await tbAsk(
@@ -31249,6 +31445,269 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   for (const k in XBOSS) {
     TBE[k] = { hp: XBOSS[k].hp, at: XBOSS[k].at, row: 0, boss: 1, n: XBOSS[k].n };
     TBWK[k] = XBOSS[k].wk;
+  }
+  /* ============ 진군: 공성추를 밀며 이어 가는 카드 전투 ============
+     성 밖 들판 → 목책 길 → 성문 → 성 안. 구간이 끝나면 쉬지 않고 다음 구간으로 이어진다.
+     들판과 목책 길: 공성추를 표시까지 밀면 끝. 적을 모두 쓰러뜨리면 두 칸을 그냥 가지만, 곧 새 적이 온다.
+     성문: 공성추로 들이받아 문을 부순다. 성 안: 우두머리와 싸운다.
+     need 권하는 힘 · fight 나오는 적 · min 뒤따라오는 적 · boss 우두머리 · sky gr hill ln 배경색 */
+  const MCF = {
+      ob: [['grunt', 'peat', 'shard'], ['basalt', 'grunt', 'snow'], ['anthr', 'peat', 'shard'], ['spider', 'spider', 'shard'], ['anthr', 'spider', 'snow']],
+      on: [['oknight', 'spider', 'shard'], ['oknight', 'peat', 'oseer'], ['basalt', 'oknight', 'snow'], ['anthr', 'spider', 'oseer']],
+      ruby: [['rknight', 'rknight', 'shard'], ['rknight', 'anthr', 'snow'], ['rknight', 'peat', 'shard']],
+      emerald: [['eknight', 'eknight', 'shard'], ['eknight', 'spider', 'snow'], ['eknight', 'peat', 'shard']],
+      dia: [['kdia', 'kdia', 'shard'], ['kdia', 'basalt', 'snow'], ['kdia', 'peat', 'shard']],
+      sap: [['ksap', 'ksap', 'shard'], ['ksap', 'spider', 'snow'], ['ksap', 'peat', 'shard']],
+    },
+    MCP = {
+      snow: { sky: ['#14183a', '#1a1f47', '#222855', '#2c3264'], gr: ['#8a94c4', '#9aa4d0', '#a8b2dc'], hill: '#2a3060', ln: '#c0c8ec', wall: '#4a4470', wl: '#6a6298' },
+      ash: { sky: ['#2a2430', '#38303a', '#4a3e46', '#5c4e52'], gr: ['#6a6066', '#766c70', '#82787a'], hill: '#40363e', ln: '#9a8e8e', wall: '#4a4048', wl: '#6e6268' },
+      lava: { sky: ['#1c0a12', '#2c0f16', '#40161a', '#581e1e'], gr: ['#4a343a', '#563c40', '#624448'], hill: '#2a141a', ln: '#c8582a', wall: '#3a2830', wl: '#6a4440' },
+      glass: { sky: ['#080614', '#0e0a20', '#16102e', '#1e163c'], gr: ['#2a2344', '#322a50', '#3a315c'], hill: '#140e26', ln: '#5a4a88', wall: '#241c40', wl: '#4a3c74' },
+      ruby: { sky: ['#2a1018', '#421822', '#5e222a', '#7a3032'], gr: ['#7a5048', '#865a50', '#926458'], hill: '#4a1e26', ln: '#c08870', wall: '#7a2c38', wl: '#b04a54' },
+      emerald: { sky: ['#10281e', '#163628', '#1e4634', '#285640'], gr: ['#3f7050', '#4a7e5a', '#548c64'], hill: '#1a4030', ln: '#7ab488', wall: '#2c6a4c', wl: '#4a9870' },
+      dia: { sky: ['#4a6a98', '#5e80ac', '#7496be', '#8cacd0'], gr: ['#a8bcd8', '#b6c8e0', '#c4d4e8'], hill: '#7490b8', ln: '#e4eefa', wall: '#b4c4dc', wl: '#e4ecf8' },
+      sap: { sky: ['#0a1838', '#10244c', '#183260', '#224274'], gr: ['#4a6088', '#566e96', '#627ca4'], hill: '#142c56', ln: '#8ab0dc', wall: '#2a4a88', wl: '#4a78bc' },
+    },
+    MCL = {
+      o1: { need: 125, f: 'ob', boss: 'mfurn', pal: 'snow' },
+      o2: { need: 140, f: 'ob', boss: 'mkn', pal: 'snow' },
+      o3: { need: 150, f: 'ob', boss: 'mura', pal: 'glass' },
+      o4: { need: 160, f: 'on', boss: 'mjail', pal: 'ash' },
+      o5: { need: 170, f: 'on', boss: 'mlevy', pal: 'ash' },
+      o6: { need: 180, f: 'on', boss: 'mmag', pal: 'glass' },
+      o7: { need: 195, f: 'on', boss: 'msmith', pal: 'lava' },
+      o8: { need: 210, f: 'on', boss: 'mqueen', pal: 'glass' },
+      sap: { need: 150, f: 'sap', boss: 'msap', pal: 'sap' },
+      dia: { need: 160, f: 'dia', boss: 'mdia', pal: 'dia' },
+      emerald: { need: 170, f: 'emerald', boss: 'mem', pal: 'emerald' },
+      ruby: { need: 185, f: 'ruby', boss: 'mruby', pal: 'ruby' },
+    },
+    MCST = [
+      { n: '성 밖 들판', ty: 'fight', goal: 4 },
+      { n: '목책 길', ty: 'elite', goal: 5 },
+      { n: '성문', ty: 'gate' },
+      { n: '성 안', ty: 'boss' },
+    ],
+    mcBoss = () => (TB.mch === 'emerald' && capDead() ? 'megu' : MCL[TB.mch].boss),
+    mcNm = s => (s[0] === 'o' ? OBST[+s[1]].n : KD[s].name + ' 수도'),
+    mcMin = () => ({ ob: 'peat', on: 'spider' })[MCL[TB.mch].f] || MCF[MCL[TB.mch].f][0][0];
+  /* 우두머리: as 는 빌려 쓰는 그림 */
+  for (const [k, o] of Object.entries({
+    mfurn: { n: '야영지의 용광로', as: 'furnace', hp: 6.2, at: 1.15, wk: ['water', 5], pt: [['all', 'sum', 'chg', 'big'], ['all', 'tri', 'chg', 'big']], p2: '용광로 폭주!' },
+    mkn: { n: '칠흑의 기사단장', as: 'bknight', hp: 6.6, at: 1.15, wk: ['light', 5], pt: [['atk', 'sh', 'chg', 'big'], ['tri', 'all', 'chg', 'big']], p2: '검은 갑옷에 금이 간다!' },
+    mura: { n: '다리를 지키는 우라니나이트', as: 'uran', hp: 6.8, at: 1.1, wk: ['water', 5], pt: [['howl', 'all', 'atk', 'sh'], ['all', 'howl', 'all', 'tri']], p2: '빛이 더 짙어진다!' },
+    mjail: { n: '수용소의 간수장', as: 'ojail', hp: 7, at: 1.15, wk: ['crack', 5], pt: [['atk', 'sum', 'chg', 'big'], ['tri', 'chg', 'big', 'all']], p2: '열쇠 꾸러미가 바닥에 떨어졌다!' },
+    mlevy: { n: '검은 징집관', as: 'olevy', hp: 7, at: 1.1, wk: ['light', 5], pt: [['howl', 'sum', 'tri', 'atk'], ['dark', 'tri', 'all', 'tri']], p2: '명단이 불타오른다!' },
+    mmag: { n: '자철 군주', as: 'magnetlord', hp: 7.2, at: 1.15, wk: ['fire', 5], pt: [['sh', 'all', 'chg', 'big'], ['all', 'sh', 'tri', 'big']], p2: '쇳조각이 모두 떠오른다!' },
+    msmith: { n: '용광로의 주인', as: 'osmith', hp: 7.4, at: 1.2, wk: ['water', 5], pt: [['all', 'atk', 'chg', 'big'], ['all', 'tri', 'chg', 'big']], p2: '망치가 하얗게 달아오른다!' },
+    mqueen: { n: '흑요석 여왕거미', as: 'queen', hp: 6.8, at: 1.1, wk: ['light', 6], pt: [['sum', 'tri', 'howl', 'atk'], ['sum', 'tri', 'all', 'tri']], p2: '숲이 한꺼번에 울린다!' },
+    mruby: { n: '루비 왕', as: 'rbro', hp: 7.6, at: 1.25, wk: ['water', 6], pt: [['atk', 'tri', 'chg', 'big'], ['tri', 'all', 'chg', 'big']], p2: '왕이 처음으로 웃었다!' },
+    mem: { n: '에메랄드 기사단장', as: 'ecmd', hp: 7.2, at: 1.15, wk: ['fire', 5], pt: [['sh', 'atk', 'chg', 'big'], ['tri', 'sh', 'all', 'big']], p2: '창끝이 떨린다!' },
+    megu: { n: '궁전 문지기', as: 'eguard', hp: 6.8, at: 1.05, wk: ['fire', 5], pt: [['sh', 'atk', 'chg', 'big'], ['tri', 'sh', 'all', 'big']], p2: '문지기가 투구를 벗어던졌다!' },
+    mdia: { n: '다이아 기사단장', as: 'kdiaB', hp: 7.6, at: 1.05, wk: ['crack', 6], pt: [['sh', 'atk', 'all', 'atk'], ['sh', 'chg', 'big', 'all']], p2: '갑옷에 처음으로 금이 갔다!' },
+    msap: { n: '사파이어 기사단장', as: 'ksapB', hp: 6.6, at: 1.15, wk: ['fire', 5], pt: [['tri', 'atk', 'tri', 'all'], ['tri', 'dark', 'tri', 'all']], p2: '검이 보이지 않을 만큼 빨라진다!' },
+    gate: { n: '성문', as: 'gate', hp: 4.6, at: 0.8, wk: ['crack', 4], pt: [['all', 'sum', 'sh', 'howl'], ['all', 'sum', 'all', 'sh']], p2: '문짝이 갈라진다!' },
+  })) {
+    XBOSS[k] = o;
+    TBE[k] = { hp: o.hp, at: o.at, row: 0, boss: 1, n: o.n };
+    TBWK[k] = o.wk;
+  }
+  Object.assign(TBE, {
+    rknight: { hp: 1.15, at: 1.15, row: 0 },
+    eknight: { hp: 1.3, at: 0.95, row: 0, sh: 1 },
+    kdia: { hp: 1.6, at: 0.8, row: 0, sh: 1 },
+    ksap: { hp: 0.9, at: 0.6, row: 0, hits: 2 },
+  });
+  Object.assign(TBWK, { rknight: ['water', 2], eknight: ['fire', 2], kdia: ['crack', 3], ksap: ['fire', 2] });
+  /* 공성추: 카드를 쓰는 주인 노릇만 한다. 부대 수에는 들지 않는다 */
+  const MCU = { side: 1, cap: 1, k: 'ram', id: 'ram', n: '공성추', r: 'N', role: 'tank', tr: {}, trL: [], atk: 0, max: 1, hp: 1, def: 0, crit: 0, str: 0, row: 0, sl: 0, col: '#ffb060' };
+  Object.assign(TBX, {
+    ram1: { n: '밀기', tg: 'self', ram: 1, c: 1 },
+    ram2: { n: '힘껏 밀기', tg: 'self', ram: 3, c: 2 },
+    ram3: { n: '수리하기', tg: 'self', fix: 0.4, c: 1 },
+  });
+  const mcRamD = n => Math.round(((TB.u.find(u => u.k === 'gate') || { max: 0 }).max * 0.1 * n) / 1),
+    mcTx = k => (k.fix ? `공성추 내구 +${Math.round(k.fix * 100)}%` : TB.rt === 'gate' ? `성문을 들이받아 피해 ${mcRamD(k.ram)}` : `공성추가 ${k.ram}칸 앞으로`);
+  async function mcNext() {
+    const S = TB;
+    S.stg = (S.stg ?? -1) + 1;
+    const Q = MCST[S.stg];
+    if (S.stg === 0) {
+      S.ram = { f: 1, p: 0, goal: Q.goal };
+      if (!S.sim && !G.flags.mcHelp) {
+        G.flags.mcHelp = 1;
+        S.ph = 'rest';
+        await tbAsk('공성추를 밀며 나아가요', [['출발한다', '', '#ffd36a']], '성 안까지 네 구간을 쉬지 않고 이어서 갑니다.<br><br><b style="color:#ffb060">공성추 카드</b>로 공성추를 밀어요. 표시까지 가면 다음 구간으로 넘어갑니다.<br>적을 모두 쓰러뜨리면 공성추가 두 칸 더 나아가지만, 곧 새 적이 달려와요.<br>적은 공성추도 때려요. 부서지면 수리하기 전에는 움직이지 않습니다.<br>성문에서는 공성추로 들이받는 것이 가장 빨라요.');
+        if (TB !== S) return;
+      }
+    } else if (Q.ty === 'boss') {
+      S.u = S.u.filter(u => u.side > 0);
+      S.ph = 'rest';
+      tbUI();
+      await tbRest();
+      if (TB !== S) return;
+    }
+    if (Q.goal) ((S.ram.p = 0), (S.ram.goal = Q.goal));
+    S.wv = 0;
+    await tbEnter(Q.ty);
+  }
+  /* 공성추 카드 */
+  async function mcRam(k) {
+    const S = TB;
+    if (!S || S.busy || S.ph !== 'me' || k.c > S.en) return;
+    S.busy = 1;
+    S.en -= k.c;
+    tbUI();
+    if (k.fix) {
+      S.ram.f = Math.min(1, S.ram.f + k.fix);
+      tbFx(MCU, `뚝딱! +${Math.round(k.fix * 100)}%`, '#9df0b8', 26);
+      tbS('clang');
+    } else await mcPush(k.ram);
+    await tbW(300);
+    if (TB !== S) return;
+    S.busy = 0;
+    await tbCheck();
+  }
+  async function mcPush(n) {
+    const S = TB;
+    S.ramT = performance.now();
+    if (S.rt === 'gate') {
+      const g = S.u.find(u => u.k === 'gate' && !u.dead);
+      await tbW(260);
+      if (!g || TB !== S) return;
+      tbHurt(g, mcRamD(n));
+      tbBurst(g, ['#c8a070', '#ffffff', '#6a4a2a'], 14 + n * 6);
+      S.shk = performance.now() + 120;
+      tbS('boom');
+    } else {
+      S.ram.p = Math.min(S.ram.goal, S.ram.p + n);
+      tbFx(MCU, `영차! ${n}칸`, '#ffd36a', 26);
+      tbS('rumble');
+    }
+  }
+  /* 구간이 끝났는지: 'clear' 끝 · 'wave' 새 적이 옴 · '' 계속 */
+  function mcState() {
+    const S = TB;
+    if (!S.mch || S.rt === 'boss') return null;
+    if (S.rt === 'gate') return S.u.some(u => u.k === 'gate' && !u.dead) ? '' : 'clear';
+    if (S.ram.p >= S.ram.goal) return 'clear';
+    return tbLive(-1).length ? '' : 'wave';
+  }
+  /* 적을 모두 쓰러뜨렸다: 길이 열려 두 칸 가고, 다음 적이 온다 */
+  async function mcWave() {
+    const S = TB;
+    S.wv++;
+    S.ram.f = Math.min(1, Math.max(0.3, S.ram.f + 0.12));
+    tbBan('길이 열렸다!', '#ffd36a', '공성추가 두 칸 나아간다');
+    await mcPush(2);
+    await tbW(420);
+    if (TB !== S || S.over || S.ram.p >= S.ram.goal) return;
+    const P = MCF[MCL[S.mch].f],
+      L = [mcMin(), Math.random() < 0.5 ? mcMin() : pick(pick(P))];
+    S.u = S.u.filter(u => u.side > 0).concat(L.map(tbFoe));
+    tbPlace();
+    for (const e of tbLive(-1)) tbPlan(e);
+    S.arrF = performance.now();
+    tbLog('새로운 적이 달려옵니다!');
+    tbS('raid');
+  }
+  /* 화면 위쪽의 길 */
+  function mcUI() {
+    const S = TB;
+    if (!S.ram || S.stg == null) return '';
+    const Q = MCST[S.stg],
+      f = Math.round(S.ram.f * 100),
+      g = S.u.find(u => u.k === 'gate'),
+      cell = (c, t = '') => `<i style="flex:1;height:16px;min-width:0;background:${c};box-shadow:inset 0 -3px 0 rgba(0,0,0,.35);display:grid;place-items:center;font-style:normal;font-size:11px;line-height:1;color:#1a1028">${t}</i>`;
+    return `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#1a1230;border:2px solid #4a3a78;padding:4px 9px;margin-bottom:5px;font-size:13px"><span style="white-space:nowrap">${MCST.map((q, i) => `<b style="color:${i === S.stg ? '#ffd36a' : i < S.stg ? '#9df0b8' : '#6a5e92'}">${q.n}</b>`).join('<span style="color:#6a5e92"> › </span>')}</span>${
+      S.rt === 'boss' && S.stg === 3
+        ? '<span style="color:#ff9a8a">우두머리를 쓰러뜨리면 끝</span>'
+        : `<span style="flex:1 1 170px;display:flex;gap:3px;min-width:140px">${
+            Q.goal
+              ? Array.from({ length: Q.goal }, (_, i) => cell(i < S.ram.p ? '#ffb060' : i === Q.goal - 1 ? '#6a5a30' : '#3a2e5c', i === Q.goal - 1 ? '<b style="color:#ffe0a0">⚑</b>' : '')).join('')
+              : `<i style="flex:1;height:16px;background:#3a2e5c"><i style="display:block;height:100%;width:${g ? Math.max(0, (100 * g.hp) / g.max) : 0}%;background:#c8885a"></i></i>`
+          }</span><span style="white-space:nowrap;color:${f <= 0 ? '#ff8a8a' : f < 40 ? '#ffb070' : '#d8d0f0'}">공성추 ${f <= 0 ? '부서짐' : f + '%'}</span>`
+    }</div>`;
+  }
+  /* 성문 그림 (곳마다 돌 색이 다르다) */
+  function mcGate() {
+    const X = MCP[MCL[TB.mch].pal],
+      c = tbMk(76, 84),
+      g = c.getContext('2d'),
+      q = (x, y, w, h, k) => ((g.fillStyle = k), g.fillRect(x, y, w, h)),
+      dk = mix(X.wall, '#0a0614', 0.45);
+    q(4, 12, 68, 72, X.wall);
+    q(4, 12, 10, 72, X.wl);
+    q(62, 12, 10, 72, dk);
+    for (let i = 0; i < 6; i++) q(4 + i * 12, 4, 8, 9, i < 2 ? X.wl : i > 4 ? dk : X.wall);
+    for (let y = 18; y < 84; y += 7) for (let x = (y / 7) & 1 ? 6 : 11; x < 70; x += 11) q(x, y, 7, 1, dk);
+    q(16, 30, 44, 54, '#120a18');
+    q(20, 24, 36, 8, '#120a18');
+    q(26, 21, 24, 4, '#120a18');
+    q(19, 32, 38, 52, '#6a4a30');
+    q(23, 26, 30, 7, '#6a4a30');
+    for (let x = 19; x < 57; x += 6) q(x, 27, 1, 57, '#4a3020');
+    q(20, 32, 2, 52, '#8a6440');
+    for (const y of [38, 54, 70]) (q(19, y, 38, 4, '#3a3444'), q(19, y, 38, 1, '#6a6278'));
+    q(37, 26, 2, 58, '#1a0e0a');
+    for (const x of [22, 30, 44, 52]) for (const y of [39, 55, 71]) q(x, y + 1, 2, 2, '#a8a0b8');
+    return c;
+  }
+  const MCRAM = (() => {
+    let c = null;
+    return () => {
+      if (c) return c;
+      c = tbMk(52, 34);
+      const g = c.getContext('2d'),
+        q = (x, y, w, h, k) => ((g.fillStyle = k), g.fillRect(x, y, w, h));
+      /* 지붕 */
+      for (let i = 0; i < 9; i++) q(8 - i * 0.6, 2 + i, 32 + i * 1.2, 1, i % 3 === 2 ? '#5a3a9a' : '#7a56c0');
+      q(9, 2, 30, 1, '#a888e8');
+      /* 기둥과 바닥 */
+      for (const x of [6, 22, 38]) (q(x, 11, 3, 14, '#6a4a2a'), q(x, 11, 1, 14, '#9a7044'));
+      q(3, 24, 42, 4, '#7a5530');
+      q(3, 24, 42, 1, '#a87a48');
+      /* 통나무와 쇠머리 */
+      q(4, 15, 40, 6, '#8a5e36');
+      q(4, 15, 40, 2, '#b8844e');
+      q(4, 20, 40, 1, '#5a3a20');
+      q(43, 13, 6, 10, '#8a86a0');
+      q(43, 13, 6, 2, '#c8c4dc');
+      q(49, 15, 3, 6, '#6a6680');
+      for (const x of [14, 30]) q(x, 11, 1, 5, '#c8b088');
+      /* 바퀴 */
+      for (const x of [9, 34]) (q(x, 25, 9, 9, '#3a2616'), q(x + 1, 26, 7, 7, '#8a6238'), q(x + 4, 26, 1, 7, '#3a2616'), q(x + 1, 29, 7, 1, '#3a2616'), q(x + 3, 28, 3, 3, '#c8c4dc'));
+      return (c = tbWrap(c).c || c);
+    };
+  })();
+  TBCAP.ram = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="480" height="440" viewBox="0 0 240 220"><g stroke="#1a1028" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M22 92L60 34L188 34L218 92Z" fill="#7a56c0"/><path d="M60 34L188 34L196 50L50 50Z" fill="#a888e8"/><path d="M40 92L52 92L52 170L40 170ZM114 92L126 92L126 170L114 170ZM186 92L198 92L198 170L186 170Z" fill="#8a6238"/><path d="M18 116L178 116L178 142L18 142Z" fill="#b8844e"/><path d="M18 132L178 132L178 142L18 142Z" fill="#7a5028"/><path d="M174 106L212 112L228 129L212 146L174 152Z" fill="#c8c4dc"/><path d="M174 132L226 131L212 146L174 152Z" fill="#7a769a"/><path d="M20 160L214 160L214 176L20 176Z" fill="#a87a48"/><circle cx="66" cy="186" r="24" fill="#8a6238"/><circle cx="66" cy="186" r="8" fill="#ffd98a"/><circle cx="168" cy="186" r="24" fill="#8a6238"/><circle cx="168" cy="186" r="8" fill="#ffd98a"/><path d="M66 164L66 208M44 186L88 186M168 164L168 208M146 186L190 186" fill="none"/><path d="M84 92L84 116M152 92L152 116" fill="none" stroke="#ffe0a0"/></g></svg>')}`;
+  TBIC.ram = ['..1111..', '.111111.', '11111111', '.1....1.', '11111111', '.1....1.', '111..111', '.1....1.'];
+  /* 배경에 서 있는 성: 구간이 바뀔수록 가까워진다 */
+  function mcBg(Q, U, W, hz, X) {
+    const s = TB.stg || 0,
+      dk = mix(X.wall, '#0a0614', 0.4);
+    if (s < 2) {
+      const w = U(s ? 300 : 170),
+        h = U(s ? 120 : 66),
+        x = Math.round(W * 0.74 - w / 2);
+      Q(x, hz - h, w, h, X.wall);
+      Q(x, hz - h, w, U(6), X.wl);
+      for (const d of [-0.04, 0.3, 0.62, 0.94]) (Q(x + w * d, hz - h * 1.5, w * 0.12, h * 1.5, X.wall), Q(x + w * d, hz - h * 1.5, w * 0.03, h * 1.5, X.wl), Q(x + w * d - 1, hz - h * 1.58, w * 0.12 + 2, U(6), X.wl));
+      Q(x + w * 0.46, hz - h * 0.55, w * 0.1, h * 0.55, '#120a18');
+      if (s) for (let i = 0; i < 12; i++) (Q(U(20 + i * 82), hz - U(26), U(12), U(34), '#5a4028'), Q(U(20 + i * 82), hz - U(26), U(4), U(34), '#8a6840'), Q(U(14 + i * 82), hz - U(12), U(84), U(5), '#4a3420'));
+    } else if (s === 2) {
+      Q(0, hz - U(150), W, U(150), X.wall);
+      for (let i = 0; i < 17; i++) Q(U(i * 60), hz - U(168), U(36), U(20), X.wall);
+      Q(0, hz - U(150), W, U(5), X.wl);
+      for (let y = 0; y < 6; y++) for (let i = 0; i < 14; i++) Q(U(i * 72 + (y & 1 ? 36 : 0)), hz - U(136 - y * 22), U(40), 1, dk);
+    } else {
+      Q(0, 0, W, hz, mix(X.wall, '#0a0614', 0.55));
+      for (const i of [0, 1, 2, 3, 4]) (Q(U(40 + i * 212), 0, U(44), hz, X.wall), Q(U(40 + i * 212), 0, U(10), hz, X.wl), Q(U(32 + i * 212), hz - U(12), U(60), U(12), dk));
+      for (const i of [0, 1, 3]) (Q(U(130 + i * 212), U(20), U(76), hz * 0.62, X.ln), Q(U(136 + i * 212), U(20), U(64), hz * 0.58, X.hill));
+      TB.tor.push([U(60) * 1, (hz * 0.8) | 0, 46], [U(440) * 1, (hz * 0.8) | 0, 46]);
+      TB.tor = TB.tor.slice(0, 0);
+    }
   }
   /* 부대 수에 맞춘 적 세기: 넷째 자리를 대장이 채우면 조금만 세진다 (병사를 데려가서 손해 보지 않게) */
   const tbPSc = () => {
@@ -31312,13 +31771,13 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   /* 원정지 배경: 단색 하늘과 언덕, 그곳을 알아볼 물건 하나만 */
   function tbBgX(W, H) {
     const S = TB,
-      X = XP[S.exp],
+      X = S.mch ? MCP[MCL[S.mch].pal] : XP[S.exp],
       c = tbMk(W, H),
       g = c.getContext('2d'),
       P = 960 / W,
       U = v => Math.round(v / P),
       hz = Math.round(H * 0.45),
-      rn = sgRng(S.exp.length * 91 + S.room * 7),
+      rn = sgRng((S.exp || S.mch).length * 91 + S.room * 7),
       Q = (x, y, w, h, k) => {
         g.fillStyle = k;
         g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
@@ -31344,6 +31803,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
         Q(U(x) - U(16), hz - U(h), U(32), U(h), '#4a3c70');
         Q(U(x) - U(22), hz - U(h) - U(8), U(44), U(10), '#574884');
       }
+    if (S.mch) mcBg(Q, U, W, hz, X);
     bands(X.gr, hz, H);
     if (S.exp === 'spring') {
       /* 샘: 전장 맨 뒤에 누운 밝은 물 */
@@ -31446,6 +31906,10 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       G.cry += w.cry;
       got.push(`결정 +${w.cry}`);
     }
+    if (r.win) {
+      G.core = (G.core || 0) + 1;
+      got.push('보스 영핵 +1');
+    }
     for (const m of ['ore', 'ess', 'relic']) {
       const v = (w[m] || 0) + (r.run ? 0 : r.xm[m] || 0);
       if (!v) continue;
@@ -31484,7 +31948,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   function tbRun(n, hs, o = {}) {
     return new Promise(res => {
       TB = {
-        prac: o.prac, fin: o.fin, exp: o.exp, xm: { ore: 0, ess: 0, relic: 0 }, sim: o.sim, H: 440, u: [], res: Math.max(0, n), gone: 0, back: 0, boon: {}, bgC: {}, tor: [], pot: [], en: 0, enM: 0, nAtk: 0, evd: [], trail: [], at: null, map: null, room: 0, fx: [], pt: [], pj: [], sl: [], lost_: [], down: [], gold: 0, turn: 0, tt: 0, ph: '', arr: 0, done: res,
+        prac: o.prac, fin: o.fin, exp: o.exp, mch: o.mch, xm: { ore: 0, ess: 0, relic: 0 }, sim: o.sim, H: 440, u: [], res: Math.max(0, n), gone: 0, back: 0, boon: {}, bgC: {}, tor: [], pot: [], en: 0, enM: 0, nAtk: 0, evd: [], trail: [], at: null, map: null, room: 0, fx: [], pt: [], pj: [], sl: [], lost_: [], down: [], gold: 0, turn: 0, tt: 0, ph: '', arr: 0, done: res,
       };
       const S = TB,
         L = hs.slice(0, 4);
@@ -31568,6 +32032,10 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       }
       render();
       if (S.fin) return void finNext();
+      if (S.mch) {
+        delete TBSP.gate;
+        return void mcNext();
+      }
       S.map = tbMapGen();
       tbNext();
     });
@@ -40069,7 +40537,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
         [
           ['결정 8개를 바쳐 봉인 의식을 올린다', '거상이 오지 않는다'],
           ['맞서 싸운다', '다음 습격에 흑요석 공성거상 등장 · 쓰러뜨리면 보스 영핵 +2 추가'],
-          [`성벽을 보강한다 (금화 ${eG(156)})`, '거상은 오지만 성벽 +25%'],
+          [`성벽을 보강한다 (금화 ${eG(156)})`, '거상은 오지만 성벽 +25% · 쓰러뜨리면 보스 영핵 +2 추가'],
         ],
       );
       if (r === 0 && G.cry >= 8) {
@@ -40079,11 +40547,12 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
         });
       } else if (r === 2 && G.gold >= eG(156)) {
         G.flags.colossus = 1;
+        G.flags.colBonus = 1;
         G.wall = Math.min(wallMax(G.bld.wall), G.wall + Math.round(wallMax(G.bld.wall) * 0.25));
         await OUT('eclipse', kid, 'bad', '다가오는 발소리', '석공들이 밤새 성벽을 쌓는다. 땅이 일정한 박자로 울리기 시작했다.', {
           gold: -eG(156),
           stress: 5,
-          note: '다음 습격: 흑요석 공성거상',
+          note: '다음 습격: 흑요석 공성거상 (격파 시 영핵 +2)',
           bad: 1,
         });
       } else {
@@ -40437,7 +40906,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       G.cands = G.cands.filter(c => !c.env);
       await dialog(
         '영원의 맹약 — 에메랄드',
-        `<img class="evpic" src="${evPic('pact', id)}" alt=""><p>왕녀가 영지의 동료가 된 것을 에메랄드 왕국이 축복합니다. 왕녀가 두 나라의 이름으로 영원의 맹약을 맺습니다.</p><p class="dim">맹약의 축복: 습격 때 정령이 성벽을 치유하고 근위병 2명이 함께 싸움 · 매주 주민과 용병 스트레스 −2</p>`,
+        `<img class="evpic" src="${evPic('pact', id)}" alt=""><p>왕녀가 영지의 동료가 된 것을 에메랄드 왕국이 축복합니다. 왕녀가 두 나라의 이름으로 영원의 맹약을 맺습니다.</p><p class="dim">맹약의 축복: 습격에서 성벽이 절반 아래로 내려가면 근위병 2명과 정령이 옴 (한 번 오면 다음 습격은 쉼) · 매주 주민과 용병 스트레스 −2</p>`,
         ['맹약을 맺는다'],
         kd.cls,
       );
@@ -42368,7 +42837,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
             }))
         : []
     ).concat(
-      G.K.emerald.st === 'ally' && G.bonus.em
+      false
         ? [
             [94, 150],
             [98, 128],
@@ -42396,7 +42865,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
         allies.push({ kd: 'mil', x, y, hx: x, hy: y, hp, max: hp, atk: 4 + Math.floor(G.month / 4), cd: i * 0.2, anim: 0, def: 0.1 });
       }
     const spirits =
-      G.K.emerald.st === 'ally' && G.bonus.em
+      false
         ? [
             { x: 60, y: 100, cd: 2, ph: 0 },
             { x: 72, y: 112, cd: 3, ph: 2 },
@@ -43195,7 +43664,9 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     smBusy = C => (C.rep ? barN(true) + smS().qs.filter(q => q.k === C.k).length >= 3 : smS().qs.some(q => q.k === C.k));
   const smCost = C => {
     const l = smL(C.k),
-      c = C.c(l);
+      c0 = C.c(l),
+      c = {};
+    for (const k in c0) c[k] = C.rep ? c0[k] : k === 'g' ? Math.round((c0[k] * Math.pow(1.4, l)) / 5) * 5 : Math.ceil(c0[k] * Math.pow(1.35, l)); // 단계가 오를수록 가파르게
     return !C.rep && l >= 2 ? lateC(c) : c;
   };
   const smCan = (C, c) => G.gold >= c.g && (G.mats.ore || 0) >= (c.ore || 0) && (G.mats.ess || 0) >= (c.ess || 0) && G.cry >= (c.cry || 0);
@@ -43236,7 +43707,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       q.done += smPow();
       if (q.done >= q.need) {
         const C = SMC.find(x => x.k === q.k);
-        if (C.k === 'trap') barAdd(true);
+        if (C.k === 'trap') (barAdd(true), trapAsk());
         else if (C.k === 'range') {
           G.forge = G.forge || {};
           G.forge.range = (G.forge.range || 0) + 1;
@@ -44076,7 +44547,29 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
         r = RF(14, 60);
       chips.push([Math.round(Math.cos(an) * r), Math.round(Math.sin(an) * r * 0.42)]);
     }
-    return { P, chips };
+    /* 한 번만 그려 두고 통째로 옮겨 찍는다 (매 순간 점을 다시 찍으면 느려진다) */
+    let x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+    for (const [x, y] of P.concat(chips)) (x0 = Math.min(x0, x)), (y0 = Math.min(y0, y)), (x1 = Math.max(x1, x)), (y1 = Math.max(y1, y));
+    const mk = fn => {
+      const c = document.createElement('canvas');
+      c.width = x1 - x0 + 4;
+      c.height = y1 - y0 + 5;
+      const g = c.getContext('2d');
+      fn((x, y, w, h, k) => {
+        g.fillStyle = k;
+        g.fillRect(x - x0, y - y0, w, h);
+      });
+      return c;
+    };
+    const cv = mk(q => {
+        for (const [px, py, w] of P) q(px, py, w, w, '#160a14');
+        for (const [px, py, w] of P) if (w > 1 || ((px + py) & 3) === 0) q(px, py + w, 1, 1, 'rgba(150,130,170,.35)');
+        for (const [a, b] of chips) q(a, b, 2, 1, '#2a1a2a');
+      }),
+      hot = mk(q => {
+        for (const [px, py, w] of P) if (w > 1 && (px * 7 + py * 3) & 1) q(px, py, 1, 1, '#ff8228');
+      });
+    return { P, chips, cv, hot, x0, y0 };
   }
   function artyBoom(a) {
     const x = a.tx,
@@ -44097,7 +44590,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     if (D.artySlow) D.artySlow.t = 4;
     D.craters = D.craters || [];
     D.craters.push({ x, y, life: 999, max: 999, cr: mkCracks() });
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 8; i++) {
       const an = RF(Math.PI * 1.05, Math.PI * 1.95),
         sp = RF(60, 190);
       D.parts.push({
@@ -44111,8 +44604,8 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
         g: 260,
       });
     }
-    burst(x, y - 6, ['#1a0a14', '#3a1424', '#ff3a5a', '#ff8a3d', '#ffd27a'], 40, 230, 34);
-    burst(x, y - 20, ['#ffffff', '#fff6d0'], 12, 140, 40);
+    burst(x, y - 6, ['#1a0a14', '#3a1424', '#ff3a5a', '#ff8a3d', '#ffd27a'], 16, 230, 34);
+    burst(x, y - 20, ['#ffffff', '#fff6d0'], 5, 140, 40);
     fxAt(x, y - 46, '흑요석 포격!', '#ff5a6a', 22);
     if (a.wl) artyWall(a, 0.08);
     else if (!D.breached && !a.dm.wall && Math.abs(x - FACE) < 44) {
@@ -44162,7 +44655,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
         const was = b.t;
         b.t += dt;
         if (was < 0 && b.t >= 0) {
-          burst(b.x, b.y - 6, ['#ff5a3a', '#ffd27a', '#ffffff', '#5a3a8a'], 22, 120, 30);
+          burst(b.x, b.y - 6, ['#ff5a3a', '#ffd27a', '#ffffff', '#5a3a8a'], 7, 120, 30);
           D.rings.push({ x: b.x, y: b.y, r: 2, max: 26, life: 0.45, c: '255,160,90' });
           D.shake = Math.max(D.shake, 4);
           for (const m of D.mons) {
@@ -44246,7 +44739,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
         a.bt += dt;
         if (a.bt < BEAM_T) {
           D.shake = Math.max(D.shake, 4.5 * (1 - a.bt / BEAM_T));
-          for (let i = 0; i < 3; i++) {
+          if (Math.random() < dt * 40) {
             const an = RF(Math.PI * 1.1, Math.PI * 1.9),
               sp = RF(50, 150);
             D.parts.push({
@@ -44430,23 +44923,11 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
           hot = Math.max(0, 1 - age / 6),
           X = Math.round(x),
           Y = Math.round(y);
-        for (const [px, py, w] of c.cr.P) {
-          ec.fillStyle = '#160a14';
-          ec.fillRect(X + px, Y + py, w, w);
+        ec.drawImage(c.cr.cv, X + c.cr.x0, Y + c.cr.y0);
+        if (hot > 0) {
+          ec.globalAlpha = 0.9 * hot;
+          ec.drawImage(c.cr.hot, X + c.cr.x0, Y + c.cr.y0);
         }
-        for (const [px, py, w] of c.cr.P)
-          if (w > 1 || ((px + py) & 3) === 0) {
-            ec.fillStyle = 'rgba(150,130,170,.35)';
-            ec.fillRect(X + px, Y + py + w, 1, 1);
-          }
-        if (hot > 0)
-          for (const [px, py, w] of c.cr.P)
-            if (w > 1 && (px * 7 + py * 3) & 1) {
-              ec.fillStyle = `rgba(255,${(70 + 90 * hot) | 0},40,${0.9 * hot})`;
-              ec.fillRect(X + px, Y + py, 1, 1);
-            }
-        ec.fillStyle = '#2a1a2a';
-        for (const [cx2, cy2] of c.cr.chips) ec.fillRect(X + cx2, Y + cy2, 2, 1);
         ec.restore();
       }
       ec.fillStyle = `rgba(12,4,14,${0.55 * f})`;
@@ -44986,12 +45467,14 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
         D.shake = 4;
         G.core = (G.core || 0) + 1;
         D.cores = (D.cores || 0) + 1;
+        let cb = 1;
         if (m.k === 'colossus' && G.flags.colBonus) {
           G.flags.colBonus = 0;
           G.core += 2;
           D.cores += 2;
+          cb = 3;
         }
-        D.banner = { t: `${m.T.n} 격파!`, s: '보스 영핵 +1', life: 2.5 };
+        D.banner = { t: `${m.T.n} 격파!`, s: `보스 영핵 +${cb}`, life: 2.5 };
         for (const a of D.archers) aStress(a, -20);
         for (const v of D.squad) if (!v.dead) hStress(v, -12);
       }
@@ -45210,6 +45693,18 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     if (D.cut || !D.on) return;
     if (!D.mons.some(m => !m.dead)) return;
     const wr = G.wall / wallMax(G.bld.wall);
+    /* 에메랄드의 맹약: 성벽이 절반 아래로 내려가면 근위병과 정령이 온다. 한 번 오면 다음 습격은 쉰다 */
+    if (G.bonus.em && G.K.emerald.st === 'ally' && !D.pact && wr < 0.5) {
+      D.pact = 1;
+      if (G.month - (G.pactM || -9) >= 2) {
+        G.pactM = G.month;
+        for (const [i, [x, y]] of [[94, 150], [98, 128]].entries())
+          D.allies.push({ kd: 'emerald', x, y, hx: x, hy: y, hp: allyHP() / 2, max: allyHP() / 2, atk: allyAtk(6), cd: 0.15 + i * 0.3, anim: 0, def: 0.35 });
+        D.spirits.push({ x: 60, y: 100, cd: 2, ph: 0 }, { x: 72, y: 112, cd: 3, ph: 2 });
+        (D.cutRoll = D.cutRoll || {}).emerald = 1;
+        D.banner = { t: '에메랄드의 맹약', s: '근위병 2명과 정령이 성벽을 지키러 왔다', life: 2.4 };
+      }
+    }
     if (!(D.breached || wr < 0.3)) return;
     G.cutUsed = G.cutUsed || {};
     D.cutRoll = D.cutRoll || {};
@@ -45235,7 +45730,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   }
   /* 동맹 기사 7명: 성벽 바로 앞에 한 줄로 서고, 붙어 있던 적(보스 포함)을 앞으로 밀어낸다 */
   const ALLY_N = 7,
-    ALLY_E = 4; // 에메랄드 근위병은 치유까지 해 주므로 수가 적다
+    ALLY_E = 2; // 에메랄드 근위병은 치유까지 해 주므로 수가 적다
   function summonAllies(id) {
     const y0 = 128,
       y1 = FLD_B() - 2,
@@ -45290,39 +45785,39 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       summonAllies('ruby');
       D.banner = { t: '루비 기사단 합류!', s: '기사 7명이 적을 밀어내고 성벽 앞을 막아섭니다', life: 2 };
     } else {
-      /* 에메랄드의 가호: 성벽 +35% · 용병 체력 40% 회복 · 적 둔화 5초 */
+      /* 에메랄드의 가호: 성벽 +15% · 용병 체력 20% 회복 · 적 둔화 3초 */
       const wm = wallMax(G.bld.wall),
         P = 1;
       if (D.breached) {
         D.breached = false;
-        G.wall = Math.round(wm * 0.35);
+        G.wall = Math.round(wm * 0.15);
         for (const m of D.mons)
           if (!m.dead && !m.fly && m.x < FACE + m.r + 6) {
             m.x = FACE + m.r + 14;
             m.st = 'move';
           }
-      } else G.wall = Math.min(wm, G.wall + Math.round(wm * 0.35));
+      } else G.wall = Math.min(wm, G.wall + Math.round(wm * 0.15));
       for (const u of D.squad) {
         if (u.dead) continue;
         if (u.faint > 0) {
           u.faint = 0;
         }
-        u.hp = Math.min(u.max, Math.max(0, u.hp) + u.max * 0.4);
-        hStress(u, -15, true);
+        u.hp = Math.min(u.max, Math.max(0, u.hp) + u.max * 0.2);
+        hStress(u, -8, true);
       }
-      for (const a of D.archers) if (!a.dead) aStress(a, -15);
+      for (const a of D.archers) if (!a.dead) aStress(a, -8);
       const pa = (typeof hStats === 'function' ? hStats('emq').atk : 20) * P;
       for (const m of D.mons)
         if (!m.dead) {
-          m.slowT = Math.max(m.slowT || 0, 5 * P);
+          m.slowT = Math.max(m.slowT || 0, 3 * P);
           const [x, y] = mPos(m);
           burst(x, y - 4, ['#5ae0a0', '#c8ffe0', '#ffffff'], 8, 40, 12);
           hitMon(m, pa + (m.ar || 0), '#9df0b8', false, 'magic');
         }
       summonAllies('emerald');
       for (let r = 0; r < 3; r++) D.rings.push({ x: FACE, y: 130, r: 4 + r * 10, max: 140 + r * 40, life: 0.8 + r * 0.2, c: '90,224,160' });
-      G.stress = Math.max(0, G.stress - 5 * P);
-      D.banner = { t: '에메랄드 근위대 합류!', s: '근위병 4명이 적을 밀어냄 · 성벽 +35% · 용병 체력 +40% · 적 둔화 5초', life: 2.4 };
+      G.stress = Math.max(0, G.stress - 2 * P);
+      D.banner = { t: '에메랄드 근위대 합류!', s: '근위병 2명이 적을 밀어냄 · 성벽 +15% · 용병 체력 +20% · 적 둔화 3초', life: 2.4 };
     }
   }
   /* 광석 말 기병 스프라이트 (72×56, 4프레임 질주) */
@@ -46493,13 +46988,12 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   }
   /* 난이도 숫자 모음 */
   const BAL = {
-      after: 60, // 습격에 나간 용병에게 남는 최소 스트레스
+      after: 80, // 습격에 나간 용병에게 남는 최소 스트레스
       rest: 60, // 습격에 안 나간 용병이 푸는 스트레스
       run: 0.3, // 연속 출전 1번마다 받는 스트레스 +30% (3번까지)
       hurt: 0.3, // 부대가 모두 지쳤을 때 지친 용병이 더 받는 피해
       open: 20, // 모두 지친 부대는 시작부터 스트레스 +20
       aura: 5, // 부대가 모두 지쳤을 때 5초마다 받는 스트레스
-      ok: 10, // 지난 습격에 나갔어도 스트레스를 이만큼까지 낮추면 다시 쌩쌩해진다
       calm: 0.45, // 지친 용병이 절반이 안 되면 동료가 받쳐 준다 (받는 스트레스 · 피해 배율)
       early: [0, 1, 0.62, 0.54, 0.5, 0.66, 0.74, 0.8, 0.84, 0.92], // 1~9월 적의 수
       ramp: [0.025, 0.03], // 적 체력 · 공격력: 2월부터 달마다 +2.5%, 7월부터는 +3% 더
@@ -46517,16 +47011,6 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       return L[L.length - 1][1] + 0.05 * (m - L[L.length - 1][0]);
     },
     tiredOf = id => !G.tut && !!G.heroes[id] && ((G.heroes[id].run || 0) >= 1 || G.heroes[id].stress >= 50),
-    /* 영지에서 스트레스를 끝까지 푼 용병은 연속 출전이 풀린다 */
-    restUp = () => {
-      if (G.tut || G.mode !== 'hamlet') return;
-      for (const id in G.heroes) {
-        const o = G.heroes[id];
-        if (!(o.run > 0) || o.stress > BAL.ok) continue;
-        o.run = 0;
-        news(`${HEROES.find(h => h.id === id).n}이(가) 푹 쉬고 다시 쌩쌩해졌습니다`, 'good');
-      }
-    },
     /* 부대가 얼마나 지쳤나: 0 괜찮음 · 1 받쳐 줄 수 있음 · 2 위험 */
     tiredLv = L => {
       const n = L.filter(tiredOf).length;
@@ -47755,7 +48239,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
           hitMon(m, k.atk || 8, em ? '#9df0b8' : '#ffaab4');
           k.anim = 0.25;
           k.cd = em ? 1.1 : 0.9;
-          if (k.kd !== 'mil' && !m.dead && (m.st === 'wall' || m.st === 'move' || m.st === 'climb')) {
+          if (k.kd !== 'mil' && m.k !== 'colossus' && !m.dead && (m.st === 'wall' || m.st === 'move' || m.st === 'climb')) {
             m.st = 'fight';
             m.ref = k;
             m.cy = 0;
@@ -47772,7 +48256,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       s.cd -= dt;
       if (s.cd <= 0) {
         s.cd = 3;
-        const hv = 12;
+        const hv = 6;
         if (!D.breached && G.wall < wallMax(G.bld.wall)) {
           G.wall = Math.min(wallMax(G.bld.wall), G.wall + hv);
           fxAt(FACE - 12, 100, '+' + hv, '#9df0b8', 13);
@@ -48084,6 +48568,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
           k =>
             !k.dead &&
             !k.faint &&
+            !(k.kd && m.k === 'colossus') && // 거상은 동맹군 한두 명에게 붙잡히지 않는다
             !(k.delay > 0) &&
             Math.abs(m.y - k.y) < 10 + (k.kd ? Math.max(0, m.r - 8) * 0.7 : 0) &&
             m.x <= k.x + 12 + (k.kd ? Math.max(0, m.r - 10) : 0) &&
@@ -48720,7 +49205,6 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     if (G) {
       autoSync();
       fixPop();
-      restUp();
     }
     {
       const vz =
@@ -48809,8 +49293,8 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       const v = tiredLv(G.squad);
       return `<p style="margin:0 0 8px;padding:6px 9px;font-size:13px;line-height:1.5;word-break:keep-all;border-left:4px solid ${['#5ad08a', '#ffd36a', '#ff5a5a'][v]};background:${['#14251e', '#2a2414', '#33141e'][v]}">${[
         '푹 쉰 부대예요.',
-        '지친 용병이 있지만, 쌩쌩한 동료가 더 많아서 받쳐 줄 수 있어요. 스트레스를 ' + BAL.ok + ' 이하로 낮추면 다시 쌩쌩해져요.',
-        '<b style="color:#ff8a8a">위험!</b> 절반 이상이 지쳤어요. 이대로 나가면 죽을 가능성이 아주 높아요. 습격을 한 번 쉬거나, 여관과 성소에서 스트레스를 ' + BAL.ok + ' 이하로 낮추면 다시 쌩쌩해져요.',
+        '지친 용병이 있지만, 쌩쌩한 동료가 더 많아서 받쳐 줄 수 있어요. 습격을 한 번 쉬거나 성소의 안식의 방에 맡기면 지난 출전이 풀려요.',
+        '<b style="color:#ff8a8a">위험!</b> 절반 이상이 지쳤어요. 이대로 나가면 죽을 가능성이 아주 높아요. 습격을 한 번 쉬거나, 성소의 안식의 방에 맡기면 지난 출전이 풀려요.',
       ][v]}</p>`;
     };
   function squadPanel() {
@@ -49112,14 +49596,16 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       sc = k => eqScore(k, h.role),
       inv = [...new Set(G.inv)].filter(k => fit(k) && k !== cur).sort((a, b) => sc(b) - sc(a)),
       others = wrOwn().filter(x => x.id !== h.id && gearOf(G.heroes[x.id])[s] && fit(G.heroes[x.id].gear[s]) && G.heroes[x.id].gear[s] !== cur),
-      two = s === 'lh' && g.rh && ITEMS[g.rh].two;
+      two = s === 'lh' && g.rh && ITEMS[g.rh].two,
+      qvs = s === 'lh' && !bow ? [...new Set(G.inv)].filter(k => ITEMS[k].ty === 'qv' && eqFits(k, h)) : [];
     return (
       eqDoll(h) +
-      `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px"><button class="btn main" data-wr="auto" style="justify-content:center">추천 장착</button><button class="btn" data-wr="oth" aria-expanded="${WR_OTH}" style="justify-content:center">${WR_OTH ? '닫기' : '다른 용병 장비 보기'}</button><button class="btn" data-wr="borrow" style="grid-column:1/-1;justify-content:center">쉬는 용병 장비까지 가져와 장착</button></div>` +
+      `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px"><button class="btn main" data-wr="auto" style="justify-content:center">추천 장착</button><button class="btn" data-wr="strip" ${gearL(G.heroes[h.id]).length ? '' : 'disabled'} style="justify-content:center">장비 다 빼기</button><button class="btn" data-wr="oth" aria-expanded="${WR_OTH}" style="justify-content:center">${WR_OTH ? '닫기' : '다른 용병 장비 보기'}</button><button class="btn" data-wr="borrow" style="grid-column:1/-1;justify-content:center">쉬는 용병 장비까지 가져와 장착</button></div>` +
       (WR_OTH ? eqOthers(h) : '') +
       Object.entries(setCnt(G.heroes[h.id]))
         .map(([i, n]) => `<div style="border:2px solid ${n >= 2 ? MSET[i].c : '#4a3a6a'};background:#1c1430;padding:6px 10px;margin-bottom:8px"><b style="font-size:14px;color:${MSET[i].c}">${MSET[i].n}</b> <span style="font-size:13px;color:#d8d0e8">${n}/4</span>${setTxt(i, n)}</div>`)
         .join('') +
+      `<details style="margin:0 0 8px;font-size:13px;line-height:1.6;color:#c8c0dc;word-break:keep-all"><summary style="cursor:pointer;color:#ffd36a">능력치 이름 풀이</summary><b>절삭력 · 타격력 · 관통력 · 마력 · 공격력</b>: 1마다 공격 +1%<br><b>생명력</b>: 1마다 체력 +1%<br><b>경도</b>: 1마다 받는 피해 −1%<br><b>예리함</b>: 1마다 치명타 확률 +1%<br><b>날램</b>: 습격에서 공격 속도, 카드 전투에서 한 번 더 때릴 확률<br><b>발놀림</b>: 습격에서 이동 속도, 카드 전투에서 피할 확률<br><b>정신력</b>: 1마다 받는 스트레스 −1%</details>` +
       `<b style="font-size:14px;color:#ffd36a">${SLOTN[s]}</b>` +
       (cur && WNOTE[ITEMS[cur].ty] ? `<p style="margin:4px 0;font-size:13px;line-height:1.5;color:#c8c0dc;word-break:keep-all">${WTY[ITEMS[cur].ty][0]}: ${WNOTE[ITEMS[cur].ty]}</p>` : '') +
       (s === 'lh' && bow ? `<p style="margin:4px 0;font-size:13px;line-height:1.5;color:#ffb870;word-break:keep-all">활을 들고 있어 화살통만 함께 낄 수 있어요. 다른 것을 끼우면 활을 내려놓아요.</p>` : '') +
@@ -49131,12 +49617,11 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
           row(G.heroes[x.id].gear[s], `<button class="btn" data-wr="take" data-id="${x.id}">가져오기</button>`, ` <small style="color:#ffb0a0">${x.n} 장착 중</small>`),
         )
         .join('') +
-      (cur || inv.length || others.length ? '' : `<p style="margin:6px 0 0;font-size:13px;color:var(--dim)">이 칸에 끼울 장비가 없어요. 대장간에서 만들거나 습격에서 얻을 수 있어요.</p>`)
+      qvs.map(k => row(k, '<button class="btn" disabled>활 필요</button>', ' <small style="color:#ffb870">활을 들어야 낄 수 있어요</small>')).join('') +
+      (cur || inv.length || others.length || qvs.length ? '' : `<p style="margin:6px 0 0;font-size:13px;color:var(--dim)">이 칸에 끼울 장비가 없어요. 대장간에서 만들거나 습격에서 얻을 수 있어요.</p>`)
     );
   }
   /* ============ 대장간: 장비 제작 · 보관함 · 도감 ============ */
-  let SMSL = 'rh',
-    SMJB = ''; // 제작 창에서 고른 직종
   const RN = { dps: '딜러', tank: '탱커', mage: '법사 · 힐러', any: '모두' },
     RCo = { dps: '#ff9a8a', tank: '#9ad8ff', mage: '#c9a3ff', any: '#ffd36a' },
     gSell = k => [0, 10, 20, 50, 110, 200, 300][ITEMS[k].rr],
@@ -49173,8 +49658,10 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     for (const q of G.craft)
       if (--q.w <= 0) {
         G.inv.push(q.k);
-        const nw = !(G.seenG = G.seenG || {})[q.k];
-        G.seenG[q.k] = 1;
+        const bk = gBase(q.k),
+          nw = !(G.seenG = G.seenG || {})[bk];
+        G.seenG[bk] = 1;
+        seenR()[bk] = 1;
         news(`대장간: ${josa(`${ITEMS[q.k].n}이(가)`)} 완성되었습니다${nw ? ' · 도감에 새로 적었습니다' : ''}`, 'good');
         toast(`${eqIcon(q.k, 22)} <b style="color:${GRC[ITEMS[q.k].rr]}">${ITEMS[q.k].n}</b> 완성!`, '#ffd36a');
       }
@@ -49186,49 +49673,114 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       L.length
         ? L.map(q => {
             const W = q.m || craftW(q.k);
-            return `<div style="display:flex;align-items:center;gap:8px;margin-top:6px">${eqIcon(q.k, 26)}<span style="flex:1;min-width:0;line-height:1.3">${gName(q.k)}<span style="display:block;height:6px;margin-top:3px;background:#0a0705"><i style="display:block;height:100%;width:${Math.max(4, Math.round((100 * (W - q.w)) / W))}%;background:#ffb070"></i></span></span><b style="flex:none;color:#ffe0a0">${q.w}주 남음</b></div>`;
+            return `<div style="display:flex;align-items:center;gap:8px;margin-top:6px">${(G.seenG || {})[gBase(q.k)] ? eqIcon(q.k, 26) : '<span style="flex:none;width:26px;text-align:center;color:#ffd36a">?</span>'}<span style="flex:1;min-width:0;line-height:1.3">${(G.seenG || {})[gBase(q.k)] ? gName(q.k) : `<b style="color:#ffd36a">새로운 ${fzKN(fzKind(q.k))}</b>`}<span style="display:block;height:6px;margin-top:3px;background:#0a0705"><i style="display:block;height:100%;width:${Math.max(4, Math.round((100 * (W - q.w)) / W))}%;background:#ffb070"></i></span></span><b style="flex:none;color:#ffe0a0">${q.w}주 남음</b></div>`;
           }).join('')
         : '<span style="color:var(--dim)"> · 만드는 중인 장비가 없어요</span>'
     }</div>`;
   };
-  /* 제작 창: 지금 바로 만들 수 있는 것만 보여 준다 */
+  /* ---------- 제작: 모양을 고르고 재료를 바친다 ----------
+     바친 재료의 종류가 레시피와 같고 개수가 모자라지 않으면 그 장비가 된다. 맞는 것이 여럿이면 재료가 많이 드는 쪽.
+     필요한 것보다 25% 더 바칠 때마다 +1 (최대 +5) */
+  const seenR = () => G.seenR || (G.seenR = Object.fromEntries(Object.keys(G.seenG || {}).filter(k => ITEMS[k] && ITEMS[k].cost && !ITEMS[k].set).map(k => [k, 1])));
+  const FZ = { k: 'os', m: {} },
+    FZ_X = 0.25,
+    FZM = () => ['ore', 'ess', 'relic', ...Object.keys(DROP_F)],
+    fzHas = m => (m === 'ore' || m === 'ess' || m === 'relic' ? G.mats[m] || 0 : (G.mob || {})[m] || 0),
+    fzN = m => MATN[m] || MTR[m][0],
+    fzI = (m, z = 16) => MATI[m] || mtrIcon(m, z),
+    fzKind = k => ITEMS[k].ty || ITEMS[k].slot,
+    fzKN = k => (WTY[k] ? WTY[k][0] : SLOTN[k]),
+    fzReq = k => {
+      const c = ITEMS[k].cost,
+        o = { ...(c.mob || {}) };
+      for (const m of ['ore', 'ess', 'relic']) if (c[m]) o[m] = c[m];
+      return o;
+    },
+    fzAll = Object.keys(ITEMS).filter(k => ITEMS[k].cost && !ITEMS[k].adam && !ITEMS[k].set),
+    fzKinds = [...WTO, ...SLOTS.map(s => s[0])].filter(k => fzAll.some(i => fzKind(i) === k)),
+    fzSum = o => Object.values(o).reduce((a, b) => a + b, 0);
+  /* 지금 올린 재료로 무엇이 되는가: { k, q, g } · 없으면 why */
+  function fzMatch() {
+    const off = Object.fromEntries(Object.entries(FZ.m).filter(e => e[1] > 0)),
+      T = Object.keys(off).sort().join(),
+      L = fzAll.filter(k => fzKind(k) === FZ.k && Object.keys(fzReq(k)).sort().join() === T);
+    if (!T) return { why: '재료를 올려 주세요.' };
+    if (!L.length) return { why: '이 재료들로는 아무것도 될 것 같지 않다.' };
+    const ok = L.filter(k => ITEMS[k].lv <= G.bld.smith && Object.entries(fzReq(k)).every(([m, n]) => off[m] >= n)).sort((a, b) => fzSum(fzReq(b)) - fzSum(fzReq(a)));
+    if (!ok.length) return { why: L.some(k => ITEMS[k].lv <= G.bld.smith) ? '어울리는 재료인데, 양이 모자란 것 같다.' : '재료는 맞는 것 같은데, 대장장이의 솜씨가 아직 모자라다.' };
+    const k = ok[0],
+      x = fzSum(off) / fzSum(fzReq(k)) - 1 + 1e-9,
+      q = Math.min(5, Math.floor(x / FZ_X));
+    return { k, q, g: ITEMS[k].cost.g, over: x >= FZ_X * 6 };
+  }
+  /* 레시피 한 줄: 종류는 늘 보이고, 개수는 한 번 만들어 봐야 안다 */
+  const fzRec = k =>
+    Object.entries(fzReq(k))
+      .map(([m, n]) => `<span style="white-space:nowrap" title="${fzN(m)}">${fzI(m)}${seenR()[k] ? n : '?'}</span>`)
+      .join(' ');
   function craftUI() {
-    const all = Object.keys(ITEMS).filter(k => ITEMS[k].cost && !ITEMS[k].adam && !ITEMS[k].set && G.bld.smith >= ITEMS[k].lv && canPay(ITEMS[k].cost)),
-      can = all.filter(k => !SMJB || ITEMS[k].role === SMJB || ITEMS[k].role === 'any'),
-      tabs = SLOTS.filter(([s]) => can.some(k => ITEMS[k].slot === s));
-    if (tabs.length && !tabs.some(([s]) => s === SMSL)) SMSL = tabs[0][0];
-    const here = can.filter(k => ITEMS[k].slot === SMSL),
-      jobs = [['', '전체'], ['tank', '탱커'], ['dps', '딜러'], ['mage', '마법사 · 힐러']];
+    if (!fzKinds.includes(FZ.k)) FZ.k = fzKinds[0];
+    for (const m in FZ.m) FZ.m[m] = clamp(FZ.m[m], 0, fzHas(m));
+    const M = fzMatch(),
+      kn = M.k && seenR()[M.k],
+      full = smQ().length >= smQMax(),
+      ok = M.k && !full && !M.over && G.gold >= M.g,
+      chip = k => `<button class="btn" data-fz="k:${k}" aria-pressed="${k === FZ.k}" style="padding:4px 9px;min-height:34px;${k === FZ.k ? 'background:#6a4a20;border-color:#ffd36a;color:#fff' : ''}">${fzKN(k)}</button>`,
+      L = fzAll.filter(k => fzKind(k) === FZ.k).sort((a, b) => ITEMS[a].rr - ITEMS[b].rr);
     return gBox(
       '장비 제작',
-      '완성되면 보관함으로',
+      '재료를 바치면 그에 맞는 장비가 됩니다',
       queueUI() +
-        `<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px">${gChip('광석', G.mats.ore)}${gChip('마력 정수', G.mats.ess)}${gChip('고대 유물', G.mats.relic)}${Object.keys(MTR)
-          .filter(f => DROP_F[f] && (G.mob || {})[f])
-          .map(f => gChip(mtrIcon(f, 16) + MTR[f][0], G.mob[f]))
-          .join('')}</div>` +
-        (all.length
-          ? `<div role="group" aria-label="직종" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px">${jobs
-              .map(([r, n]) => `<button class="btn" data-smjb="${r}" aria-pressed="${r === SMJB}" style="padding:4px 9px;min-height:34px;color:${r ? RCo[r] : '#ffe0b0'};${r === SMJB ? `background:#3a2a4a;border-color:${r ? RCo[r] : '#ffe0b0'}` : ''}">${n}</button>`)
-              .join('')}</div>`
-          : '') +
-        (can.length
-          ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px">${tabs
-              .map(([s, n]) => `<button class="btn" data-smsl="${s}" aria-pressed="${s === SMSL}" style="padding:4px 9px;min-height:34px;${s === SMSL ? 'background:#6a4a20;border-color:#ffd36a;color:#fff' : ''}">${n} <small style="color:#9df0b8">${can.filter(k => ITEMS[k].slot === s).length}</small></button>`)
-              .join('')}</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px">${here
-        .sort((a, b) => (WTO.indexOf(ITEMS[a].ty) - WTO.indexOf(ITEMS[b].ty)) || ITEMS[a].rr - ITEMS[b].rr)
-        .map((k, i, A) => {
-          const t = ITEMS[k].ty;
-          return (t && (!i || ITEMS[A[i - 1]].ty !== t) ? `<div style="grid-column:1/-1;border-top:1px solid #5a4a30;padding-top:6px;line-height:1.45;word-break:keep-all"><b style="font-size:14px;color:#ffd36a">${tyTxt(k)}</b>${WNOTE[t] ? `<br><span style="font-size:12px;color:#c8bca8">${WNOTE[t]}</span>` : ''}</div>` : '') + gCard(k);
-        })
-        .join('')}</div>`
-          : `<p style="margin:4px 0;font-size:13px;line-height:1.5;color:#d8d0c0;word-break:keep-all">${all.length ? '이 직종이 쓸 장비 가운데 지금 만들 수 있는 것이 없어요.' : G.bld.smith < 1 ? '장비를 만들려면 대장간을 Lv2로 증축하세요.' : '지금 가진 금화와 재료로 만들 수 있는 장비가 없어요. 재료는 원정과 습격에서 모을 수 있어요.'}</p>`),
+        `<b style="font-size:13px;color:#ffd36a">1. 무엇을 만들까</b><div style="display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 10px">${fzKinds.map(chip).join('')}</div>
+        <b style="font-size:13px;color:#ffd36a">2. 재료 바치기</b><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:4px 12px;margin:4px 0 8px">${FZM()
+          .filter(m => fzHas(m) || 'ore ess relic'.includes(m))
+          .map(m => {
+            const n = FZ.m[m] || 0,
+              h = fzHas(m),
+              s = (d, t) => `<button class="step" data-fz="m:${m}:${d}" ${d < 0 ? (n ? '' : 'disabled') : n < h ? '' : 'disabled'} aria-label="${fzN(m)} ${t}">${t}</button>`;
+            return `<div style="display:flex;align-items:center;gap:5px;font-size:13px;min-width:0"><span style="flex:1;min-width:0;word-break:keep-all">${fzI(m)} ${fzN(m)} <small style="color:var(--dim)">${h}</small></span>${s(-1, '−')}<b style="min-width:22px;text-align:center;color:${n ? '#ffd36a' : ''}">${n}</b>${s(1, '+')}${s(5, '+5')}</div>`;
+          })
+          .join('')}</div>
+        <div style="border:2px solid ${ok ? '#ffb070' : '#5a4a40'};background:#140f0a;padding:8px 10px;margin-bottom:10px"><div style="display:flex;gap:9px;align-items:center;font-size:14px;line-height:1.5;word-break:keep-all">${
+          M.k
+            ? `${kn ? eqIcon(M.k, 34) : '<span style="flex:none;width:34px;height:34px;line-height:32px;text-align:center;border:1px dashed #c8a050;color:#ffd36a">?</span>'}<span style="flex:1;min-width:0"><b style="color:${kn ? GRC[ITEMS[M.k].rr] : '#ffd36a'}">${kn ? ITEMS[M.k].n + (M.q ? ` +${M.q}` : '') : `${fzKN(FZ.k)} 하나가 만들어질 것 같다${M.q ? ` (+${M.q})` : ''}`}</b><br><small style="color:#d8d0c0">${M.over ? '재료가 너무 많아요. 이만큼은 다 담을 수 없어요.' : M.q >= 5 ? '더 바쳐도 좋아지지 않아요.' : `재료를 더 바치면 성능이 조금씩 올라요 (지금 +${M.q}, 최대 +5)`}</small></span>`
+            : `<span style="color:#c8b8a0">${M.why}</span>`
+        }</div><div class="row" style="margin:8px 0 0"><button class="btn main" data-fz="go" ${ok ? '' : 'disabled'}>${full ? '작업대가 가득 참' : M.k && G.gold < M.g ? '금화 부족' : '만들기'}${M.k ? ` <span class="ic gold"></span>${M.g} · ${craftW(M.k)}주` : ''}</button><button class="btn" data-fz="clr" ${fzSum(FZ.m) ? '' : 'disabled'}>모두 내리기</button></div></div>
+        <b style="font-size:13px;color:#ffd36a">${fzKN(FZ.k)} 레시피</b> <small style="color:var(--dim)">개수는 한 번 만들어 보면 알 수 있어요</small><div style="display:grid;gap:5px;margin-top:5px">${L.map(k => {
+          const s = seenR()[k],
+            g = (G.seenG || {})[k],
+            can = s && ITEMS[k].lv <= G.bld.smith && Object.entries(fzReq(k)).every(([m, n]) => fzHas(m) >= n);
+          return `<div style="display:flex;gap:8px;align-items:center;font-size:13px;border-top:1px solid #3a2a1a;padding-top:5px">${g ? eqIcon(k, 26) : '<span style="flex:none;width:26px;height:26px;line-height:24px;text-align:center;border:1px dashed #5a4a30;color:#8a7a60">?</span>'}<span style="flex:1;min-width:0;line-height:1.45;word-break:keep-all">${g ? `${gName(k)} <small style="color:#c8c0b0">${ITEMS[k].t}</small>` : `<b style="color:#8a7a60">??? <small>${GRN[ITEMS[k].rr]}</small></b>`}${ITEMS[k].lv > G.bld.smith ? ` <small style="color:#ff9a8a">대장간 Lv${lvS(ITEMS[k].lv)}</small>` : ''}<br>${fzRec(k)}</span>${s ? `<button class="btn" data-fz="fill:${k}" ${can ? '' : 'disabled'} style="padding:3px 8px;min-height:32px;white-space:nowrap">${can ? '재료 올리기' : '재료 부족'}</button>` : ''}</div>`;
+        }).join('')}</div>`,
     );
+  }
+  function fzAct(a) {
+    const [c, x, d] = a.split(':');
+    if (c === 'k') ((FZ.k = x), (FZ.m = {}));
+    else if (c === 'm') FZ.m[x] = clamp((FZ.m[x] || 0) + +d, 0, fzHas(x));
+    else if (c === 'clr') FZ.m = {};
+    else if (c === 'fill') FZ.m = fzReq(x);
+    else if (c === 'go') {
+      const M = fzMatch();
+      if (!M.k || M.over || G.gold < M.g || smQ().length >= smQMax() || Object.entries(FZ.m).some(([m, n]) => n > fzHas(m))) return;
+      G.gold -= M.g;
+      for (const [m, n] of Object.entries(FZ.m)) MATN[m] ? (G.mats[m] -= n) : n && (G.mob[m] -= n);
+      const k = M.q ? `${M.k}+${M.q}` : M.k,
+        w = craftW(k),
+        nm = seenR()[M.k] ? ITEMS[k].n : fzKN(FZ.k);
+      smQ().push({ k, w, m: w });
+      FZ.m = {};
+      news(`대장간: ${josa(`${nm}을(를)`)} 만들기 시작했습니다 (${w}주)`, 'good');
+      toast(`${nm} · ${w}주 뒤 완성`, '#ffd36a');
+    }
+    try {
+      SFX.ui();
+    } catch (e) {}
+    render();
   }
   /* 세트 효과 설명 (n: 지금 낀 개수) */
   const setTxt = (i, n) =>
-    [[2, gearTxt(MSET[i].s2)], [4, MSET[i].t4]]
+    [[2, gearTxt(MSET[i].s2)], [4, `${MSET[i].t4} · 카드 전투에서는 공격 +15%`]]
       .map(([q, t]) => `<div style="display:flex;gap:7px;margin-top:4px;font-size:13px;line-height:1.5;word-break:keep-all;color:${n >= q ? '#fff6d8' : '#a89cc4'}"><b style="flex:none;color:${n >= q ? MSET[i].c : '#8a80a8'}">${q}개</b><span>${t}</span></div>`)
       .join('');
   let MYS = 0; // 신화 탭에서 고른 탄생석
@@ -49281,8 +49833,8 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     const S = G.seenG || {},
       one = k =>
         S[k]
-          ? `<div style="display:flex;gap:7px;align-items:center;min-width:0">${eqIcon(k, 28)}<div style="min-width:0;font-size:12px;line-height:1.4;word-break:keep-all">${gName(k)}<br><span style="color:#d8d0c0">${tyTxt(k)} · ${ITEMS[k].t}</span></div></div>`
-          : `<div style="display:flex;gap:7px;align-items:center;min-width:0"><span aria-hidden="true" style="flex:none;width:28px;height:28px;line-height:26px;text-align:center;border:1px dashed #5a4a30;background:#140f0a;color:#7a6a58;font-size:16px;font-weight:700">?</span><span style="font-size:13px;color:#7a6a58">???</span></div>`,
+          ? `<div style="display:flex;gap:7px;align-items:center;min-width:0">${eqIcon(k, 28)}<div style="min-width:0;font-size:12px;line-height:1.4;word-break:keep-all">${gName(k)}${fzAll.includes(k) ? `<br>${fzRec(k)}` : ''}<br><span style="color:#d8d0c0">${tyTxt(k)} · ${ITEMS[k].t}</span></div></div>`
+          : `<div style="display:flex;gap:7px;align-items:center;min-width:0"><span aria-hidden="true" style="flex:none;width:28px;height:28px;line-height:26px;text-align:center;border:1px dashed #5a4a30;background:#140f0a;color:#7a6a58;font-size:16px;font-weight:700">?</span><span style="font-size:13px;color:#7a6a58">???${fzAll.includes(k) ? ` · ${fzKN(fzKind(k))}<br><span style="font-size:12px;color:#c8b8a0">${fzRec(k)}</span>` : ''}</span></div>`,
       grid = L => `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:7px 10px;margin:6px 0 12px">${L.map(one).join('')}</div>`,
       sec = (t, L, r = '') => `<div style="display:flex;align-items:center;gap:6px;border-top:1px solid #5a4a30;padding-top:6px;font-size:13px"><b style="flex:1;color:#ffd36a">${t}</b>${r}<span style="color:var(--dim)">${L.filter(k => S[k]).length}/${L.length}</span></div>${grid(L)}`,
       made = Object.keys(ITEMS).filter(k => ITEMS[k].cost && !ITEMS[k].set),
@@ -49492,6 +50044,11 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     if (a === 'auto') {
       const n = eqAuto(WR_ID);
       toast(n ? `보관함에서 더 좋은 장비 ${n}개를 끼웠어요` : '보관함에 더 좋은 장비가 없어요', n ? '#9df0b8' : '#ffd36a');
+    }
+    if (a === 'strip') {
+      const n = gearL(G.heroes[WR_ID]).length;
+      gearBack(G.heroes[WR_ID]);
+      toast(`장비 ${n}개를 보관함에 넣었어요`, '#ffd36a');
     }
     if (a === 'borrow') {
       const r = eqBorrow(WR_ID),
@@ -50659,6 +51216,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
             .join('')}</div>`
         : ''
     }
+    ${cd.like >= 100 && !cd.blocked && !cd.drunk ? `<div class="row"><button class="btn main" data-offer="ask">"내 동료가 되어 줘" <small>월급 ${cd.ask} · 반드시 받아들임</small></button></div>` : ''}
     <div class="row"><button class="btn" id="btnBack">다른 용병 보기</button>${ex}</div>`;
   }
   /* ============ 건물 설명서 ============
@@ -50952,7 +51510,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
         c.innerHTML = `<h2 style="color:#b8d8f0">빈 터<span>아다만티움 작업장 자리</span></h2><p class="eff">아직은 빈 터입니다. 때가 되면 건설 가능 표시가 뜹니다.</p>`;
         return;
       }
-      c.innerHTML = `<h2 style="color:#b8d8f0">아다만티움 작업장<span>Lv${lv}/3</span></h2>
+      c.innerHTML = `<h2 style="color:#b8d8f0">아다만티움 작업장<span>${lv ? `장인 ${G.adamW || 0}/${ADW()}명 · ` : ''}Lv${lv}/3</span></h2>
     ${lv ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#14202e;border:2px solid #3a6a80;padding:8px 10px;margin-top:6px"><span style="display:inline-flex;align-items:center;gap:8px;font-size:20px;font-weight:700;color:#d8fbff">${minIcon('ing', 28)}${ig}<small style="font-size:13px;font-weight:400;color:#8ab0c4">매주 +${G.adamW || 0}</small></span><span style="display:inline-flex;align-items:center;gap:8px">장인<button class="step" data-ad="-1" ${(G.adamW || 0) > 0 ? '' : 'disabled'}>−</button><b>${G.adamW || 0}/${ADW()}</b><button class="step" data-ad="1" ${(G.adamW || 0) < ADW() && idleW() > 0 ? '' : 'disabled'}>+</button></span></div>${adamList(ig)}${exInit().traps ? '<div class="row" style="margin-top:8px"><button class="btn" data-tplace="1">바리케이드 배치하기</button></div>' : ''}` : '<p class="eff">장인이 매주 주괴 생산</p>'}
     <div class="row" style="margin-top:8px">${cc ? `<button class="btn main" data-adam="1" ${G.gold >= cc.g && G.cry >= cc.c ? '' : 'disabled'}>${lv ? '증축하기' : `짓기 (${GCON_W}주)`} <span class="ic gold"></span>${cc.g} <span class="ic cry"></span>${cc.c}</button>` : '<span style="color:#ffd36a">최대 레벨</span>'}</div>`;
       return;
@@ -50965,11 +51523,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       <div class="rel"><i style="${k.rel >= 0 ? `left:50%;width:${w}%;background:#8fe0a8` : `right:50%;width:${w}%;background:#ff6a6a`}"></i><b></b></div>
       <p class="eff">관계 ${k.rel > 0 ? '+' : ''}${k.rel} · ${KP[sel].trait}<br>그들은 당신을 ${josa(`<b>${kView()}</b>(으)로`)} 여깁니다${k.wronged ? ' · 맹약을 깬 일을 잊지 않음' : ''}${G.rivalWar && !FAR.includes(sel) ? ' · 지금 두 왕국은 전쟁 중' : ''}<br>
       ${k.st === 'vassal' ? `매주 금화 +${empTax(sel)} · ${exTxt(kGive(sel, 2))}${empOn() ? `<br>민심: <b style="color:${empWc(sel)}">${empW(sel)}</b>` : ''}` : k.st === 'peace' && k.tr ? `교역 중 · 매주 ${exTxt(kGive(sel, 1))}<br>` : ''}${k.st === 'vassal' ? '' : k.st === 'ally' ? kd.ally + (FAR.includes(sel) ? '' : k.pact ? ' · <b style="color:#ffe066">맹약 체결</b>' : (k === G.K.ruby ? '' : G.heroes.emq || G.flags.gone_emq || G.flags.dead_emq ? '' : ' · 왕녀가 여관에 찾아와요')) : k.st === 'war' ? kd.war + ` · 적의 피로 ${k.weary}${sel === 'emerald' && G.flags.coup === 'won' ? '' : ` · 6월부터 <b style="color:#ff9a8a">${MON[WARB[sel]].n}</b>이(가) 올 수 있음 (쓰러뜨리면 항복)`}` : k.rel > 70 ? `동맹 가능성: <b>${chanceWord(allyChance(sel))}</b>` : ''}</p>
-      <div class="row">${k.st === 'peace' ? `<button class="btn" data-ka="ally" ${k.cd <= 0 ? '' : 'disabled'}>동맹 제안${k.cd > 0 ? ` (${k.cd}주 뒤)` : ''}</button>` : ''}
-      ${k.st === 'peace' && FAR.includes(sel) && !k.tr ? `<button class="btn" data-ka="tr" ${k.rel >= 40 ? '' : 'disabled'}>교역 맺기${k.rel >= 40 ? '' : ' (관계 40부터)'}</button>` : ''}
-      ${k.st === 'war' ? `<button class="btn" data-ka="peace" ${G.gold >= 100 + 20 * G.month && k.cd <= 0 ? '' : 'disabled'}>평화 협상 <span class="ic gold"></span>${100 + 20 * G.month}</button>` : ''}
-      ${k.st === 'ally' ? `<button class="btn" data-ka="break">동맹 끊기</button>` : ''}
-      ${k.st === 'peace' || k.st === 'ally' ? `<button class="btn" data-ka="war" style="border-color:#c8505a;color:#ffb0a8">전쟁 선포</button>` : ''}</div>${VLAND[sel] && marchOn() ? `<p class="eff" style="margin:8px 0 0;font-size:13px">${VLAND[sel].n} 방문은 성문의 <b>진군 지도</b>에서 할 수 있어요.</p>` : ''}${kGiftUI(sel)}`;
+      ${kBtns(sel)}${VLAND[sel] && marchOn() ? `<p class="eff" style="margin:8px 0 0;font-size:13px">${VLAND[sel].n} 방문은 성문의 <b>진군 지도</b>에서 할 수 있어요.</p>` : ''}${kGiftUI(sel)}`;
       return;
     }
     G.jobs.inn = Math.min(G.jobs.inn, 1);
@@ -50987,7 +51541,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
           ['wall', '성벽', isAuto('wall') ? '' : `${G.jobs.wall}/${capOf('wall')}`, canUp('wall')],
           ['cannon', '포', isAuto('cannon') ? '' : `${G.jobs.cannon}/${capOf('cannon')}`, canUp('cannon')],
         ]) +
-        (bt === 'sq' ? squadPanel() : '') +
+        (bt === 'sq' ? (G.tut ? '' : wallFixRow()) + squadPanel() : '') +
         ['wall', 'cannon']
           .filter(k => k === bt)
           .map(
@@ -51012,6 +51566,13 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     STAB = 'ord';
   const tabRow = (g, on, L) =>
     `<div class="ptabs" role="tablist">${L.map(([k, n, v, up]) => `<button role="tab" aria-selected="${k === on}" data-ptab="${g}:${k}">${n}${v ? ` <small>${v}</small>` : ''}${up && SET.upmark ? ' <span style="color:#5ad08a">▲</span>' : ''}</button>`).join('')}</div>`;
+  /* 성벽 수리 한 줄: 부대 화면과 성벽 화면에서 함께 쓴다 */
+  const wallFixRow = () => {
+    const miss = wallMax(G.bld.wall) - Math.floor(G.wall),
+      amt = Math.min(150, miss),
+      cost = Math.ceil(amt * 0.3);
+    return `<div class="row" style="justify-content:space-between;background:#1e1830;padding:8px 10px;margin:8px 0"><span><b>성벽 수리</b> <span style="font-size:12px;color:var(--dim)">${Math.floor(G.wall)}/${wallMax(G.bld.wall)}</span></span>${miss > 0 ? `<button class="btn" data-wfix="1" ${G.gold >= cost ? '' : 'disabled'}>+${amt} 고치기 <span class="ic gold"></span>${cost}</button>` : '<span style="color:#9df0b8">멀쩡함</span>'}</div>`;
+  };
   function bldBody(k) {
     const sel = k;
     const b = BD[sel],
@@ -51041,12 +51602,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     if (sel === 'smith') h += upRow;
     if (sel === 'inn')
       h += `<div class="row"><button class="btn main" id="btnEnter">여관에 들어가기 ▶</button><span style="color:var(--dim);font-size:13px">용병 후보 ${G.cands.length}명</span></div>`;
-    if (sel === 'wall') {
-      const miss = wallMax(G.bld.wall) - Math.floor(G.wall),
-        amt = Math.min(150, miss),
-        cost = Math.ceil(amt * 0.3);
-      h += `<div class="row" style="justify-content:space-between;background:#1e1830;padding:8px 10px;margin:8px 0"><span><b>성벽 수리</b> <span style="font-size:12px;color:var(--dim)">${Math.floor(G.wall)}/${wallMax(G.bld.wall)}</span></span>${miss > 0 ? `<button class="btn" data-wfix="1" ${G.gold >= cost ? '' : 'disabled'}>+${amt} 고치기 <span class="ic gold"></span>${cost}</button>` : '<span style="color:#9df0b8">멀쩡함</span>'}</div>`;
-    }
+    if (sel === 'wall') h += wallFixRow();
     if (sel === 'wall' && turMiss() >= 1) {
       const ms = turMiss(),
         can = Math.min(ms, Math.floor(G.gold / 0.3)),
@@ -51226,15 +51782,10 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       render();
       return;
     }
-    const sj = e.target.closest('[data-smjb]');
-    if (sj) {
-      SMJB = sj.dataset.smjb;
-      return renderCard();
-    }
-    const sl = e.target.closest('[data-smsl]');
-    if (sl) {
-      SMSL = sl.dataset.smsl;
-      return renderCard();
+    const fz = e.target.closest('[data-fz]');
+    if (fz) {
+      if (!fz.disabled) fzAct(fz.dataset.fz);
+      return;
     }
     const ms = e.target.closest('[data-myset]');
     if (ms) {
@@ -51328,6 +51879,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
         G.ingot -= OBAR_I;
         G.gold -= conG(OBAR_G);
         barAdd(false);
+        trapAsk();
         news(`흑요석 바리케이드를 만들었습니다 (보관 ${barN(false)}/${BAR_MAX})`, 'good');
         try {
           SFX.clang();
@@ -51459,7 +52011,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     }
     const ob = e.target.closest('[data-offer]');
     if (ob) {
-      offer(G.cs, +ob.dataset.offer);
+      offer(G.cs, ob.dataset.offer === 'ask' ? 'ask' : +ob.dataset.offer);
       return;
     }
     const hb = e.target.closest('[data-sqt]');
@@ -51762,7 +52314,18 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     const x = DF();
     return `<div id="diffRow" style="margin:0 0 10px;padding:0 0 10px;border-bottom:1px solid #3a3058"><div>난이도 <b style="color:${x.c}">${x.t}</b> <small style="color:var(--dim)">· 이 영지에서는 바꿀 수 없어요</small></div><small style="display:block;margin-top:4px;color:${x.wipe ? '#ff9a8a' : 'var(--dim)'}">${x.w}</small></div>`;
   }
+  let setHeld = 0; // 설정 창 때문에 멈춰 둔 습격
   $('btnSet').onclick = () => {
+    if (!setHeld && G && G.mode === 'defense' && D && D.on && !G.paused) {
+      $('btnPause').click();
+      setHeld = setInterval(() => {
+        const m = $('setModal');
+        if (m && m.style.display !== 'none') return;
+        clearInterval(setHeld);
+        setHeld = 0;
+        if (G && G.mode === 'defense' && G.paused && !svHeld) $('btnPause').click();
+      }, 80);
+    }
     let el = $('setModal');
     if (!el) {
       el = document.createElement('div');
@@ -52055,7 +52618,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
           131 * SC,
           80 * SC,
           G.adam
-            ? `아다만티움 작업장 Lv${G.adam}`
+            ? `아다만티움 작업장 ${G.adamW || 0}/${ADW()}`
             : gCon('adam')
               ? `아다만티움 작업장 (공사 ${GCON_W - gCon('adam') + 1}/${GCON_W}주)`
               : G.month < ADAM_M
@@ -59869,7 +60432,17 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
         }
         /* 두 번 누르면 바로 들어간다: 여관 · 전투 기지소(대기실) */
         const dk = b === 'cannon' ? 'wall' : b;
-        if (!G.tut && (dk === 'inn' || dk === 'wall' || TAP.k)) {
+        if ((b === 'emerald' || b === 'ruby') && !G.tut && marchOn()) {
+          TAP.k = '';
+          openMarch(b);
+          return;
+        }
+        if (!G.tut && G.tower && b === 'tower') {
+          if (dblTap('tower', x, y)) {
+            openTree();
+            return;
+          }
+        } else if (!G.tut && (dk === 'inn' || dk === 'wall' || TAP.k)) {
           const t = TAP.k || dk,
             go = dblTap(dk === 'inn' || dk === 'wall' ? dk : t, x, y);
           if (go && t === 'inn' && innEnter()) return;
@@ -61061,6 +61634,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     },
     marchwin() {
       if (TB) {
+        if (TB.mch && TB.ram) TB.ram.p = 99;
         for (const u of tbLive(-1)) tbHurt(u, 1e9);
         TB.busy = 0;
         tbCheck();
