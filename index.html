@@ -39474,13 +39474,21 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     return { html: out.length ? `<div class="evch">${out.join('')}</div>` : '', pl };
   }
   const CH = (t, h) => `<b>${t}</b>${h ? `<small>${h}</small>` : ''}`;
+  /* 낼 수 없으면 까닭을, 낼 수 있으면 빈 말을 준다 */
+  const evLack = t => {
+    const g = /\(금화 (\d+)\)|^금화 (\d+)/.exec(t),
+      c = /^결정 (\d+)개(를|로) /.exec(t);
+    return g && G.gold < +(g[1] || g[2]) ? '금화가 모자랍니다' : c && G.cry < +c[1] ? '결정이 모자랍니다' : '';
+  };
   async function EV(kind, id, title, text, choices, cls = '') {
-    return dialog(
-      title,
-      `<img class="evpic" src="${evPic(kind, id)}" alt="">${text}`,
-      choices.map(c => (Array.isArray(c) ? CH(c[0], c[1]) : CH(c))),
-      cls,
-    );
+    const L = choices.map(c => (Array.isArray(c) ? c : [c])),
+      no = L.map(c => evLack(c[0]));
+    if (no.every(Boolean)) no.fill('');
+    const p = dialog(title, `<img class="evpic" src="${evPic(kind, id)}" alt="">${text}`, L.map((c, i) => CH(c[0], no[i] || c[1])), cls);
+    $('modal')
+      .querySelectorAll('.mbtns button')
+      .forEach((b, i) => no[i] && ((b.disabled = true), (b.style.opacity = '.45'), (b.style.cursor = 'default')));
+    return p;
   }
   async function OUT(kind, id, tone, title, text, o = {}, cls = '') {
     const e = eff(o);
@@ -49183,7 +49191,12 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     )}${els.length ? li('카드 전투 속성', els.map(e => `<b style="color:${TBEL[e].c}">${TBEL[e].n}</b>: ${foes(e).join(', ')}에게 강해요`).join('<br>') + `<br><span style="color:var(--dim)">약점을 때리면 피해가 1.5배예요.${els.length > 1 ? ' 두 속성이 턴마다 번갈아 바뀌어요.' : ''}</span>`) : ''}</div>`;
   }
   let WR_TAB = 'gear';
-  /* 출전 넣고 빼기 */
+  /* 한 번: 고르기 · 두 번: 출전 넣고 빼기 */
+  function wrTap(id, x, y) {
+    if (!G.heroes[id]) return;
+    if (dblTap('wr' + id, x, y)) wrToggle(id);
+    else WR_ID = id;
+  }
   function wrToggle(id) {
     if (!G.heroes[id]) return;
     WR_ID = id;
@@ -49208,7 +49221,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
           on = WR_ID === h.id,
           run = o.run || 0,
           tag = noShow(h.id) ? ['불참', '#ff6a6a'] : o.inj ? ['부상', '#ff9a8a'] : run >= 2 ? [`${run}번 연속`, '#ff9a5a'] : run ? ['지난 출전', '#ff9a5a'] : tiredOf(h.id) ? ['지침', '#ff9a5a'] : ['쌩쌩', '#9df0b8'];
-        return `<div style="width:68px;background:${on ? '#4a3a6e' : '#150e1e'};border:2px solid ${on ? '#ffd36a' : sq ? RC[h.r].col : '#3a3058'}"><button data-wr="pick" data-id="${h.id}" title="${h.n} · 누르면 ${sq ? '쉬게 하기' : '출전'}" aria-label="${h.n}, ${tag[0]}, 스트레스 ${stNum(h.id)}, 누르면 ${sq ? '쉬게 하기' : '출전'}" style="display:block;width:100%;padding:2px 0 3px;border:0;background:none;font:inherit;line-height:1.25;cursor:pointer"><img src="${heroImg(h.id)}" alt="" style="width:46px;height:46px;object-fit:contain;image-rendering:pixelated"><b style="display:block;font-size:12px;color:${tag[1]}">${tag[0]}</b><small style="display:block;font-size:11px;white-space:nowrap;color:${stCol(o.stress)}">스트레스 ${stNum(h.id)}</small></button><button data-wr="view" data-id="${h.id}" aria-pressed="${on}" aria-label="${h.n} 정보 보기" style="display:block;width:100%;min-height:30px;border:0;border-top:1px solid #3a3058;background:${on ? '#5a488a' : '#241a3c'};color:#e8d8ff;font:inherit;font-size:12px;cursor:pointer">정보</button></div>`;
+        return `<div style="width:68px;background:${on ? '#4a3a6e' : '#150e1e'};border:2px solid ${on ? '#ffd36a' : sq ? RC[h.r].col : '#3a3058'}"><button data-wr="pick" data-id="${h.id}" title="${h.n} · 두 번 누르면 ${sq ? '쉬게 하기' : '출전'}" aria-label="${h.n}, ${tag[0]}, 스트레스 ${stNum(h.id)}, 두 번 누르면 ${sq ? '쉬게 하기' : '출전'}" style="display:block;width:100%;padding:2px 0 3px;border:0;background:none;font:inherit;line-height:1.25;cursor:pointer"><img src="${heroImg(h.id)}" alt="" style="width:46px;height:46px;object-fit:contain;image-rendering:pixelated"><b style="display:block;font-size:12px;color:${tag[1]}">${tag[0]}</b><small style="display:block;font-size:11px;white-space:nowrap;color:${stCol(o.stress)}">스트레스 ${stNum(h.id)}</small></button><button data-wr="view" data-id="${h.id}" aria-pressed="${on}" aria-label="${h.n} 정보 보기" style="display:block;width:100%;min-height:30px;border:0;border-top:1px solid #3a3058;background:${on ? '#5a488a' : '#241a3c'};color:#e8d8ff;font:inherit;font-size:12px;cursor:pointer">정보</button></div>`;
       },
       row = (t, sub, A, em = '') =>
         A.length || em ? `<div style="margin-bottom:9px"><p style="margin:0 0 4px;font-size:13px"><b style="color:#e8d8ff">${t}</b> <span style="font-size:12px;color:var(--dim)">${sub}</span></p><div style="display:flex;flex-wrap:wrap;gap:4px">${A.map(tile).join('') || em}</div></div>` : '',
@@ -49220,8 +49233,8 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
       nm = id => HEROES.find(h => h.id === id).n;
     c.innerHTML =
       `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h2 style="margin:0;color:#e8d8ff">대기실<span>월급 ${L.reduce((a, h) => a + wage(h.id, G.squad), 0) + boardFee()}</span></h2><button class="btn" data-wr="close" style="flex:none;white-space:nowrap">나가기</button></div>` +
-      row(`출전 ${sq.length}/4`, '누르면 쉬게 해요', sq, '<span style="font-size:13px;color:var(--dim)">아래에서 출전할 용병을 누르세요.</span>') +
-      row('쉬는 용병', '누르면 출전', [...went, ...rest]) +
+      row(`출전 ${sq.length}/4`, '두 번 누르면 쉬게 해요', sq, '<span style="font-size:13px;color:var(--dim)">아래에서 출전할 용병을 두 번 누르세요.</span>') +
+      row('쉬는 용병', '두 번 누르면 출전', [...went, ...rest]) +
       tiredBox() +
       (pals.length ? `<p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#9df0b8;word-break:keep-all">상성 좋음: ${pals.map(p => p.map(nm).join(' · ')).join(' / ')}</p>` : '') +
       wrDetail();
@@ -49279,7 +49292,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
     if (a === 'fire') return fireHero(WR_ID);
     if (a === 'pick') {
       WTK = null;
-      wrToggle(b.dataset.id);
+      wrTap(b.dataset.id, 0, 0);
     }
     if (a === 'view') {
       WTK = null;
@@ -50323,7 +50336,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
   }
   function waitText() {
     if (WTK && G.heroes[WTK.id]) return wtDraw();
-    label(W / 2, 26, '대기실 — 쉬는 용병을 누르면 출전 · 출전한 용병을 누르면 쉬기', '#e8d8ff', 17);
+    label(W / 2, 26, '대기실 — 용병을 두 번 누르면 출전 · 다시 두 번 누르면 쉬기', '#e8d8ff', 17);
     for (const p of WR_POS) {
       const h = HEROES.find(x => x.id === p.id),
         o = G.heroes[p.id];
@@ -59612,7 +59625,7 @@ const KIT_STEP = Object.values(KIT).filter(k => k.step),
           return;
         }
         if (id) {
-          wrToggle(id);
+          wrTap(id, x, y);
           try {
             SFX.ui();
           } catch (_) {}
